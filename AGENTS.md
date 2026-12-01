@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Roles live in `public.user_roles` (master/user); the first account created becomes master via the signup trigger. Why: avoids privilege escalation and bootstraps the admin.
+- Access state (pending/blocked/expired/active) is computed in `src/lib/access.ts` from profile status + `expires_at`; tested in `src/test/access.test.ts`. Why: one rule for gate and admin list.
