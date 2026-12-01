@@ -1,0 +1,86 @@
+import { Link } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import {
+  PieChart, Truck, History, FileText, ReceiptText, HandCoins, Calculator, FileBarChart,
+  PlusCircle, Palette, Users, HelpCircle, LogOut, Menu, ShieldCheck,
+} from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { BrandMark } from "@/components/brand";
+
+const groups = [
+  { label: "Operacional", items: [{ t: "Nova Entrega", i: Truck }, { t: "Histórico", i: History }] },
+  {
+    label: "Financeiro",
+    items: [
+      { t: "Gerar Faturas", i: FileText }, { t: "Faturas", i: ReceiptText }, { t: "Recebimentos", i: HandCoins },
+      { t: "Controle de Caixa", i: Calculator }, { t: "Relatórios", i: FileBarChart },
+    ],
+  },
+  {
+    label: "Gestão",
+    items: [
+      { t: "Cadastros", i: PlusCircle }, { t: "Minha Marca", i: Palette },
+      { t: "Minha Equipe", i: Users }, { t: "Ajuda & Manual", i: HelpCircle },
+    ],
+  },
+];
+
+const item = "flex w-full items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-foreground hover:bg-secondary";
+
+function Nav({ isMaster }: { isMaster: boolean }) {
+  return (
+    <nav className="flex flex-col gap-1 p-4">
+      <Link to="/painel" className={`${item} bg-secondary font-semibold text-primary`}>
+        <PieChart className="size-5" /> Dashboard
+      </Link>
+      {groups.map((g) => (
+        <div key={g.label} className="mt-4">
+          <p className="px-4 pb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{g.label}</p>
+          {g.items.map((it) => (
+            <button key={it.t} type="button" className={item} onClick={() => toast("Em breve: " + it.t)}>
+              <it.i className="size-5 text-muted-foreground" /> {it.t}
+            </button>
+          ))}
+          {g.label === "Gestão" && isMaster && (
+            <Link to="/master" className={item}><ShieldCheck className="size-5 text-muted-foreground" /> Usuários</Link>
+          )}
+        </div>
+      ))}
+      <button type="button" className={`${item} mt-2 text-destructive`} onClick={() => void supabase.auth.signOut()}>
+        <LogOut className="size-5" /> Sair
+      </button>
+    </nav>
+  );
+}
+
+export function AppShell({ company, userName, isMaster, children }: {
+  company: string; userName: string; isMaster: boolean; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="min-h-screen bg-muted lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
+      <aside className="hidden border-r bg-card lg:block"><Nav isMaster={isMaster} /></aside>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="left" className="w-[300px] overflow-y-auto p-0">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <Nav isMaster={isMaster} />
+        </SheetContent>
+      </Sheet>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-10 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 bg-card px-4 py-3 shadow-sm">
+          <button type="button" aria-label="Abrir menu" className="lg:invisible" onClick={() => setOpen(true)}>
+            <Menu className="size-7 text-muted-foreground" />
+          </button>
+          <div className="flex min-w-0 items-center justify-center gap-2">
+            <BrandMark className="size-8 shrink-0" />
+            <span className="truncate text-lg font-bold text-heading">{company}</span>
+          </div>
+          <span className="max-w-[8rem] truncate text-sm sm:max-w-none sm:text-base">{userName}</span>
+        </header>
+        <main className="mx-auto max-w-4xl p-4">{children}</main>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,45 @@
+import { toast } from "sonner";
+import { Clock, CheckCheck, Package, School, Plus, LineChart, PieChart } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+function Stat({ icon: Icon, value, label, bar }: { icon: LucideIcon; value: string; label: string; bar?: string }) {
+  return (
+    <div className={`rounded-3xl border bg-card p-5 text-center ${bar ?? ""}`}>
+      <Icon className="mx-auto size-9 text-primary" />
+      <p className="mt-3 truncate text-2xl font-bold sm:text-3xl">{value}</p>
+      <p className="mt-1 text-xs font-semibold uppercase text-muted-foreground">{label}</p>
+    </div>
+  );
+}
+
+function Empty({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
+  return (
+    <section className="rounded-3xl border bg-card p-5">
+      <h2 className="flex items-center gap-2 text-lg font-bold text-heading"><Icon className="size-5" /> {title}</h2>
+      <div className="mt-4 grid h-48 place-items-center rounded-2xl border border-dashed text-sm text-muted-foreground">
+        Os dados aparecem aqui quando houver entregas registradas.
+      </div>
+    </section>
+  );
+}
+
+export function Dashboard() {
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <Stat icon={Clock} value={brl(0)} label="A receber" bar="border-b-4 border-b-muted-foreground" />
+        <Stat icon={CheckCheck} value={brl(0)} label="Recebido (mês)" bar="border-b-4 border-b-primary" />
+        <Stat icon={Package} value="0" label="Produtos" />
+        <Stat icon={School} value="0" label="Escolas" />
+      </div>
+      <button type="button" onClick={() => toast("Em breve: Nova Entrega")}
+        className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-bold uppercase text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90">
+        <Plus className="size-6" /> Nova Entrega
+      </button>
+      <Empty icon={LineChart} title="Evolução de Vendas" />
+      <Empty icon={PieChart} title="Top 5 Produtos (R$)" />
+    </div>
+  );
+}
