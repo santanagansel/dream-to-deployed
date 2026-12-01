@@ -1,17 +1,18 @@
-import { Sprout } from "lucide-react";
+import logo from "@/assets/hortanet_logo.png.asset.json";
+import mark from "@/assets/hortanet_mark.png.asset.json";
 
-export function BrandMark({ className = "size-20" }: { className?: string }) {
-  return (
-    <span className={`grid place-items-center rounded-2xl bg-secondary text-primary ${className}`}>
-      <Sprout className="size-1/2" />
-    </span>
-  );
+export function BrandLogo({ className = "h-40" }: { className?: string }) {
+  return <img src={logo.url} alt="HortaNet — Do plantio à entrega, tudo sob controle" className={`w-auto ${className}`} />;
+}
+
+export function BrandMark({ className = "size-9" }: { className?: string }) {
+  return <img src={mark.url} alt="" aria-hidden="true" className={`rounded-lg object-contain ${className}`} />;
 }
 
 export function Brand() {
   return (
     <div className="flex items-center gap-2 font-bold text-heading">
-      <BrandMark className="size-9" />
+      <BrandMark />
       <span className="text-xl tracking-tight">HortaNet</span>
     </div>
   );

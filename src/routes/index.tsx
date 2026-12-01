@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { BrandMark } from "@/components/brand";
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,7 +68,7 @@ function Index() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md rounded-[2rem] border bg-card px-8 py-12 shadow-xl shadow-foreground/5">
-        <div className="flex justify-center"><BrandMark className="size-28" /></div>
+        <div className="flex justify-center"><BrandLogo className="h-36" /></div>
         <h1 className="mt-8 text-center text-4xl font-bold text-heading">HortaNet</h1>
         <p className="mt-2 text-center italic text-muted-foreground">Do plantio à entrega, tudo sob controle</p>
         {sent ? (
