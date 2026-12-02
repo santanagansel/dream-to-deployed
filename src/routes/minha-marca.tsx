@@ -5,7 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { MinhaMarca } from "@/components/minha-marca";
 
 export const Route = createFileRoute("/minha-marca")({
-  head: () => ({ meta: [{ title: "Minha Marca — HortaNet" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Minha Marca — HortaNet" }, { name: "description", content: "Personalize sua empresa, logo e contatos nos comprovantes do HortaNet." }, { property: "og:title", content: "Minha Marca — HortaNet" }, { property: "og:description", content: "Sua empresa e sua logo nos comprovantes do HortaNet." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: Page,
 });
 

@@ -5,4 +5,5 @@
 - [x] Logo do HortaNet
 - [x] Cadastros: Grupo, Produto, Escola
 - [x] Nova Entrega (carrinho)
+- [x] Histórico com filtros, visualização, reimpressão e exclusão confirmada
 - [ ] Demais telas do menu (entregas, faturas, etc.)

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/cadastros")({
   validateSearch: (s: Record<string, unknown>) => ({
     aba: tabs.some((t) => t.k === s["aba"]) ? (s["aba"] as string) : "grupos",
   }),
-  head: () => ({ meta: [{ title: "Cadastros — HortaNet" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Cadastros — HortaNet" }, { name: "description", content: "Gerencie seus grupos, produtos e escolas no HortaNet." }, { property: "og:title", content: "Cadastros — HortaNet" }, { property: "og:description", content: "Seus grupos, produtos e escolas no HortaNet." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: Cadastros,
 });
 

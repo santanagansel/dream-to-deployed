@@ -5,7 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { NovaEntrega } from "@/components/entrega";
 
 export const Route = createFileRoute("/entrega")({
-  head: () => ({ meta: [{ title: "Nova Entrega — HortaNet" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Nova Entrega — HortaNet" }, { name: "description", content: "Registre produtos entregues às escolas e imprima comprovantes no HortaNet." }, { property: "og:title", content: "Nova Entrega — HortaNet" }, { property: "og:description", content: "Registre entregas às escolas com o HortaNet." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: Page,
 });
 

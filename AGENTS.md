@@ -36,3 +36,4 @@ use the editor.
 - Email confirmation is off (auto-confirm); access is granted only by master approval. Why: the user chose master approval as the only gate.
 - Each user's brand (company data + logo) lives in `public.brand_settings` (one row per user_id) and private bucket `logos` under `<user_id>/`; read via `src/hooks/use-brand.ts` and printed on delivery receipts. Why: per-tenant branding on prints.
 - WhatsApp copy of a delivery uses a `wa.me` link built in `src/lib/whatsapp.ts` (tested) to the school's number, only when brand `whatsapp_enabled`. Why: no Business API account; user taps send.
+- Delivery history filtering and deletion live in `src/lib/delivery-history.ts`; delete only the parent delivery under owner RLS and rely on the existing FK cascade for its items. Why: one atomic deletion avoids orphan items and partial removals.
