@@ -96,9 +96,11 @@ export function NovaEntrega() {
           {logoUrl && <img src={logoUrl} alt="" className="h-20 w-auto object-contain" />}
           <div className="text-sm">
             {brand.company_name && <p className="text-lg font-bold">{brand.company_name}</p>}
+            {brand.slogan && <p className="italic">{brand.slogan}</p>}
             {brand.cnpj && <p>CNPJ: {brand.cnpj}</p>}
             {(brand.address || brand.city) && <p>{[brand.address, brand.city].filter(Boolean).join(" — ")}</p>}
-            {brand.phone && <p>{brand.phone}</p>}
+            {(brand.phone || brand.company_email) && <p>{[brand.phone, brand.company_email].filter(Boolean).join(" · ")}</p>}
+            {(brand.courier_phone || brand.courier_email) && <p>Entregador: {[brand.courier_phone, brand.courier_email].filter(Boolean).join(" · ")}</p>}
           </div>
         </div>
         <h1 className="text-xl font-bold">Entrega — {date.split("-").reverse().join("/")}</h1>

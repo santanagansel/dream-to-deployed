@@ -29,6 +29,13 @@
       "when": 1796225576063,
       "tag": "0003_create_brand_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796225661583,
+      "tag": "0004_brand_extra_fields",
+      "breakpoints": true
     }
   ]
 }

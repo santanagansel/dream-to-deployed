@@ -19,32 +19,47 @@ export type Database = {
           address: string
           city: string
           cnpj: string
+          company_email: string
           company_name: string
+          courier_email: string
+          courier_phone: string
           logo_path: string | null
           phone: string
+          slogan: string
           updated_at: string
           user_id: string
+          whatsapp_enabled: boolean
         }
         ComputedFields: never
         Insert: {
           address?: string
           city?: string
           cnpj?: string
+          company_email?: string
           company_name?: string
+          courier_email?: string
+          courier_phone?: string
           logo_path?: string | null
           phone?: string
+          slogan?: string
           updated_at?: string
           user_id?: string
+          whatsapp_enabled?: boolean
         }
         Update: {
           address?: string
           city?: string
           cnpj?: string
+          company_email?: string
           company_name?: string
+          courier_email?: string
+          courier_phone?: string
           logo_path?: string | null
           phone?: string
+          slogan?: string
           updated_at?: string
           user_id?: string
+          whatsapp_enabled?: boolean
         }
         Relationships: []
       }

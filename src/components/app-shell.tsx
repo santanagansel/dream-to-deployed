@@ -8,6 +8,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { BrandMark } from "@/components/brand";
+import { useBrand } from "@/hooks/use-brand";
 
 const groups = [
   { label: "Operacional", items: [{ t: "Nova Entrega", i: Truck }, { t: "Histórico", i: History }] },
@@ -88,6 +89,7 @@ export function AppShell({ company, userName, isMaster, children }: {
   company: string; userName: string; isMaster: boolean; children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const { brand, logoUrl } = useBrand();
   return (
     <div className="min-h-screen bg-muted lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside className="hidden border-r bg-card lg:block"><Nav isMaster={isMaster} /></aside>
@@ -103,8 +105,8 @@ export function AppShell({ company, userName, isMaster, children }: {
             <Menu className="size-7 text-muted-foreground" />
           </button>
           <div className="flex min-w-0 items-center justify-center gap-2">
-            <BrandMark className="size-8 shrink-0" />
-            <span className="truncate text-lg font-bold text-heading">{company}</span>
+            {logoUrl ? <img src={logoUrl} alt="" className="size-8 shrink-0 object-contain" /> : <BrandMark className="size-8 shrink-0" />}
+            <span className="truncate text-lg font-bold text-heading">{brand.company_name || company}</span>
           </div>
           <span className="max-w-[8rem] truncate text-sm sm:max-w-none sm:text-base">{userName}</span>
         </header>
