@@ -55,9 +55,20 @@ function Nav({ isMaster }: { isMaster: boolean }) {
                   <Link to="/master" className={item}><CreditCard className="size-5 text-muted-foreground" /> Assinaturas</Link>
                 </>
               )}
-              <button type="button" className={item} onClick={() => toast("Em breve: " + it.t)}>
-                <it.i className="size-5 text-muted-foreground" /> {it.t}
-              </button>
+              {it.t === "Cadastros" ? (
+                <>
+                  <Link to="/cadastros" search={{ aba: "grupos" }} className={item}>
+                    <it.i className="size-5 text-muted-foreground" /> {it.t}
+                  </Link>
+                  {([["grupos", "Grupo"], ["produtos", "Produto"], ["escolas", "Escola"]] as const).map(([k, l]) => (
+                    <Link key={k} to="/cadastros" search={{ aba: k }} className={`${item} py-2 pl-14 text-sm`}>{l}</Link>
+                  ))}
+                </>
+              ) : (
+                <button type="button" className={item} onClick={() => toast("Em breve: " + it.t)}>
+                  <it.i className="size-5 text-muted-foreground" /> {it.t}
+                </button>
+              )}
             </div>
           ))}
         </div>

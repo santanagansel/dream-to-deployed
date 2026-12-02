@@ -14,6 +14,67 @@ export type Database = {
   }
   public: {
     Tables: {
+      groups: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          cost_price: number
+          created_at: string
+          group_id: string | null
+          id: string
+          name: string
+          sale_price: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost_price?: number
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          name: string
+          sale_price?: number
+          user_id?: string
+        }
+        Update: {
+          cost_price?: number
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          name?: string
+          sale_price?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           company: string
@@ -44,6 +105,51 @@ export type Database = {
           status?: Database["public"]["Enums"]["access_status"]
         }
         Relationships: []
+      }
+      schools: {
+        Row: {
+          address: string
+          city: string
+          cnpj: string
+          created_at: string
+          group_id: string | null
+          id: string
+          name: string
+          user_id: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          city?: string
+          cnpj?: string
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          name: string
+          user_id?: string
+          whatsapp?: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          cnpj?: string
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          name?: string
+          user_id?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schools_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
