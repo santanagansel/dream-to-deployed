@@ -17,3 +17,24 @@ describe("financeiro", () => {
     expect(r.find((i) => i.unit_price === 5)?.quantity).toBe(3.5);
   });
 });
+
+import { isInvoiced, pendingDeliveries, pickedTotal } from "@/lib/financeiro";
+
+describe("faturamento por produto", () => {
+  const rows = [
+    { id: "d1", delivery_items: [{ id: "a", subtotal: 40, invoice_id: null }, { id: "b", subtotal: 10, invoice_id: "f1" }] },
+    { id: "d2", delivery_items: [{ id: "c", subtotal: 5, invoice_id: "f1" }] },
+  ];
+  it("produtos desmarcados/não faturados continuam pendentes; entregas totalmente faturadas somem", () => {
+    const p = pendingDeliveries(rows);
+    expect(p.map((d) => d.id)).toEqual(["d1"]);
+    expect(p[0]!.delivery_items.map((i) => i.id)).toEqual(["a"]);
+  });
+  it("total soma só os produtos marcados", () => {
+    expect(pickedTotal([{ id: "a", subtotal: 40 }, { id: "b", subtotal: 10.5 }], new Set(["b"]))).toBe(10.5);
+  });
+  it("entrega com produto faturado fica bloqueada para exclusão", () => {
+    expect(isInvoiced(rows[0]!.delivery_items)).toBe(true);
+    expect(isInvoiced([{ invoice_id: null }])).toBe(false);
+  });
+});

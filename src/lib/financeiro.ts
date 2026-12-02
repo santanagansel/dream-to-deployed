@@ -29,3 +29,21 @@ export function consolidateItems(items: InvoiceItem[]): InvoiceItem[] {
 }
 
 export const today = () => new Date().toLocaleDateString("en-CA");
+
+export type BillableItem = { id: string; subtotal: number; invoice_id: string | null };
+export type BillableDelivery<I extends BillableItem = BillableItem> = { id: string; delivery_items: I[] };
+
+/** Só produtos ainda não faturados; entregas sem nenhum pendente saem da lista. */
+export function pendingDeliveries<I extends BillableItem, D extends BillableDelivery<I>>(rows: D[]): D[] {
+  return rows
+    .map((d) => ({ ...d, delivery_items: d.delivery_items.filter((i) => !i.invoice_id) }))
+    .filter((d) => d.delivery_items.length > 0);
+}
+
+/** Soma dos produtos marcados. */
+export function pickedTotal(items: Pick<BillableItem, "id" | "subtotal">[], picked: Set<string>) {
+  return Math.round(items.filter((i) => picked.has(i.id)).reduce((a, i) => a + Number(i.subtotal), 0) * 100) / 100;
+}
+
+/** Uma entrega pode ser excluída só se nenhum produto dela estiver em fatura. */
+export const isInvoiced = (items: { invoice_id?: string | null }[]) => items.some((i) => Boolean(i.invoice_id));

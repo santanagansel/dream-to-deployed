@@ -8,7 +8,7 @@ export type HistoryDelivery = {
   school_name: string;
   total: number;
   schools: { whatsapp: string; cnpj: string; city: string } | null;
-  delivery_items: { product_name: string; quantity: number; unit_price: number; subtotal: number; unit?: string }[];
+  delivery_items: { product_name: string; quantity: number; unit_price: number; subtotal: number; unit?: string; invoice_id?: string | null }[];
 };
 
 export function filterDeliveries(rows: HistoryDelivery[], start: string, end: string, school: string) {

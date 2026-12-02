@@ -64,6 +64,13 @@
       "when": 1796250341033,
       "tag": "0008_equipe_estoque",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796253136369,
+      "tag": "0009_invoice_items",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import { useBrand } from "@/hooks/use-brand";
 import { deliveryMessage, waLink } from "@/lib/whatsapp";
 import { ComprovanteModal, type Receipt } from "@/components/comprovante";
 import { deleteDelivery, filterDeliveries, type HistoryDelivery } from "@/lib/delivery-history";
+import { isInvoiced } from "@/lib/financeiro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
@@ -29,7 +30,7 @@ export function Historico() {
     setError(false);
     try {
       const { data, error: fetchError } = await supabase.from("deliveries")
-        .select("id,order_number,delivery_date,school_id,school_name,total,schools(whatsapp,cnpj,city),delivery_items(product_name,quantity,unit_price,subtotal,unit)")
+        .select("id,order_number,delivery_date,school_id,school_name,total,schools(whatsapp,cnpj,city),delivery_items(product_name,quantity,unit_price,subtotal,unit,invoice_id)")
         .order("delivery_date", { ascending: false }).order("created_at", { ascending: false });
       if (fetchError) throw fetchError;
       setRows(data ?? []);
@@ -46,7 +47,7 @@ export function Historico() {
       setOpen((current) => current === removing.id ? null : current);
       setRemoving(null);
       toast.success("Entrega excluída.");
-    } catch { toast.error("Não foi possível excluir a entrega. Tente novamente."); }
+    } catch { toast.error("Não foi possível excluir a entrega. Se ela já está em uma fatura, exclua ou edite a fatura primeiro."); }
     finally { setDeleting(false); }
   }
 
@@ -76,6 +77,7 @@ export function Historico() {
         : rows.length === 0 ? <p className="py-6 text-muted-foreground">Nenhuma entrega salva ainda.</p>
         : filtered.length === 0 ? <p className="py-6 text-muted-foreground">Nenhuma entrega encontrada para estes filtros.</p>
         : filtered.map((d) => {
+          const locked = isInvoiced(d.delivery_items);
           const items = d.delivery_items.map((i) => ({ product_name: i.product_name, quantity: Number(i.quantity), unit_price: Number(i.unit_price), unit: i.unit ?? "" }));
           const link = brand.whatsapp_enabled ? waLink(d.schools?.whatsapp ?? "", deliveryMessage({ company: brand.company_name, slogan: brand.slogan, cnpj: brand.cnpj,
             order: d.order_number, school: d.school_name, date: d.delivery_date, items })) : null;
@@ -90,14 +92,15 @@ export function Historico() {
                   <div className="min-w-0">
                     <p className="break-words text-base font-bold sm:text-lg">{d.school_name}</p>
                     <p className="mt-1 text-sm font-normal text-muted-foreground">{br(d.delivery_date)} · {brl(d.total)}</p>
+                    {locked && <span className="mt-1 inline-block rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold uppercase text-primary">Faturada</span>}
                   </div>
                   <ChevronDown className={`shrink-0 text-muted-foreground motion-safe:transition-transform ${open === d.id ? "rotate-180" : ""}`} />
                 </Button>
                 <div className="flex shrink-0 gap-2">
                   <Tooltip><TooltipTrigger asChild><Button variant="secondary" size="icon" disabled={brandLoading}
                     className="size-11 rounded-xl" aria-label={`Reimprimir entrega ${d.order_number ?? ""}`} onClick={() => setView({ r, wa: link })}><Printer /></Button></TooltipTrigger><TooltipContent>Ver comprovante e reimprimir</TooltipContent></Tooltip>
-                  <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="size-11 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
-                    aria-label={`Excluir entrega ${d.order_number ?? ""}`} onClick={() => setRemoving(d)}><Trash2 /></Button></TooltipTrigger><TooltipContent>Excluir entrega</TooltipContent></Tooltip>
+                  <Tooltip><TooltipTrigger asChild><span tabIndex={locked ? 0 : -1}><Button variant="ghost" size="icon" disabled={locked} className="size-11 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
+                    aria-label={`Excluir entrega ${d.order_number ?? ""}`} onClick={() => setRemoving(d)}><Trash2 /></Button></span></TooltipTrigger><TooltipContent>{locked ? "Comprovante bloqueado: entrega vinculada a uma fatura" : "Excluir entrega"}</TooltipContent></Tooltip>
                 </div>
               </div>
               {open === d.id && (

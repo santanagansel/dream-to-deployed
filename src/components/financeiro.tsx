@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { CheckCircle2, MinusCircle, PlusCircle, Printer, RotateCcw, Trash2 } from "lucide-react";
+import { CheckCircle2, MinusCircle, Pencil, PlusCircle, Printer, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
 import { ComprovanteModal, type Receipt } from "@/components/comprovante";
-import { br, brl, cashTotals, consolidateItems, invNo, today, type CashEntry } from "@/lib/financeiro";
+import { br, brl, cashTotals, consolidateItems, invNo, pendingDeliveries, pickedTotal, today, type CashEntry } from "@/lib/financeiro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,7 +48,9 @@ function Confirm({ open, title, text, action, onCancel, onConfirm }: {
 }
 
 /* ---------------- Gerar Faturas ---------------- */
-type Pending = { id: string; order_number: number; delivery_date: string; total: number };
+type PItem = { id: string; product_name: string; quantity: number; unit: string; unit_price: number; subtotal: number; invoice_id: string | null };
+type Pending = { id: string; order_number: number; delivery_date: string; delivery_items: PItem[] };
+const qty = (i: PItem) => `${Number(i.quantity).toString().replace(".", ",")} ${i.unit}`;
 
 export function GerarFaturas({ onDone }: { onDone: () => void }) {
   const schools = useSchools();
@@ -57,31 +59,34 @@ export function GerarFaturas({ onDone }: { onDone: () => void }) {
   const [end, setEnd] = useState("");
   const [rows, setRows] = useState<Pending[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [open, setOpen] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!school) { setRows([]); return; }
-    let q = supabase.from("deliveries").select("id, order_number, delivery_date, total")
-      .eq("school_id", school).is("invoice_id", null).order("delivery_date");
+    let q = supabase.from("deliveries").select("id, order_number, delivery_date, delivery_items(id, product_name, quantity, unit, unit_price, subtotal, invoice_id)")
+      .eq("school_id", school).order("delivery_date");
     if (start) q = q.gte("delivery_date", start);
     if (end) q = q.lte("delivery_date", end);
     void q.then(({ data }) => {
-      const list = (data ?? []) as Pending[];
-      setRows(list); setPicked(new Set(list.map((r) => r.id)));
+      const list = pendingDeliveries((data ?? []) as Pending[]);
+      setRows(list); setPicked(new Set(list.flatMap((r) => r.delivery_items.map((i) => i.id)))); setOpen(new Set());
     });
   }, [school, start, end]);
 
-  const total = rows.filter((r) => picked.has(r.id)).reduce((a, r) => a + Number(r.total), 0);
-  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const allItems = rows.flatMap((r) => r.delivery_items);
+  const total = pickedTotal(allItems, picked);
+  const toggleIds = (ids: string[], on: boolean) => setPicked((p) => { const n = new Set(p); ids.forEach((id) => on ? n.add(id) : n.delete(id)); return n; });
+  const toggleOpen = (id: string) => setOpen((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   async function generate() {
     setSaving(true);
-    const { error } = await supabase.rpc("create_invoice", {
-      _school_id: school, _delivery_ids: [...picked], _start: start || rows[0]?.delivery_date || today(), _end: end || rows.at(-1)?.delivery_date || today(),
+    const { error } = await supabase.rpc("create_invoice_items", {
+      _school_id: school, _item_ids: [...picked], _start: start || rows[0]?.delivery_date || today(), _end: end || rows.at(-1)?.delivery_date || today(),
     });
     setSaving(false);
     if (error) { toast.error("Não foi possível gerar a fatura."); return; }
-    toast.success("Fatura gerada!");
+    toast.success(picked.size < allItems.length ? "Fatura gerada! Os produtos desmarcados continuam pendentes." : "Fatura gerada!");
     onDone();
   }
 
@@ -99,23 +104,93 @@ export function GerarFaturas({ onDone }: { onDone: () => void }) {
           <div><Label>Fim</Label><Input aria-label="Fim" type="date" className="h-12" value={end} onChange={(e) => setEnd(e.target.value)} /></div>
         </div>
       </div>
-      {school && rows.length === 0 && <p className={`${card} text-center text-muted-foreground`}>Nenhuma entrega sem fatura para essa escola no período.</p>}
-      {rows.map((r) => (
-        <label key={r.id} className={`${card} grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3`}>
-          <input type="checkbox" className="size-5 accent-primary" checked={picked.has(r.id)} onChange={() => toggle(r.id)} />
-          <span className="min-w-0"><b>Pedido #{String(r.order_number).padStart(5, "0")}</b><br /><span className="text-sm text-muted-foreground">{br(r.delivery_date)}</span></span>
-          <b className="text-primary">{brl(r.total)}</b>
-        </label>
-      ))}
+      {school && rows.length === 0 && <p className={`${card} text-center text-muted-foreground`}>Nenhum produto pendente de fatura para essa escola no período.</p>}
+      {rows.length > 0 && <p className="text-sm text-muted-foreground">Toque em "Produtos" para desmarcar itens. Os desmarcados ficam pendentes para a próxima fatura.</p>}
+      {rows.map((r) => {
+        const ids = r.delivery_items.map((i) => i.id);
+        const n = ids.filter((id) => picked.has(id)).length;
+        const no = String(r.order_number).padStart(5, "0");
+        return (
+          <div key={r.id} className={`${card} space-y-3`}>
+            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+              <input type="checkbox" aria-label={`Pedido #${no}`} className="size-5 accent-primary" checked={n === ids.length}
+                ref={(el) => { if (el) el.indeterminate = n > 0 && n < ids.length; }} onChange={(e) => toggleIds(ids, e.target.checked)} />
+              <span className="min-w-0"><b>Pedido #{no}</b><br /><span className="text-sm text-muted-foreground">{br(r.delivery_date)} · {n}/{ids.length} produtos</span></span>
+              <b className="text-primary">{brl(pickedTotal(r.delivery_items, picked))}</b>
+            </div>
+            <Button variant="ghost" size="sm" aria-expanded={open.has(r.id)} onClick={() => toggleOpen(r.id)}>{open.has(r.id) ? "Ocultar produtos" : "Produtos"}</Button>
+            {open.has(r.id) && (
+              <div className="space-y-2 border-t pt-3">
+                {r.delivery_items.map((i) => (
+                  <label key={i.id} className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                    <input type="checkbox" aria-label={`${i.product_name} do pedido #${no}`} className="size-5 accent-primary" checked={picked.has(i.id)} onChange={(e) => toggleIds([i.id], e.target.checked)} />
+                    <span className="min-w-0 break-words">{i.product_name} — {qty(i)}</span>
+                    <span>{brl(i.subtotal)}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
       {rows.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-card p-4 shadow-lg lg:left-[280px]">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
-            <div><p className="text-xs font-bold uppercase text-muted-foreground">Total ({picked.size})</p><p className="text-xl font-black text-heading">{brl(total)}</p></div>
+            <div><p className="text-xs font-bold uppercase text-muted-foreground">Total ({picked.size} produtos)</p><p className="text-xl font-black text-heading">{brl(total)}</p></div>
             <Button className="h-12 px-6 font-bold uppercase" disabled={picked.size === 0 || saving} onClick={() => void generate()}>Gerar fatura</Button>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+/* ---------------- Editar Fatura ---------------- */
+type EItem = PItem & { deliveries: { order_number: number; delivery_date: string } | null };
+
+function EditInvoice({ inv, onClose, onSaved }: { inv: Invoice; onClose: () => void; onSaved: () => void }) {
+  const [items, setItems] = useState<EItem[] | null>(null);
+  const [keep, setKeep] = useState<Set<string>>(new Set());
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    void supabase.from("delivery_items").select("id, product_name, quantity, unit, unit_price, subtotal, invoice_id, deliveries(order_number, delivery_date)")
+      .eq("invoice_id", inv.id).order("created_at").then(({ data, error }) => {
+        if (error) toast.error("Não foi possível carregar os produtos da fatura.");
+        const list = (data ?? []) as EItem[];
+        setItems(list); setKeep(new Set(list.map((i) => i.id)));
+      });
+  }, [inv.id]);
+  const removed = (items ?? []).filter((i) => !keep.has(i.id)).map((i) => i.id);
+  async function save() {
+    setSaving(true);
+    const { error } = await supabase.rpc("remove_invoice_items", { _invoice_id: inv.id, _item_ids: removed });
+    setSaving(false);
+    if (error) { toast.error("Não foi possível salvar a fatura."); return; }
+    toast.success("Fatura atualizada. Os produtos removidos voltaram para faturar.");
+    onSaved();
+  }
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader><DialogTitle>Editar fatura {invNo(inv.invoice_number)}</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">Desmarque os produtos que devem sair desta fatura. Eles ficam pendentes para a próxima.</p>
+        {items === null ? <p className="text-muted-foreground">Carregando…</p> : (
+          <div className="space-y-2">
+            {items.map((i) => (
+              <label key={i.id} className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                <input type="checkbox" aria-label={`Manter ${i.product_name}`} className="size-5 accent-primary" checked={keep.has(i.id)}
+                  onChange={(e) => setKeep((p) => { const n = new Set(p); if (e.target.checked) n.add(i.id); else n.delete(i.id); return n; })} />
+                <span className="min-w-0 break-words">{i.product_name} — {qty(i)}<br /><span className="text-xs text-muted-foreground">Pedido #{String(i.deliveries?.order_number ?? 0).padStart(5, "0")} · {br(i.deliveries?.delivery_date ?? null)}</span></span>
+                <span>{brl(i.subtotal)}</span>
+              </label>
+            ))}
+          </div>
+        )}
+        <p className="text-lg font-black text-heading">Novo total: {brl(pickedTotal(items ?? [], keep))}</p>
+        {items && keep.size === 0 && <p role="alert" className="text-sm text-destructive">A fatura precisa manter pelo menos um produto. Para tirar tudo, exclua a fatura.</p>}
+        <DialogFooter><Button className="h-12 w-full font-bold uppercase" disabled={saving || removed.length === 0 || keep.size === 0} onClick={() => void save()}>Salvar alterações</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -139,7 +214,7 @@ function usePrintInvoice() {
   const { brand, logoUrl } = useBrand();
   const [r, setR] = useState<Receipt | null>(null);
   async function open(inv: Invoice) {
-    const { data, error } = await supabase.from("delivery_items").select("product_name, quantity, unit_price, unit, deliveries!inner(invoice_id)").eq("deliveries.invoice_id", inv.id);
+    const { data, error } = await supabase.from("delivery_items").select("product_name, quantity, unit_price, unit").eq("invoice_id", inv.id);
     if (error) { toast.error("Não foi possível abrir a fatura."); return; }
     setR({
       order_number: inv.invoice_number, label: "FATURA", date: inv.issue_date, school: inv.school_name,
@@ -180,6 +255,7 @@ export function Faturas() {
   const [payDate, setPayDate] = useState(today());
   const [method, setMethod] = useState("Dinheiro");
   const [removing, setRemoving] = useState<Invoice | null>(null);
+  const [editing, setEditing] = useState<Invoice | null>(null);
 
   async function pay() {
     if (!paying) return;
@@ -208,6 +284,7 @@ export function Faturas() {
         <InvoiceCard key={inv.id} inv={inv}>
           <Button variant="outline" size="sm" onClick={() => void print.open(inv)}><Printer className="size-4" /> Imprimir</Button>
           {inv.status === "pendente" && <Button size="sm" onClick={() => { setPaying(inv); setPayDate(today()); setMethod("Dinheiro"); }}><CheckCircle2 className="size-4" /> Receber</Button>}
+          {inv.status === "pendente" && <Button variant="outline" size="sm" onClick={() => setEditing(inv)}><Pencil className="size-4" /> Editar</Button>}
           <Button variant="outline" size="sm" className="text-destructive" onClick={() => setRemoving(inv)}><Trash2 className="size-4" /> Excluir</Button>
         </InvoiceCard>
       ))}
@@ -226,6 +303,7 @@ export function Faturas() {
         text="As entregas dessa fatura voltam a ficar disponíveis para faturar. Se ela estava paga, a entrada no caixa também é removida."
         onCancel={() => setRemoving(null)} onConfirm={() => void remove()} />
       {print.modal}
+      {editing && <EditInvoice inv={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void load(); }} />}
     </div>
   );
 }

@@ -178,6 +178,7 @@ export type Database = {
           created_at: string
           delivery_id: string
           id: string
+          invoice_id: string | null
           product_id: string | null
           product_name: string
           quantity: number
@@ -191,6 +192,7 @@ export type Database = {
           created_at?: string
           delivery_id: string
           id?: string
+          invoice_id?: string | null
           product_id?: string | null
           product_name?: string
           quantity?: number
@@ -203,6 +205,7 @@ export type Database = {
           created_at?: string
           delivery_id?: string
           id?: string
+          invoice_id?: string | null
           product_id?: string | null
           product_name?: string
           quantity?: number
@@ -217,6 +220,13 @@ export type Database = {
             columns: ["delivery_id"]
             isOneToOne: false
             referencedRelation: "deliveries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
             referencedColumns: ["id"]
           },
           {
@@ -546,6 +556,15 @@ export type Database = {
         }
         Returns: string
       }
+      create_invoice_items: {
+        Args: {
+          _end: string
+          _item_ids: string[]
+          _school_id: string
+          _start: string
+        }
+        Returns: string
+      }
       delete_cash_entry: { Args: { _entry_id: string }; Returns: undefined }
       has_role: {
         Args: {
@@ -565,6 +584,10 @@ export type Database = {
       }
       pay_invoice: {
         Args: { _invoice_id: string; _method: string; _paid_at: string }
+        Returns: undefined
+      }
+      remove_invoice_items: {
+        Args: { _invoice_id: string; _item_ids: string[] }
         Returns: undefined
       }
       tenant_access: {
