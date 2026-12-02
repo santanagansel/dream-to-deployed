@@ -73,7 +73,7 @@ export function Cadastro({ table }: { table: Table }) {
   }
 
   const show = (r: Row, f: Field) =>
-    f.type === "money" ? brl(r[f.k]) : f.type === "group" ? groups.find((g) => g.id === r[f.k])?.name ?? "Sem grupo" : String(r[f.k] ?? "");
+    f.type === "money" ? `${f.k === "cost_price" ? "Custo" : "Venda"} ${brl(r[f.k])}` : f.type === "group" ? groups.find((g) => g.id === r[f.k])?.name ?? "Sem grupo" : String(r[f.k] ?? "");
 
   return (
     <div className="space-y-4">

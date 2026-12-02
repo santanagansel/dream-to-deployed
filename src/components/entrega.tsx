@@ -11,7 +11,7 @@ import { ComprovanteModal, type Receipt } from "@/components/comprovante";
 
 type G = { id: string; name: string };
 type S = G & { group_id: string | null; whatsapp?: string; cnpj?: string; city?: string };
-type P = S & { sale_price: number; unit: string };
+type P = S & { sale_price: number; cost_price: number; unit: string };
 type Item = { product_id: string; product_name: string; quantity: number; unit_price: number; unit: string };
 const brl = (n: number) => `R$ ${n.toFixed(2).replace(".", ",")}`;
 const sel = "h-12 w-full rounded-xl border bg-background px-3";
@@ -35,7 +35,7 @@ export function NovaEntrega() {
     void Promise.all([
       supabase.from("groups").select("id,name").order("name"),
       supabase.from("schools").select("id,name,group_id,whatsapp,cnpj,city").order("name"),
-      supabase.from("products").select("id,name,group_id,sale_price,unit").order("name"),
+      supabase.from("products").select("id,name,group_id,sale_price,cost_price,unit").order("name"),
     ]).then(([g, s, p]) => { setGroups(g.data ?? []); setSchools(s.data ?? []); setProducts(p.data ?? []); });
   }, []);
 
@@ -93,7 +93,7 @@ export function NovaEntrega() {
         <label className="grid gap-1 text-sm font-semibold text-muted-foreground">Produto
           <select className={sel} value={productId} onChange={(e) => setProductId(e.target.value)}>
             <option value="">Selecione</option>
-            {fProducts.map((p) => <option key={p.id} value={p.id}>{p.name} - {brl(Number(p.sale_price))}</option>)}
+            {fProducts.map((p) => <option key={p.id} value={p.id}>{p.name} - Custo {brl(Number(p.cost_price))} / Venda {brl(Number(p.sale_price))}</option>)}
           </select></label>
         <label className="grid gap-1 text-sm font-semibold text-muted-foreground">Quantidade
           <Input className="h-12 rounded-xl" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></label>
