@@ -124,6 +124,7 @@ export type Database = {
           product_name: string
           quantity: number
           subtotal: number
+          unit: string
           unit_price: number
           user_id: string
         }
@@ -136,6 +137,7 @@ export type Database = {
           product_name?: string
           quantity?: number
           subtotal?: number
+          unit?: string
           unit_price?: number
           user_id?: string
         }
@@ -147,6 +149,7 @@ export type Database = {
           product_name?: string
           quantity?: number
           subtotal?: number
+          unit?: string
           unit_price?: number
           user_id?: string
         }
@@ -197,6 +200,7 @@ export type Database = {
           id: string
           name: string
           sale_price: number
+          unit: string
           user_id: string
         }
         ComputedFields: never
@@ -207,6 +211,7 @@ export type Database = {
           id?: string
           name: string
           sale_price?: number
+          unit?: string
           user_id?: string
         }
         Update: {
@@ -216,6 +221,7 @@ export type Database = {
           id?: string
           name?: string
           sale_price?: number
+          unit?: string
           user_id?: string
         }
         Relationships: [

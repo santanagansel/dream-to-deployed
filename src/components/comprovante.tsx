@@ -5,47 +5,52 @@ import type { BrandData } from "@/hooks/use-brand";
 
 export type Receipt = {
   order_number: number | null; date: string; school: string; school_cnpj: string; school_city: string;
-  items: { product_name: string; quantity: number; unit_price: number }[];
+  items: { product_name: string; quantity: number; unit_price: number; unit?: string }[];
 };
 const n2 = (n: number) => n.toFixed(2);
 
 export function ComprovanteView({ r, brand, logoUrl }: { r: Receipt; brand: BrandData; logoUrl: string | null }) {
   const total = r.items.reduce((a, i) => a + i.quantity * i.unit_price, 0);
   const courier = [brand.courier_phone, brand.courier_email].filter(Boolean).join(" / ");
+  const cnpjTel = [brand.cnpj && `CNPJ: ${brand.cnpj}`, brand.phone].filter(Boolean).join(" / ");
   return (
-    <div className="mx-auto w-full max-w-md bg-white p-6 text-black">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 border-b-2 border-black pb-4">
-        {logoUrl ? <img src={logoUrl} alt="" className="h-20 w-24 object-contain" /> : <div />}
-        <div className="min-w-0 text-sm">
-          <p className="text-xl font-bold uppercase">{brand.company_name}</p>
-          {brand.slogan && <p className="font-semibold italic text-neutral-600">{brand.slogan}</p>}
-          {brand.cnpj && <p className="font-semibold">CNPJ: {brand.cnpj}</p>}
-          {brand.company_email && <p className="font-semibold">{brand.company_email}</p>}
-          {brand.phone && <p className="font-semibold">{brand.phone}</p>}
-          {courier && <p className="mt-1 border-t border-neutral-400 pt-1 font-semibold">Entr: {courier}</p>}
+    <div id="coupon" className="mx-auto w-[300px] bg-white p-5 text-[12px] text-black">
+      <div className="flex items-center gap-2.5 border-b-[1.5px] border-black pb-2.5 mb-4">
+        {logoUrl && <img src={logoUrl} alt="" className="size-[65px] shrink-0 object-contain" />}
+        <div className="min-w-0 flex-1 font-black">
+          <h2 className="mb-0.5 text-[14px] uppercase leading-tight">{brand.company_name || "HortaNet"}</h2>
+          {brand.slogan && <span className="mb-1 block text-[10px] italic text-neutral-700">{brand.slogan}</span>}
+          {cnpjTel && <p className="text-[9.5px] leading-tight">{cnpjTel}</p>}
+          {brand.company_email && <p className="text-[9.5px] leading-tight">{brand.company_email}</p>}
+          {courier && <p className="mt-1 border-t-[0.5px] border-black pt-0.5 text-[9.5px] leading-tight">Entr: {courier}</p>}
         </div>
       </div>
-      <div className="my-5 space-y-1 rounded-lg border-2 border-black p-4 font-bold uppercase">
-        <p>Data: {r.date.split("-").reverse().join("/")}</p>
-        <p>Escola: {r.school}</p>
-        {(r.school_cnpj || r.school_city) && <p>{r.school_cnpj && `CNPJ: ${r.school_cnpj}. `}{r.school_city && `Cidade: ${r.school_city}.`}</p>}
-        {r.order_number != null && <p>Pedido: #{String(r.order_number).padStart(5, "0")}</p>}
+      <div className="mb-4 rounded-[5px] border-[1.5px] border-black bg-neutral-50 p-2.5 text-[11.5px] font-black">
+        <p className="mb-1">DATA: {r.date.split("-").reverse().join("/")}</p>
+        <p className="mb-1">ESCOLA: {r.school}</p>
+        <p className="mb-1">CNPJ: {r.school_cnpj || "---"}. CIDADE: {(r.school_city || "---").toUpperCase()}.</p>
+        {r.order_number != null && <p>PEDIDO: #{String(r.order_number).padStart(5, "0")}</p>}
       </div>
-      <table className="w-full text-sm">
-        <thead><tr className="border-b-2 border-black text-left font-bold">
-          <th className="py-2">PRODUTO</th><th className="text-right">QTD</th><th className="text-right">UNIT.</th><th className="text-right">TOTAL</th>
+      <table className="mb-4 w-full border-collapse">
+        <thead><tr className="border-b-[1.5px] border-black text-left text-[9.5px] font-black uppercase">
+          <th className="py-1.5">PRODUTO</th><th className="text-right">QTD</th><th className="text-right">UNIT.</th><th className="text-right">TOTAL</th>
         </tr></thead>
         <tbody>{r.items.map((i, k) => (
-          <tr key={k} className="border-b border-neutral-300">
-            <td className="py-3 font-semibold">{i.product_name}</td><td className="text-right">{n2(i.quantity)}</td>
-            <td className="text-right">{n2(i.unit_price)}</td><td className="text-right font-bold">{n2(i.quantity * i.unit_price)}</td>
+          <tr key={k} className="border-b-[0.5px] border-neutral-300 text-[10.5px]">
+            <td className="py-2 font-bold">{i.product_name}</td>
+            <td className="text-right">{n2(i.quantity)}<br />{i.unit ?? ""}</td>
+            <td className="text-right">{n2(i.unit_price)}</td>
+            <td className="text-right font-bold">{n2(i.quantity * i.unit_price)}</td>
           </tr>))}</tbody>
       </table>
-      <div className="mt-6 border-t-2 border-black pt-2 text-right">
-        <p className="font-bold">TOTAL GERAL</p><p className="text-3xl font-bold">R$ {n2(total)}</p>
+      <div className="mt-1 border-t-2 border-black pt-2.5 text-right">
+        <p className="text-[10px] font-black">TOTAL GERAL</p><h3 className="text-[22px] font-black">R$ {n2(total)}</h3>
       </div>
-      <p className="mt-16 border-t-2 border-black pt-2 text-center font-bold">ASSINATURA DO RECEBEDOR</p>
-      <p className="mt-8 text-center text-xs font-semibold">HortaNet - Gestão e Tecnologia no Campo</p>
+      <div className="mt-11 text-center">
+        <div className="mb-1 border-t-[1.5px] border-black" />
+        <p className="text-[10px] font-black uppercase">Assinatura do Recebedor</p>
+      </div>
+      <p className="mt-6 text-center text-[9px] font-black">HortaNet - Gestão e Tecnologia no Campo</p>
     </div>
   );
 }

@@ -14,7 +14,7 @@ const cfg: Record<Table, { title: string; fields: Field[] }> = {
   products: {
     title: "Produtos",
     fields: [
-      { k: "name", l: "Nome do produto" }, { k: "group_id", l: "Grupo", type: "group" },
+      { k: "name", l: "Nome do produto" }, { k: "group_id", l: "Grupo", type: "group" }, { k: "unit", l: "Unidade (KG, UN, CX, MAÇO)" },
       { k: "cost_price", l: "Valor de custo", type: "money" }, { k: "sale_price", l: "Valor de venda", type: "money" },
     ],
   },
@@ -54,7 +54,7 @@ export function Cadastro({ table }: { table: Table }) {
     const payload: Record<string, string | number | null> = {};
     for (const f of fields) {
       const v = form[f.k] ?? "";
-      payload[f.k] = f.type === "money" ? Number(v.replace(",", ".")) || 0 : f.type === "group" ? v || null : v.trim();
+      payload[f.k] = f.type === "money" ? Number(v.replace(",", ".")) || 0 : f.type === "group" ? v || null : f.k === "unit" ? v.trim().toUpperCase() || "KG" : v.trim();
     }
     const q = editing
       ? supabase.from(table).update(payload as never).eq("id", editing)

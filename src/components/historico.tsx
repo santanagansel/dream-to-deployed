@@ -29,7 +29,7 @@ export function Historico() {
     setError(false);
     try {
       const { data, error: fetchError } = await supabase.from("deliveries")
-        .select("id,order_number,delivery_date,school_id,school_name,total,schools(whatsapp,cnpj,city),delivery_items(product_name,quantity,unit_price,subtotal)")
+        .select("id,order_number,delivery_date,school_id,school_name,total,schools(whatsapp,cnpj,city),delivery_items(product_name,quantity,unit_price,subtotal,unit)")
         .order("delivery_date", { ascending: false }).order("created_at", { ascending: false });
       if (fetchError) throw fetchError;
       setRows(data ?? []);
@@ -76,7 +76,7 @@ export function Historico() {
         : rows.length === 0 ? <p className="py-6 text-muted-foreground">Nenhuma entrega salva ainda.</p>
         : filtered.length === 0 ? <p className="py-6 text-muted-foreground">Nenhuma entrega encontrada para estes filtros.</p>
         : filtered.map((d) => {
-          const items = d.delivery_items.map((i) => ({ product_name: i.product_name, quantity: Number(i.quantity), unit_price: Number(i.unit_price) }));
+          const items = d.delivery_items.map((i) => ({ product_name: i.product_name, quantity: Number(i.quantity), unit_price: Number(i.unit_price), unit: i.unit ?? "" }));
           const link = brand.whatsapp_enabled ? waLink(d.schools?.whatsapp ?? "", deliveryMessage({ company: brand.company_name, slogan: brand.slogan, cnpj: brand.cnpj,
             order: d.order_number, school: d.school_name, date: d.delivery_date, items })) : null;
           const r: Receipt = { order_number: d.order_number, date: d.delivery_date, school: d.school_name,

@@ -12,7 +12,7 @@ vi.mock("@/components/comprovante", () => ({ ComprovanteModal: (props: unknown) 
 const row: HistoryDelivery = {
   id: "delivery-a", order_number: 516, delivery_date: "2026-11-30", school_id: "school-a", school_name: "Escola A", total: 90.81,
   schools: { whatsapp: "65999999999", cnpj: "00.177.303/0001-84", city: "Jaciara" },
-  delivery_items: [{ product_name: "Alface Lisa", quantity: 3, unit_price: 30.27, subtotal: 90.81 }],
+  delivery_items: [{ product_name: "Alface Lisa", quantity: 3, unit_price: 30.27, subtotal: 90.81, unit: "KG" }],
 };
 const other: HistoryDelivery = { ...row, id: "delivery-b", order_number: 517, school_id: "school-b", school_name: "Escola B", delivery_date: "2026-11-23" };
 
@@ -41,7 +41,7 @@ describe("Delivery history", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Reimprimir entrega 516" }));
     expect(mocks.receipt).toHaveBeenCalledWith(expect.objectContaining({
       r: { order_number: 516, date: "2026-11-30", school: "Escola A", school_cnpj: "00.177.303/0001-84", school_city: "Jaciara",
-        items: [{ product_name: "Alface Lisa", quantity: 3, unit_price: 30.27 }] }, waUrl: null,
+        items: [{ product_name: "Alface Lisa", quantity: 3, unit_price: 30.27, unit: "KG" }] }, waUrl: null,
     }));
     expect(mocks.eq).not.toHaveBeenCalled();
   });

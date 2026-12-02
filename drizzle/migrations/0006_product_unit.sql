@@ -1,0 +1,2 @@
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS unit text NOT NULL DEFAULT 'KG';
+ALTER TABLE public.delivery_items ADD COLUMN IF NOT EXISTS unit text NOT NULL DEFAULT 'KG';

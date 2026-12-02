@@ -11,8 +11,8 @@ import { ComprovanteModal, type Receipt } from "@/components/comprovante";
 
 type G = { id: string; name: string };
 type S = G & { group_id: string | null; whatsapp?: string; cnpj?: string; city?: string };
-type P = S & { sale_price: number };
-type Item = { product_id: string; product_name: string; quantity: number; unit_price: number };
+type P = S & { sale_price: number; unit: string };
+type Item = { product_id: string; product_name: string; quantity: number; unit_price: number; unit: string };
 const brl = (n: number) => `R$ ${n.toFixed(2).replace(".", ",")}`;
 const sel = "h-12 w-full rounded-xl border bg-background px-3";
 
@@ -35,7 +35,7 @@ export function NovaEntrega() {
     void Promise.all([
       supabase.from("groups").select("id,name").order("name"),
       supabase.from("schools").select("id,name,group_id,whatsapp,cnpj,city").order("name"),
-      supabase.from("products").select("id,name,group_id,sale_price").order("name"),
+      supabase.from("products").select("id,name,group_id,sale_price,unit").order("name"),
     ]).then(([g, s, p]) => { setGroups(g.data ?? []); setSchools(s.data ?? []); setProducts(p.data ?? []); });
   }, []);
 
@@ -48,7 +48,7 @@ export function NovaEntrega() {
     const q = Number(qty.replace(",", "."));
     if (!p) { toast.error("Escolha o produto."); return; }
     if (!(q > 0)) { toast.error("Informe a quantidade."); return; }
-    setItems([...items, { product_id: p.id, product_name: p.name, quantity: q, unit_price: Number(p.sale_price) }]);
+    setItems([...items, { product_id: p.id, product_name: p.name, quantity: q, unit_price: Number(p.sale_price), unit: p.unit || "KG" }]);
     setQty(""); setProductId("");
   }
 
@@ -103,7 +103,7 @@ export function NovaEntrega() {
         <div key={n} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border bg-card p-4">
           <div className="min-w-0">
             <p className="truncate text-lg font-bold">{i.product_name}</p>
-            <p className="text-sm text-muted-foreground">{i.quantity.toFixed(3).replace(".", ",")} x {brl(i.unit_price)} = {brl(i.quantity * i.unit_price)}</p>
+            <p className="text-sm text-muted-foreground">{i.quantity.toFixed(3).replace(".", ",")} {i.unit} x {brl(i.unit_price)} = {brl(i.quantity * i.unit_price)}</p>
           </div>
           <button type="button" aria-label="Remover" className="rounded-xl bg-destructive/10 p-3 print:hidden"
             onClick={() => setItems(items.filter((_, k) => k !== n))}><X className="size-5 text-destructive" /></button>

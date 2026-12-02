@@ -13,8 +13,9 @@ export function useBrand() {
     const b = data ?? emptyBrand;
     setBrand(b);
     if (b.logo_path) {
-      const { data: s } = await supabase.storage.from("logos").createSignedUrl(b.logo_path, 3600);
-      setLogoUrl(s?.signedUrl ?? null);
+      // Embed the logo as a data URL so the print spooler never has to fetch it.
+      const { data: blob } = await supabase.storage.from("logos").download(b.logo_path);
+      setLogoUrl(blob ? await new Promise<string>((ok) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.readAsDataURL(blob); }) : null);
     } else setLogoUrl(null);
     setLoading(false);
   }, []);
