@@ -90,7 +90,7 @@ export function AppShell({ company, userName, isMaster, children }: {
     <div className="min-h-screen bg-muted lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside className="hidden border-r bg-card lg:block"><Nav isMaster={isMaster} /></aside>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-[300px] overflow-y-auto p-0">
+        <SheetContent side="left" className="w-[300px] overflow-y-auto p-0 pt-14">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <Nav isMaster={isMaster} />
         </SheetContent>
