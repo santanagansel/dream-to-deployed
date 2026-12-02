@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { todayISO } from "@/lib/access";
 import { useBrand } from "@/hooks/use-brand";
+import { deliveryMessage, waLink } from "@/lib/whatsapp";
 
 type G = { id: string; name: string };
-type S = G & { group_id: string | null };
+type S = G & { group_id: string | null; whatsapp?: string };
 type P = S & { sale_price: number };
 type Item = { product_id: string; product_name: string; quantity: number; unit_price: number };
 const brl = (n: number) => `R$ ${n.toFixed(2).replace(".", ",")}`;
@@ -26,11 +27,12 @@ export function NovaEntrega() {
   const [items, setItems] = useState<Item[]>([]);
   const [saving, setSaving] = useState(false);
   const { brand, logoUrl } = useBrand();
+  const [waUrl, setWaUrl] = useState<string | null>(null);
 
   useEffect(() => {
     void Promise.all([
       supabase.from("groups").select("id,name").order("name"),
-      supabase.from("schools").select("id,name,group_id").order("name"),
+      supabase.from("schools").select("id,name,group_id,whatsapp").order("name"),
       supabase.from("products").select("id,name,group_id,sale_price").order("name"),
     ]).then(([g, s, p]) => { setGroups(g.data ?? []); setSchools(s.data ?? []); setProducts(p.data ?? []); });
   }, []);
@@ -61,9 +63,15 @@ export function NovaEntrega() {
       items.map((i) => ({ ...i, delivery_id: d.id, subtotal: i.quantity * i.unit_price })));
     setSaving(false);
     if (e2) { toast.error("Não foi possível salvar os itens."); return; }
-    toast.success("Entrega salva.");
+    toast.success("Entrega salva no Histórico.");
+    const link = brand.whatsapp_enabled
+      ? waLink(school.whatsapp ?? "", deliveryMessage({ company: brand.company_name, school: school.name, date, items })) : null;
     window.print();
     setItems([]);
+    if (brand.whatsapp_enabled) {
+      if (!link) toast.error("Esta escola não tem WhatsApp cadastrado.");
+      else { setWaUrl(link); window.open(link, "_blank"); }
+    }
   }
 
   return (
@@ -117,6 +125,12 @@ export function NovaEntrega() {
         </div>
       ))}
       <p className="text-xl">TOTAL <span className="font-bold">{brl(total)}</span></p>
+      {waUrl && (
+        <a href={waUrl} target="_blank" rel="noreferrer" onClick={() => setWaUrl(null)}
+          className="flex h-14 w-full items-center justify-center rounded-2xl bg-[#25D366] text-lg font-bold text-white print:hidden">
+          Enviar cópia no WhatsApp da escola
+        </a>
+      )}
       <Button disabled={saving} className="h-14 w-full rounded-2xl text-lg font-bold uppercase print:hidden" onClick={() => void save()}>
         Salvar e imprimir
       </Button>
