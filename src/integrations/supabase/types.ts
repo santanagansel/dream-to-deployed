@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      brand_settings: {
+        Row: {
+          address: string
+          city: string
+          cnpj: string
+          company_name: string
+          logo_path: string | null
+          phone: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          city?: string
+          cnpj?: string
+          company_name?: string
+          logo_path?: string | null
+          phone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          cnpj?: string
+          company_name?: string
+          logo_path?: string | null
+          phone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       deliveries: {
         Row: {
           created_at: string

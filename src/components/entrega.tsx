@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { todayISO } from "@/lib/access";
+import { useBrand } from "@/hooks/use-brand";
 
 type G = { id: string; name: string };
 type S = G & { group_id: string | null };
@@ -24,6 +25,7 @@ export function NovaEntrega() {
   const [qty, setQty] = useState("");
   const [items, setItems] = useState<Item[]>([]);
   const [saving, setSaving] = useState(false);
+  const { brand, logoUrl } = useBrand();
 
   useEffect(() => {
     void Promise.all([
@@ -90,6 +92,15 @@ export function NovaEntrega() {
         <Button className="h-12 rounded-xl text-base font-bold" onClick={add}>Adicionar</Button>
       </section>
       <div className="hidden print:block">
+        <div className="mb-4 flex items-center gap-4 border-b pb-3">
+          {logoUrl && <img src={logoUrl} alt="" className="h-20 w-auto object-contain" />}
+          <div className="text-sm">
+            {brand.company_name && <p className="text-lg font-bold">{brand.company_name}</p>}
+            {brand.cnpj && <p>CNPJ: {brand.cnpj}</p>}
+            {(brand.address || brand.city) && <p>{[brand.address, brand.city].filter(Boolean).join(" — ")}</p>}
+            {brand.phone && <p>{brand.phone}</p>}
+          </div>
+        </div>
         <h1 className="text-xl font-bold">Entrega — {date.split("-").reverse().join("/")}</h1>
         <p>{schools.find((s) => s.id === schoolId)?.name}</p>
       </div>

@@ -34,3 +34,4 @@ use the editor.
 - Access state (pending/blocked/expired/active) is computed in `src/lib/access.ts` from profile status + `expires_at`; tested in `src/test/access.test.ts`. Why: one rule for gate and admin list.
 - Every business-data table has an owner `user_id uuid not null default auth.uid()` with RLS `user_id = auth.uid()` for all operations (master included). Why: each tenant sees only its own data.
 - Email confirmation is off (auto-confirm); access is granted only by master approval. Why: the user chose master approval as the only gate.
+- Each user's brand (company data + logo) lives in `public.brand_settings` (one row per user_id) and private bucket `logos` under `<user_id>/`; read via `src/hooks/use-brand.ts` and printed on delivery receipts. Why: per-tenant branding on prints.
