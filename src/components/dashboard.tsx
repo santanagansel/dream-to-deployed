@@ -1,4 +1,6 @@
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { Clock, CheckCheck, Package, School, Plus, LineChart, PieChart } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -26,18 +28,25 @@ function Empty({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
 }
 
 export function Dashboard() {
+  const [n, setN] = useState({ p: 0, s: 0 });
+  useEffect(() => {
+    void Promise.all([
+      supabase.from("products").select("id", { count: "exact", head: true }),
+      supabase.from("schools").select("id", { count: "exact", head: true }),
+    ]).then(([p, s]) => setN({ p: p.count ?? 0, s: s.count ?? 0 }));
+  }, []);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <Stat icon={Clock} value={brl(0)} label="A receber" bar="border-b-4 border-b-muted-foreground" />
         <Stat icon={CheckCheck} value={brl(0)} label="Recebido (mês)" bar="border-b-4 border-b-primary" />
-        <Stat icon={Package} value="0" label="Produtos" />
-        <Stat icon={School} value="0" label="Escolas" />
+        <Stat icon={Package} value={String(n.p)} label="Produtos" />
+        <Stat icon={School} value={String(n.s)} label="Escolas" />
       </div>
-      <button type="button" onClick={() => toast("Em breve: Nova Entrega")}
+      <Link to="/entrega"
         className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-bold uppercase text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90">
         <Plus className="size-6" /> Nova Entrega
-      </button>
+      </Link>
       <Empty icon={LineChart} title="Evolução de Vendas" />
       <Empty icon={PieChart} title="Top 5 Produtos (R$)" />
     </div>

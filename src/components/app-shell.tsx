@@ -55,7 +55,9 @@ function Nav({ isMaster }: { isMaster: boolean }) {
                   <Link to="/master" className={item}><CreditCard className="size-5 text-muted-foreground" /> Assinaturas</Link>
                 </>
               )}
-              {it.t === "Cadastros" ? (
+              {it.t === "Nova Entrega" ? (
+                <Link to="/entrega" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
+              ) : it.t === "Cadastros" ? (
                 <>
                   <Link to="/cadastros" search={{ aba: "grupos" }} className={item}>
                     <it.i className="size-5 text-muted-foreground" /> {it.t}

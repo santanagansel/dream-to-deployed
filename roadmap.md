@@ -4,4 +4,5 @@
 - [x] Visual de login, menu e dashboard conforme modelos
 - [x] Logo do HortaNet
 - [x] Cadastros: Grupo, Produto, Escola
+- [x] Nova Entrega (carrinho)
 - [ ] Demais telas do menu (entregas, faturas, etc.)
