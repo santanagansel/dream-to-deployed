@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CadastrosRouteImport } from './routes/cadastros'
 import { Route as EntregaRouteImport } from './routes/entrega'
+import { Route as FinanceiroRouteImport } from './routes/financeiro'
 import { Route as HistoricoRouteImport } from './routes/historico'
 import { Route as MasterRouteImport } from './routes/master'
 import { Route as MinhaMarcaRouteImport } from './routes/minha-marca'
@@ -30,6 +31,11 @@ const CadastrosRoute = CadastrosRouteImport.update({
 const EntregaRoute = EntregaRouteImport.update({
   id: '/entrega',
   path: '/entrega',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceiroRoute = FinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoricoRoute = HistoricoRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cadastros': typeof CadastrosRoute
   '/entrega': typeof EntregaRoute
+  '/financeiro': typeof FinanceiroRoute
   '/historico': typeof HistoricoRoute
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cadastros': typeof CadastrosRoute
   '/entrega': typeof EntregaRoute
+  '/financeiro': typeof FinanceiroRoute
   '/historico': typeof HistoricoRoute
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/cadastros': typeof CadastrosRoute
   '/entrega': typeof EntregaRoute
+  '/financeiro': typeof FinanceiroRoute
   '/historico': typeof HistoricoRoute
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastros'
     | '/entrega'
+    | '/financeiro'
     | '/historico'
     | '/master'
     | '/minha-marca'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastros'
     | '/entrega'
+    | '/financeiro'
     | '/historico'
     | '/master'
     | '/minha-marca'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastros'
     | '/entrega'
+    | '/financeiro'
     | '/historico'
     | '/master'
     | '/minha-marca'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CadastrosRoute: typeof CadastrosRoute
   EntregaRoute: typeof EntregaRoute
+  FinanceiroRoute: typeof FinanceiroRoute
   HistoricoRoute: typeof HistoricoRoute
   MasterRoute: typeof MasterRoute
   MinhaMarcaRoute: typeof MinhaMarcaRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/entrega'
       fullPath: '/entrega'
       preLoaderRoute: typeof EntregaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financeiro': {
+      id: '/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof FinanceiroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/historico': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CadastrosRoute: CadastrosRoute,
   EntregaRoute: EntregaRoute,
+  FinanceiroRoute: FinanceiroRoute,
   HistoricoRoute: HistoricoRoute,
   MasterRoute: MasterRoute,
   MinhaMarcaRoute: MinhaMarcaRoute,

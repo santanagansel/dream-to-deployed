@@ -28,6 +28,8 @@ const groups = [
   },
 ];
 
+const fin: Record<string, string> = { "Gerar Faturas": "gerar", Faturas: "faturas", Recebimentos: "recebimentos", "Controle de Caixa": "caixa" };
+
 const item = "flex w-full items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-foreground hover:bg-secondary";
 
 function Nav({ isMaster }: { isMaster: boolean }) {
@@ -71,6 +73,8 @@ function Nav({ isMaster }: { isMaster: boolean }) {
                     <Link key={k} to="/cadastros" search={{ aba: k }} className={`${item} py-2 pl-14 text-sm`}>{l}</Link>
                   ))}
                 </>
+              ) : fin[it.t] ? (
+                <Link to="/financeiro" search={{ aba: fin[it.t]! }} className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : (
                 <button type="button" className={item} onClick={() => toast("Em breve: " + it.t)}>
                   <it.i className="size-5 text-muted-foreground" /> {it.t}

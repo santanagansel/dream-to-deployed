@@ -28,18 +28,25 @@ function Empty({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
 }
 
 export function Dashboard() {
-  const [n, setN] = useState({ p: 0, s: 0 });
+  const [n, setN] = useState({ p: 0, s: 0, ar: 0, rm: 0 });
   useEffect(() => {
+    const d = new Date();
+    const monthStart = new Date(d.getFullYear(), d.getMonth(), 1).toLocaleDateString("en-CA");
     void Promise.all([
       supabase.from("products").select("id", { count: "exact", head: true }),
       supabase.from("schools").select("id", { count: "exact", head: true }),
-    ]).then(([p, s]) => setN({ p: p.count ?? 0, s: s.count ?? 0 }));
+      supabase.from("invoices").select("total").eq("status", "pendente"),
+      supabase.from("invoices").select("total").eq("status", "pago").gte("paid_at", monthStart),
+    ]).then(([p, s, ar, rm]) => {
+      const sum = (rows: { total: number }[] | null) => (rows ?? []).reduce((a, r) => a + Number(r.total), 0);
+      setN({ p: p.count ?? 0, s: s.count ?? 0, ar: sum(ar.data), rm: sum(rm.data) });
+    });
   }, []);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
-        <Stat icon={Clock} value={brl(0)} label="A receber" bar="border-b-4 border-b-muted-foreground" />
-        <Stat icon={CheckCheck} value={brl(0)} label="Recebido (mês)" bar="border-b-4 border-b-primary" />
+        <Stat icon={Clock} value={brl(n.ar)} label="A receber" bar="border-b-4 border-b-muted-foreground" />
+        <Stat icon={CheckCheck} value={brl(n.rm)} label="Recebido (mês)" bar="border-b-4 border-b-primary" />
         <Stat icon={Package} value={String(n.p)} label="Produtos" />
         <Stat icon={School} value={String(n.s)} label="Escolas" />
       </div>

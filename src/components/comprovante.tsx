@@ -4,7 +4,7 @@ import { MessageCircle, Printer, X } from "lucide-react";
 import type { BrandData } from "@/hooks/use-brand";
 
 export type Receipt = {
-  order_number: number | null; date: string; school: string; school_cnpj: string; school_city: string;
+  order_number: number | null; label?: string; date: string; school: string; school_cnpj: string; school_city: string;
   items: { product_name: string; quantity: number; unit_price: number; unit?: string }[];
 };
 const n2 = (n: number) => n.toFixed(2);
@@ -29,7 +29,7 @@ export function ComprovanteView({ r, brand, logoUrl }: { r: Receipt; brand: Bran
         <p className="mb-1">DATA: {r.date.split("-").reverse().join("/")}</p>
         <p className="mb-1">ESCOLA: {r.school}</p>
         <p className="mb-1">CNPJ: {r.school_cnpj || "---"}. CIDADE: {(r.school_city || "---").toUpperCase()}.</p>
-        {r.order_number != null && <p>PEDIDO: #{String(r.order_number).padStart(5, "0")}</p>}
+        {r.order_number != null && <p>{r.label ?? "PEDIDO"}: #{String(r.order_number).padStart(r.label ? 6 : 5, "0")}</p>}
       </div>
       <table className="mb-4 w-full border-collapse">
         <thead><tr className="border-b-[1.5px] border-black text-left text-[9.5px] font-black uppercase">

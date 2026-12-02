@@ -63,12 +63,61 @@ export type Database = {
         }
         Relationships: []
       }
+      cash_entries: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          description: string
+          entry_date: string
+          id: string
+          invoice_id: string | null
+          kind: string
+          method: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category?: string
+          created_at?: string
+          description?: string
+          entry_date?: string
+          id?: string
+          invoice_id?: string | null
+          kind: string
+          method?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          description?: string
+          entry_date?: string
+          id?: string
+          invoice_id?: string | null
+          kind?: string
+          method?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_entries_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       deliveries: {
         Row: {
           created_at: string
           delivery_date: string
           group_id: string | null
           id: string
+          invoice_id: string | null
           order_number: number
           school_id: string | null
           school_name: string
@@ -81,6 +130,7 @@ export type Database = {
           delivery_date?: string
           group_id?: string | null
           id?: string
+          invoice_id?: string | null
           order_number?: number
           school_id?: string | null
           school_name?: string
@@ -92,6 +142,7 @@ export type Database = {
           delivery_date?: string
           group_id?: string | null
           id?: string
+          invoice_id?: string | null
           order_number?: number
           school_id?: string | null
           school_name?: string
@@ -104,6 +155,13 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliveries_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
             referencedColumns: ["id"]
           },
           {
@@ -191,6 +249,63 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      invoices: {
+        Row: {
+          created_at: string
+          id: string
+          invoice_number: number
+          issue_date: string
+          paid_at: string | null
+          payment_method: string | null
+          period_end: string | null
+          period_start: string | null
+          school_id: string | null
+          school_name: string
+          status: string
+          total: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          invoice_number?: number
+          issue_date?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          school_id?: string | null
+          school_name?: string
+          status?: string
+          total?: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invoice_number?: number
+          issue_date?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          school_id?: string | null
+          school_name?: string
+          status?: string
+          total?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {
@@ -334,6 +449,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_invoice: {
+        Args: {
+          _delivery_ids: string[]
+          _end: string
+          _school_id: string
+          _start: string
+        }
+        Returns: string
+      }
+      delete_cash_entry: { Args: { _entry_id: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -341,6 +466,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      pay_invoice: {
+        Args: { _invoice_id: string; _method: string; _paid_at: string }
+        Returns: undefined
+      }
+      unpay_invoice: { Args: { _invoice_id: string }; Returns: undefined }
     }
     Enums: {
       access_status: "pending" | "approved" | "blocked"
