@@ -315,6 +315,7 @@ export type Database = {
           id: string
           name: string
           sale_price: number
+          stock: number
           unit: string
           user_id: string
         }
@@ -326,6 +327,7 @@ export type Database = {
           id?: string
           name: string
           sale_price?: number
+          stock?: number
           unit?: string
           user_id?: string
         }
@@ -336,6 +338,7 @@ export type Database = {
           id?: string
           name?: string
           sale_price?: number
+          stock?: number
           unit?: string
           user_id?: string
         }
@@ -425,6 +428,91 @@ export type Database = {
           },
         ]
       }
+      stock_movements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string
+          description: string
+          id: string
+          kind: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          unit: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          description?: string
+          id?: string
+          kind: string
+          product_id?: string | null
+          product_name?: string
+          quantity: number
+          unit?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          description?: string
+          id?: string
+          kind?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          unit?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          created_at: string
+          member_id: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          member_id: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          member_id?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -466,10 +554,29 @@ export type Database = {
         }
         Returns: boolean
       }
+      move_stock: {
+        Args: {
+          _description: string
+          _kind: string
+          _product_id: string
+          _quantity: number
+        }
+        Returns: undefined
+      }
       pay_invoice: {
         Args: { _invoice_id: string; _method: string; _paid_at: string }
         Returns: undefined
       }
+      tenant_access: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          expires_at: string
+          is_member: boolean
+          owner_name: string
+          status: Database["public"]["Enums"]["access_status"]
+        }[]
+      }
+      tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
       unpay_invoice: { Args: { _invoice_id: string }; Returns: undefined }
     }
     Enums: {

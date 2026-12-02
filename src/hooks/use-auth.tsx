@@ -11,6 +11,7 @@ export function useAuth() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isMaster, setIsMaster] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [tenant, setTenant] = useState<{ is_member: boolean; status: Profile["status"]; expires_at: string | null; owner_name: string } | null>(null);
 
   const load = useCallback(async (s: Session | null) => {
     setSession(s);
@@ -20,10 +21,12 @@ export function useAuth() {
       setLoading(false);
       return;
     }
-    const [{ data: p }, { data: roles }] = await Promise.all([
+    const [{ data: p }, { data: roles }, { data: t }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", s.user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", s.user.id),
+      supabase.rpc("tenant_access"),
     ]);
+    setTenant(t?.[0] ?? null);
     setProfile(p ?? null);
     setIsMaster(!!roles?.some((r) => r.role === "master"));
     setLoading(false);
@@ -37,9 +40,13 @@ export function useAuth() {
     return () => data.subscription.unsubscribe();
   }, [load]);
 
+  // Team members inherit the owner's approval and due date.
+  const isMember = !!tenant?.is_member;
   const access: AccessState | null = profile
-    ? computeAccess({ isMaster, status: profile.status, expiresAt: profile.expires_at }, todayISO())
+    ? computeAccess(isMember && tenant
+      ? { isMaster: false, status: tenant.status, expiresAt: tenant.expires_at }
+      : { isMaster, status: profile.status, expiresAt: profile.expires_at }, todayISO())
     : null;
 
-  return { session, profile, isMaster, access, loading, reload: () => load(session) };
+  return { session, profile, isMaster: isMaster && !isMember, isMember, access, loading, reload: () => load(session) };
 }

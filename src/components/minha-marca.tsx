@@ -21,16 +21,16 @@ export function MinhaMarca() {
 
   async function save(next: BrandData) {
     setSaving(true);
-    const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase.from("brand_settings").upsert({ ...next, user_id: u.user!.id, updated_at: new Date().toISOString() });
+    const { data: tid } = await supabase.rpc("tenant_id");
+    const { error } = await supabase.from("brand_settings").upsert({ ...next, user_id: tid!, updated_at: new Date().toISOString() });
     setSaving(false);
     if (error) { toast.error("Não foi possível salvar."); return false; }
     return true;
   }
 
   async function upload(file: File) {
-    const { data: u } = await supabase.auth.getUser();
-    const path = `${u.user!.id}/logo-${Date.now()}`;
+    const { data: tid } = await supabase.rpc("tenant_id");
+    const path = `${tid}/logo-${Date.now()}`;
     const { error } = await supabase.storage.from("logos").upload(path, file, { contentType: file.type });
     if (error) { toast.error("Não foi possível enviar a logo (até 5 MB)."); return; }
     if (form.logo_path) await supabase.storage.from("logos").remove([form.logo_path]);

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   PieChart, Truck, History, FileText, ReceiptText, HandCoins, Calculator, FileBarChart,
-  PlusCircle, Palette, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard,
+  PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -11,7 +11,7 @@ import { BrandMark } from "@/components/brand";
 import { useBrand } from "@/hooks/use-brand";
 
 const groups = [
-  { label: "Operacional", items: [{ t: "Nova Entrega", i: Truck }, { t: "Histórico", i: History }] },
+  { label: "Operacional", items: [{ t: "Nova Entrega", i: Truck }, { t: "Histórico", i: History }, { t: "Estoque", i: Boxes }] },
   {
     label: "Financeiro",
     items: [
@@ -73,6 +73,12 @@ function Nav({ isMaster }: { isMaster: boolean }) {
                     <Link key={k} to="/cadastros" search={{ aba: k }} className={`${item} py-2 pl-14 text-sm`}>{l}</Link>
                   ))}
                 </>
+              ) : it.t === "Estoque" ? (
+                <Link to="/estoque" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
+              ) : it.t === "Relatórios" ? (
+                <Link to="/relatorios" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
+              ) : it.t === "Minha Equipe" ? (
+                <Link to="/equipe" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : fin[it.t] ? (
                 <Link to="/financeiro" search={{ aba: fin[it.t]! }} className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : (
