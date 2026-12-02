@@ -3,13 +3,14 @@ import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Clock, CheckCheck, Package, School, Plus, LineChart, PieChart } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-function Stat({ icon: Icon, value, label, bar }: { icon: LucideIcon; value: string; label: string; bar?: string }) {
+function Stat({ icon: Icon, value, label, bar, highlighted = false }: { icon: LucideIcon; value: string; label: string; bar?: string; highlighted?: boolean }) {
   return (
     <div className={`rounded-3xl border bg-card p-5 text-center ${bar ?? ""}`}>
-      <Icon className="mx-auto size-9 text-primary" />
+      <Icon className={`mx-auto size-9 ${highlighted ? "text-highlight" : "text-primary"}`} />
       <p className="mt-3 truncate text-2xl font-bold sm:text-3xl">{value}</p>
       <p className="mt-1 text-xs font-semibold uppercase text-muted-foreground">{label}</p>
     </div>
@@ -45,15 +46,14 @@ export function Dashboard() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
-        <Stat icon={Clock} value={brl(n.ar)} label="A receber" bar="border-b-4 border-b-muted-foreground" />
+        <Stat icon={Clock} value={brl(n.ar)} label="A receber" bar="border-b-4 border-b-highlight" highlighted />
         <Stat icon={CheckCheck} value={brl(n.rm)} label="Recebido (mês)" bar="border-b-4 border-b-primary" />
         <Stat icon={Package} value={String(n.p)} label="Produtos" />
         <Stat icon={School} value={String(n.s)} label="Escolas" />
       </div>
-      <Link to="/entrega"
-        className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-bold uppercase text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90">
-        <Plus className="size-6" /> Nova Entrega
-      </Link>
+      <Button asChild variant="highlight" className="h-14 w-full rounded-2xl text-lg font-bold uppercase shadow-lg shadow-highlight/20 [&_svg]:size-6">
+        <Link to="/entrega"><Plus /> Nova Entrega</Link>
+      </Button>
       <Empty icon={LineChart} title="Evolução de Vendas" />
       <Empty icon={PieChart} title="Top 5 Produtos (R$)" />
     </div>

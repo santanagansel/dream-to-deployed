@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Keep brand colors in global semantic tokens and use the Button highlight variant for emphasized delivery actions. Why: one theme controls the entire interface without changing business logic or thermal-print readability.
 - Roles live in `public.user_roles` (master/user); the first account created becomes master via the signup trigger. Why: avoids privilege escalation and bootstraps the admin.
 - Access state (pending/blocked/expired/active) is computed in `src/lib/access.ts` from profile status + `expires_at`; tested in `src/test/access.test.ts`. Why: one rule for gate and admin list.
 - Every business-data table has an owner `user_id uuid not null default auth.uid()` with RLS `user_id = public.tenant_id()` (owner id, or the owner of a team member) for all operations, default `public.tenant_id()`. Why: each tenant sees only its own data; team members share the owner's.
