@@ -36,6 +36,13 @@
       "when": 1796225661583,
       "tag": "0004_brand_extra_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796226702908,
+      "tag": "0005_delivery_order_number",
+      "breakpoints": true
     }
   ]
 }

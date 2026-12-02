@@ -69,6 +69,7 @@ export type Database = {
           delivery_date: string
           group_id: string | null
           id: string
+          order_number: number
           school_id: string | null
           school_name: string
           total: number
@@ -80,6 +81,7 @@ export type Database = {
           delivery_date?: string
           group_id?: string | null
           id?: string
+          order_number?: number
           school_id?: string | null
           school_name?: string
           total?: number
@@ -90,6 +92,7 @@ export type Database = {
           delivery_date?: string
           group_id?: string | null
           id?: string
+          order_number?: number
           school_id?: string | null
           school_name?: string
           total?: number

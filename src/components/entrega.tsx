@@ -7,9 +7,10 @@ import { Input } from "@/components/ui/input";
 import { todayISO } from "@/lib/access";
 import { useBrand } from "@/hooks/use-brand";
 import { deliveryMessage, waLink } from "@/lib/whatsapp";
+import { ComprovanteModal, type Receipt } from "@/components/comprovante";
 
 type G = { id: string; name: string };
-type S = G & { group_id: string | null; whatsapp?: string };
+type S = G & { group_id: string | null; whatsapp?: string; cnpj?: string; city?: string };
 type P = S & { sale_price: number };
 type Item = { product_id: string; product_name: string; quantity: number; unit_price: number };
 const brl = (n: number) => `R$ ${n.toFixed(2).replace(".", ",")}`;
@@ -28,11 +29,12 @@ export function NovaEntrega() {
   const [saving, setSaving] = useState(false);
   const { brand, logoUrl } = useBrand();
   const [waUrl, setWaUrl] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   useEffect(() => {
     void Promise.all([
       supabase.from("groups").select("id,name").order("name"),
-      supabase.from("schools").select("id,name,group_id,whatsapp").order("name"),
+      supabase.from("schools").select("id,name,group_id,whatsapp,cnpj,city").order("name"),
       supabase.from("products").select("id,name,group_id,sale_price").order("name"),
     ]).then(([g, s, p]) => { setGroups(g.data ?? []); setSchools(s.data ?? []); setProducts(p.data ?? []); });
   }, []);
@@ -57,7 +59,7 @@ export function NovaEntrega() {
     setSaving(true);
     const { data: d, error } = await supabase.from("deliveries")
       .insert({ delivery_date: date, group_id: groupId || null, school_id: school.id, school_name: school.name, total })
-      .select("id").single();
+      .select("id,order_number").single();
     if (error || !d) { setSaving(false); toast.error("Não foi possível salvar."); return; }
     const { error: e2 } = await supabase.from("delivery_items").insert(
       items.map((i) => ({ ...i, delivery_id: d.id, subtotal: i.quantity * i.unit_price })));
@@ -65,13 +67,11 @@ export function NovaEntrega() {
     if (e2) { toast.error("Não foi possível salvar os itens."); return; }
     toast.success("Entrega salva no Histórico.");
     const link = brand.whatsapp_enabled
-      ? waLink(school.whatsapp ?? "", deliveryMessage({ company: brand.company_name, school: school.name, date, items })) : null;
-    window.print();
+      ? waLink(school.whatsapp ?? "", deliveryMessage({ company: brand.company_name, slogan: brand.slogan, cnpj: brand.cnpj, order: d.order_number, school: school.name, date, items })) : null;
+    if (brand.whatsapp_enabled && !link) toast.error("Esta escola não tem WhatsApp cadastrado.");
+    setWaUrl(link);
+    setReceipt({ order_number: d.order_number, date, school: school.name, school_cnpj: school.cnpj ?? "", school_city: school.city ?? "", items });
     setItems([]);
-    if (brand.whatsapp_enabled) {
-      if (!link) toast.error("Esta escola não tem WhatsApp cadastrado.");
-      else { setWaUrl(link); window.open(link, "_blank"); }
-    }
   }
 
   return (
@@ -99,21 +99,6 @@ export function NovaEntrega() {
           <Input className="h-12 rounded-xl" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></label>
         <Button className="h-12 rounded-xl text-base font-bold" onClick={add}>Adicionar</Button>
       </section>
-      <div className="hidden print:block">
-        <div className="mb-4 flex items-center gap-4 border-b pb-3">
-          {logoUrl && <img src={logoUrl} alt="" className="h-20 w-auto object-contain" />}
-          <div className="text-sm">
-            {brand.company_name && <p className="text-lg font-bold">{brand.company_name}</p>}
-            {brand.slogan && <p className="italic">{brand.slogan}</p>}
-            {brand.cnpj && <p>CNPJ: {brand.cnpj}</p>}
-            {(brand.address || brand.city) && <p>{[brand.address, brand.city].filter(Boolean).join(" — ")}</p>}
-            {(brand.phone || brand.company_email) && <p>{[brand.phone, brand.company_email].filter(Boolean).join(" · ")}</p>}
-            {(brand.courier_phone || brand.courier_email) && <p>Entregador: {[brand.courier_phone, brand.courier_email].filter(Boolean).join(" · ")}</p>}
-          </div>
-        </div>
-        <h1 className="text-xl font-bold">Entrega — {date.split("-").reverse().join("/")}</h1>
-        <p>{schools.find((s) => s.id === schoolId)?.name}</p>
-      </div>
       {items.map((i, n) => (
         <div key={n} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border bg-card p-4">
           <div className="min-w-0">
@@ -125,12 +110,8 @@ export function NovaEntrega() {
         </div>
       ))}
       <p className="text-xl">TOTAL <span className="font-bold">{brl(total)}</span></p>
-      {waUrl && (
-        <a href={waUrl} target="_blank" rel="noreferrer" onClick={() => setWaUrl(null)}
-          className="flex h-14 w-full items-center justify-center rounded-2xl bg-[#25D366] text-lg font-bold text-white print:hidden">
-          Enviar cópia no WhatsApp da escola
-        </a>
-      )}
+      {receipt && <ComprovanteModal r={receipt} brand={brand} logoUrl={logoUrl} waUrl={waUrl} autoPrint
+        onClose={() => { setReceipt(null); setWaUrl(null); }} />}
       <Button disabled={saving} className="h-14 w-full rounded-2xl text-lg font-bold uppercase print:hidden" onClick={() => void save()}>
         Salvar e imprimir
       </Button>

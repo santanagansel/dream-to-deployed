@@ -156,3 +156,7 @@
     color: var(--color-foreground);
   }
 }
+
+@media print {
+  body.printing-receipt > *:not(#receipt-root) { display: none !important; }
+}
