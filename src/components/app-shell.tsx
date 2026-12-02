@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   PieChart, Truck, History, FileText, ReceiptText, HandCoins, Calculator, FileBarChart,
-  PlusCircle, Palette, Users, HelpCircle, LogOut, Menu, ShieldCheck,
+  PlusCircle, Palette, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -30,6 +30,12 @@ const groups = [
 const item = "flex w-full items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-foreground hover:bg-secondary";
 
 function Nav({ isMaster }: { isMaster: boolean }) {
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!isMaster) return;
+    void supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending")
+      .then(({ count }) => setPending(count ?? 0));
+  }, [isMaster]);
   return (
     <nav className="flex flex-col gap-1 p-4">
       <Link to="/painel" className={`${item} bg-secondary font-semibold text-primary`}>
@@ -39,13 +45,21 @@ function Nav({ isMaster }: { isMaster: boolean }) {
         <div key={g.label} className="mt-4">
           <p className="px-4 pb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{g.label}</p>
           {g.items.map((it) => (
-            <button key={it.t} type="button" className={item} onClick={() => toast("Em breve: " + it.t)}>
-              <it.i className="size-5 text-muted-foreground" /> {it.t}
-            </button>
+            <div key={it.t}>
+              {g.label === "Gestão" && it.t === "Ajuda & Manual" && isMaster && (
+                <>
+                  <Link to="/master" className={item}>
+                    <UserCog className="size-5 text-muted-foreground" /> Acessos
+                    {pending > 0 && <span className="rounded-full bg-destructive px-2 text-sm font-bold text-white">{pending}</span>}
+                  </Link>
+                  <Link to="/master" className={item}><CreditCard className="size-5 text-muted-foreground" /> Assinaturas</Link>
+                </>
+              )}
+              <button type="button" className={item} onClick={() => toast("Em breve: " + it.t)}>
+                <it.i className="size-5 text-muted-foreground" /> {it.t}
+              </button>
+            </div>
           ))}
-          {g.label === "Gestão" && isMaster && (
-            <Link to="/master" className={item}><ShieldCheck className="size-5 text-muted-foreground" /> Usuários</Link>
-          )}
         </div>
       ))}
       <button type="button" className={`${item} mt-2 text-destructive`} onClick={() => void supabase.auth.signOut()}>
