@@ -10,5 +10,6 @@
 - [x] Bloquear exclusão de faturas recebidas e verificar a proteção
 - [x] Editar entregas no painel e histórico, ajustar estoque e reimprimir com proteção de faturamento
 - [ ] Instalar na VPS Locaweb via GitHub
+- [x] Disponibilizar logo e símbolo locais para a instalação na VPS
 
 - [x] Página de apresentação do HortaNet, contato por WhatsApp e login separado
