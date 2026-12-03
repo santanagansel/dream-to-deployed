@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { cashTotals, consolidateItems } from "@/lib/financeiro";
+import { canDeleteInvoice, cashTotals, consolidateItems } from "@/lib/financeiro";
 
 describe("financeiro", () => {
+  it("impede excluir fatura recebida e permite excluir a pendente", () => {
+    expect(canDeleteInvoice("pago")).toBe(false);
+    expect(canDeleteInvoice("pendente")).toBe(true);
+    expect(canDeleteInvoice("desconhecido")).toBe(false);
+  });
   it("saldo = entradas - saídas", () => {
     expect(cashTotals([{ kind: "entrada", amount: 100.1 }, { kind: "entrada", amount: 50 }, { kind: "saida", amount: 30.05 }]))
       .toEqual({ entradas: 150.1, saidas: 30.05, saldo: 120.05 });

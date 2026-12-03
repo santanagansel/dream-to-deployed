@@ -78,6 +78,13 @@
       "when": 1796258787101,
       "tag": "0010_school_contracts",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796262262356,
+      "tag": "0011_block_paid_invoice_delete",
+      "breakpoints": true
     }
   ]
 }

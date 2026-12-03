@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
 import { FaturaModal } from "@/components/fatura";
 import type { InvoiceDoc } from "@/lib/invoice-pdf";
-import { br, brl, cashTotals, consolidateItems, invNo, pendingDeliveries, pickedTotal, today, type CashEntry } from "@/lib/financeiro";
+import { br, brl, canDeleteInvoice, cashTotals, consolidateItems, invNo, pendingDeliveries, pickedTotal, today, type CashEntry } from "@/lib/financeiro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -267,8 +267,14 @@ export function Faturas() {
   }
   async function remove() {
     if (!removing) return;
-    const { error } = await supabase.from("invoices").delete().eq("id", removing.id);
-    if (error) toast.error("Não foi possível excluir a fatura.");
+    if (!canDeleteInvoice(removing.status)) {
+      toast.error("Não é permitido excluir uma fatura já recebida.");
+      setRemoving(null);
+      return;
+    }
+    const { data, error } = await supabase.from("invoices").delete().eq("id", removing.id).eq("status", "pendente").select("id");
+    if (error) toast.error(error.code === "P0001" ? "Não é permitido excluir uma fatura já recebida." : "Não foi possível excluir a fatura.");
+    else if (!data?.length) toast.error("A fatura não foi excluída. Ela pode já ter sido recebida; confira a lista atualizada.");
     else toast.success("Fatura excluída. As entregas voltaram para faturar.");
     setRemoving(null); void load();
   }
@@ -286,7 +292,7 @@ export function Faturas() {
           <Button variant="outline" size="sm" onClick={() => void print.open(inv)}><Printer className="size-4" /> Imprimir</Button>
           {inv.status === "pendente" && <Button size="sm" onClick={() => { setPaying(inv); setPayDate(today()); setMethod("Dinheiro"); }}><CheckCircle2 className="size-4" /> Receber</Button>}
           {inv.status === "pendente" && <Button variant="outline" size="sm" onClick={() => setEditing(inv)}><Pencil className="size-4" /> Editar</Button>}
-          <Button variant="outline" size="sm" className="text-destructive" onClick={() => setRemoving(inv)}><Trash2 className="size-4" /> Excluir</Button>
+          {canDeleteInvoice(inv.status) && <Button variant="outline" size="sm" className="text-destructive" onClick={() => setRemoving(inv)}><Trash2 className="size-4" /> Excluir</Button>}
         </InvoiceCard>
       ))}
       <Dialog open={!!paying} onOpenChange={(o) => { if (!o) setPaying(null); }}>
@@ -301,7 +307,7 @@ export function Faturas() {
         </DialogContent>
       </Dialog>
       <Confirm open={!!removing} title="Excluir fatura?" action="Excluir"
-        text="As entregas dessa fatura voltam a ficar disponíveis para faturar. Se ela estava paga, a entrada no caixa também é removida."
+        text="Os produtos dessa fatura pendente voltam a ficar disponíveis para faturar."
         onCancel={() => setRemoving(null)} onConfirm={() => void remove()} />
       {print.modal}
       {editing && <EditInvoice inv={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void load(); }} />}

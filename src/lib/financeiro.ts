@@ -5,6 +5,9 @@ export const brl = (n: number) => `R$ ${Number(n).toFixed(2).replace(".", ",")}`
 export const br = (d: string | null) => (d ? d.split("-").reverse().join("/") : "");
 export const invNo = (n: number | null) => `#${String(n ?? 0).padStart(6, "0")}`;
 
+/** Faturas recebidas só podem ser removidas após estornar o recebimento. */
+export const canDeleteInvoice = (status: string) => status === "pendente";
+
 /** Saldo do caixa: entradas menos saídas. */
 export function cashTotals(rows: Pick<CashEntry, "kind" | "amount">[]) {
   let entradas = 0, saidas = 0;
