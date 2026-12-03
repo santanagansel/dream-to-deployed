@@ -1,118 +1,93 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
-import { BrandLogo } from "@/components/brand";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, ClipboardList, Truck, FileText, Package, ChartNoAxesCombined, Smartphone, MessageCircle, Check, Leaf } from "lucide-react";
+import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/hooks/use-auth";
+import harvest from "@/assets/hortanet-hortifruti.jpg.asset.json";
+import { waLink } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Hortanet — Entrar ou cadastrar" },
-      { name: "description", content: "Acesse o Hortanet ou solicite seu cadastro." },
-      { property: "og:title", content: "Hortanet — Entrar ou cadastrar" },
-      { property: "og:description", content: "Acesse o Hortanet ou solicite seu cadastro." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
+  head: () => ({ meta: [
+    { title: "HortaNet — Gestão de hortifrúti e entregas escolares" },
+    { name: "description", content: "Contratos por escola, entregas, comprovantes, faturas em PDF, estoque e financeiro. Conheça o HortaNet e simplifique sua rotina." },
+    { property: "og:title", content: "HortaNet — Do plantio à entrega, tudo sob controle" },
+    { property: "og:description", content: "Gestão de hortifrúti e entregas escolares, no celular ou computador. Conheça os recursos do HortaNet." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Home,
 });
 
-function Index() {
-  const { session, loading } = useAuth();
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+const resources = [
+  { icon: ClipboardList, title: "Contratos por escola", text: "Produtos, preços e quantidades próprios para cada escola, com acompanhamento do saldo contratado." },
+  { icon: Truck, title: "Entregas e comprovantes", text: "Lance as entregas, corrija produtos e quantidades antes de faturar e imprima comprovantes em térmica de 80 mm." },
+  { icon: FileText, title: "Faturas profissionais", text: "Escolha os produtos que serão faturados e gere documentos A4 em PDF para enviar à escola." },
+  { icon: Package, title: "Estoque integrado", text: "Acompanhe suas mercadorias com baixa automática nas entregas e histórico de movimentações." },
+  { icon: ChartNoAxesCombined, title: "Financeiro e relatórios", text: "Organize recebimentos, caixa e despesas por categoria, com relatórios para acompanhar os resultados." },
+  { icon: Smartphone, title: "Sua gestão no celular", text: "Instale o HortaNet na tela inicial e leve sua operação para onde as entregas acontecem." },
+];
 
-  useEffect(() => {
-    if (!loading && session) void navigate({ to: "/painel" });
-  }, [loading, session, navigate]);
-
-  async function onLogin(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: String(f.get("email")),
-      password: String(f.get("password")),
-    });
-    setBusy(false);
-    if (error) toast.error("E-mail ou senha incorretos, ou e-mail ainda não confirmado.");
-  }
-
-  async function onSignup(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setBusy(true);
-    const { error } = await supabase.auth.signUp({
-      email: String(f.get("email")),
-      password: String(f.get("password")),
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: { full_name: String(f.get("full_name")), company: String(f.get("company")) },
-      },
-    });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    setSent(true);
-  }
-
+function Home() {
+  const { session } = useAuth();
+  const contact = waLink("65993301170", "Olá! Gostaria de conhecer o HortaNet e saber mais sobre o acesso ao sistema.");
+  const destination = session ? "/painel" : "/login";
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md rounded-[2rem] border bg-card px-8 py-12 shadow-xl shadow-foreground/5">
-        <div className="flex justify-center"><BrandLogo className="h-36" /></div>
-        <h1 className="mt-8 text-center text-4xl font-bold text-heading">HortaNet</h1>
-        <p className="mt-2 text-center italic text-muted-foreground">Do plantio à entrega, tudo sob controle</p>
-        {sent ? (
-          <div className="mt-8 text-center">
-            <h2 className="text-xl font-semibold">Cadastro enviado!</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Confirme seu e-mail pelo link que enviamos. Depois, seu acesso fica aguardando a liberação do administrador.
-            </p>
-            <Button className="mt-6 h-12 w-full rounded-xl" variant="outline" onClick={() => setSent(false)}>Voltar</Button>
+    <div className="hortanet-site bg-background text-foreground">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
+          <Link to="/" aria-label="HortaNet — início"><Brand /></Link>
+          <Button asChild variant="highlight" className="h-10 px-4"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button>
+        </div>
+      </header>
+      <main>
+        <section className="site-hero relative isolate overflow-hidden">
+          <img src={harvest.url} alt="Hortifrúti fresco organizado para distribuição" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" />
+          <div className="site-hero-shade absolute inset-0 -z-10" />
+          <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 py-14 sm:px-8 sm:py-20">
+            <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-site-on-hero"><Leaf className="size-4" /> Gestão de hortifrúti e entregas escolares</p>
+            <h1 className="text-5xl font-bold leading-tight text-site-on-hero sm:text-7xl">HortaNet</h1>
+            <p className="mt-5 max-w-xl text-2xl font-medium leading-snug text-site-on-hero sm:text-4xl">Do plantio à entrega,<br className="hidden sm:block" /> tudo sob controle.</p>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-site-on-hero/90 sm:text-lg">Contratos, entregas e financeiro em um só lugar. Mais organização para quem produz e abastece escolas, menos complicação na rotina.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild variant="highlight" className="h-12 px-6 text-base"><Link to={destination}>{session ? "Abrir meu painel" : "Acessar sistema"}<ArrowRight /></Link></Button>
+              {contact && <Button asChild variant="outline" className="h-12 border-site-on-hero/50 bg-transparent px-6 text-base text-site-on-hero hover:bg-site-on-hero/10 hover:text-site-on-hero"><a href={contact} target="_blank" rel="noopener noreferrer"><MessageCircle />Falar no WhatsApp</a></Button>}
+            </div>
           </div>
-        ) : (
-          <Tabs defaultValue="login" className="mt-8">
-            <TabsList className="grid h-12 w-full grid-cols-2 rounded-xl">
-              <TabsTrigger value="login" className="rounded-lg data-[state=active]:text-primary">Entrar</TabsTrigger>
-              <TabsTrigger value="signup" className="rounded-lg data-[state=active]:text-primary">Cadastrar</TabsTrigger>
-            </TabsList>
-            <TabsContent value="login">
-              <form onSubmit={onLogin} className="mt-6 space-y-5">
-                <Field id="l-email" name="email" label="E-mail" type="email" />
-                <Field id="l-pass" name="password" label="Senha" type="password" />
-                <Button type="submit" className="h-12 w-full rounded-xl text-base font-bold" disabled={busy}>Acessar Sistema</Button>
-              </form>
-            </TabsContent>
-            <TabsContent value="signup">
-              <form onSubmit={onSignup} className="mt-6 space-y-5">
-                <Field id="s-name" name="full_name" label="Nome completo" />
-                <Field id="s-company" name="company" label="Empresa" />
-                <Field id="s-email" name="email" label="E-mail" type="email" />
-                <Field id="s-pass" name="password" label="Senha" type="password" minLength={6} />
-                <Button type="submit" className="h-12 w-full rounded-xl text-base font-bold" disabled={busy}>Solicitar acesso</Button>
-              </form>
-            </TabsContent>
-          </Tabs>
-        )}
-      </div>
-    </main>
-  );
-}
-
-function Field(props: { id: string; name: string; label: string; type?: string; minLength?: number }) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={props.id} className="font-semibold">{props.label}</Label>
-      <Input id={props.id} name={props.name} type={props.type ?? "text"} className="h-12 rounded-xl" required minLength={props.minLength} />
+        </section>
+        <section className="border-b border-border bg-card">
+          <div className="mx-auto grid max-w-6xl gap-4 px-5 py-6 text-sm font-medium sm:grid-cols-3 sm:px-8">
+            {["Produtos e preços por escola", "Comprovantes e faturas em PDF", "No celular e no computador"].map(item => <p key={item} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" />{item}</p>)}
+          </div>
+        </section>
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <p className="text-sm font-semibold uppercase text-highlight">Da entrega ao recebimento</p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight text-heading sm:text-4xl">Cada etapa da sua operação,<br className="hidden sm:block" /> no mesmo lugar.</h2>
+          <div className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            {resources.map(({ icon: Icon, title, text }) => <article key={title} className="border-t border-border pt-6"><Icon className="mb-4 size-7 text-primary" /><h3 className="text-lg font-semibold text-heading">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
+          </div>
+        </section>
+        <section className="bg-secondary">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+            <h2 className="text-3xl font-bold text-heading">Uma rotina mais organizada.</h2>
+            <div className="mt-9 grid gap-8 sm:grid-cols-3">
+              {[
+                ["01", "Cadastre e organize", "Prepare os produtos, as escolas e seus contratos com preços e quantidades definidos."],
+                ["02", "Entregue e registre", "Escolha a escola, lance os produtos e tenha o comprovante pronto para imprimir ou enviar pelo WhatsApp."],
+                ["03", "Fature e acompanhe", "Gere as faturas e acompanhe recebimentos, despesas e o resultado da sua operação."],
+              ].map(([number, title, text]) => <article key={number}><span className="text-3xl font-bold text-highlight">{number}</span><h3 className="mt-3 text-lg font-semibold text-heading">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
+            </div>
+          </div>
+        </section>
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+            <div><p className="text-sm font-semibold text-highlight">Vamos conversar?</p><h2 className="mt-3 text-3xl font-bold text-heading">Conheça o HortaNet de perto.</h2><p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">Tire suas dúvidas sobre o sistema e saiba como solicitar seu acesso.</p><p className="mt-3 text-sm text-muted-foreground">WhatsApp: (65) 99330-1170</p></div>
+            {contact && <Button asChild variant="highlight" className="h-12 shrink-0 px-6 text-base"><a href={contact} target="_blank" rel="noopener noreferrer"><MessageCircle />Falar sobre o HortaNet</a></Button>}
+          </div>
+        </section>
+      </main>
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button></div>
+      </footer>
     </div>
   );
 }

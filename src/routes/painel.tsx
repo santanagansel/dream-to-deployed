@@ -30,7 +30,7 @@ function Painel() {
   const { session, profile, access, isMaster, loading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
-    if (!loading && !session) void navigate({ to: "/" });
+    if (!loading && !session) void navigate({ to: "/login" });
   }, [loading, session, navigate]);
 
   if (loading || !profile) return <div className="p-10 text-muted-foreground">Carregando…</div>;

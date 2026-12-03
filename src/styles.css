@@ -30,6 +30,7 @@
  */
 
 @theme inline {
+  --color-site-on-hero: var(--site-on-hero);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -83,6 +84,8 @@
 }
 
 :root {
+  --site-on-hero: oklch(0.99 0 0);
+  --site-hero-shade: oklch(0.22 0.035 162);
   /* Fixed print palette, shared by the document and data-built PDF. */
   --invoice-paper-rgb: 255, 255, 255;
   --invoice-ink-rgb: 32, 42, 38;
@@ -218,3 +221,8 @@
 }
 @page relatorio { size: A4; margin: 12mm; }
 #report-doc tbody tr:nth-child(even) { background: var(--color-invoice-soft); }
+
+.hortanet-site { letter-spacing: 0; }
+.site-hero { min-height: min(650px, 75svh); }
+.site-hero-shade { background: linear-gradient(90deg, var(--site-hero-shade), color-mix(in oklch, var(--site-hero-shade) 80%, transparent) 45%, color-mix(in oklch, var(--site-hero-shade) 20%, transparent)); }
+@media (max-width: 640px) { .site-hero-shade { background: color-mix(in oklch, var(--site-hero-shade) 78%, transparent); } }

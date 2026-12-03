@@ -16,6 +16,7 @@ import { Route as EquipeRouteImport } from './routes/equipe'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as FinanceiroRouteImport } from './routes/financeiro'
 import { Route as HistoricoRouteImport } from './routes/historico'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MasterRouteImport } from './routes/master'
 import { Route as MinhaMarcaRouteImport } from './routes/minha-marca'
 import { Route as PainelRouteImport } from './routes/painel'
@@ -56,6 +57,11 @@ const HistoricoRoute = HistoricoRouteImport.update({
   path: '/historico',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MasterRoute = MasterRouteImport.update({
   id: '/master',
   path: '/master',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/estoque': typeof EstoqueRoute
   '/financeiro': typeof FinanceiroRoute
   '/historico': typeof HistoricoRoute
+  '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
   '/painel': typeof PainelRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/estoque': typeof EstoqueRoute
   '/financeiro': typeof FinanceiroRoute
   '/historico': typeof HistoricoRoute
+  '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
   '/painel': typeof PainelRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/estoque': typeof EstoqueRoute
   '/financeiro': typeof FinanceiroRoute
   '/historico': typeof HistoricoRoute
+  '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
   '/painel': typeof PainelRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/estoque'
     | '/financeiro'
     | '/historico'
+    | '/login'
     | '/master'
     | '/minha-marca'
     | '/painel'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/estoque'
     | '/financeiro'
     | '/historico'
+    | '/login'
     | '/master'
     | '/minha-marca'
     | '/painel'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/estoque'
     | '/financeiro'
     | '/historico'
+    | '/login'
     | '/master'
     | '/minha-marca'
     | '/painel'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   EstoqueRoute: typeof EstoqueRoute
   FinanceiroRoute: typeof FinanceiroRoute
   HistoricoRoute: typeof HistoricoRoute
+  LoginRoute: typeof LoginRoute
   MasterRoute: typeof MasterRoute
   MinhaMarcaRoute: typeof MinhaMarcaRoute
   PainelRoute: typeof PainelRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoricoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/master': {
       id: '/master'
       path: '/master'
@@ -263,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   EstoqueRoute: EstoqueRoute,
   FinanceiroRoute: FinanceiroRoute,
   HistoricoRoute: HistoricoRoute,
+  LoginRoute: LoginRoute,
   MasterRoute: MasterRoute,
   MinhaMarcaRoute: MinhaMarcaRoute,
   PainelRoute: PainelRoute,

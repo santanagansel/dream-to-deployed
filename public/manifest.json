@@ -4,7 +4,7 @@
   "short_name": "HortaNet",
   "description": "Do plantio à entrega, tudo sob controle.",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/login",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

@@ -26,7 +26,7 @@ function Cadastros() {
   const navigate = useNavigate();
   useEffect(() => {
     if (loading) return;
-    if (!session) void navigate({ to: "/" });
+    if (!session) void navigate({ to: "/login" });
     else if (access && access !== "active" && access !== "master") void navigate({ to: "/painel" });
   }, [loading, session, access, navigate]);
   if (loading || !profile) return <div className="p-10 text-muted-foreground">Carregando…</div>;
