@@ -3,11 +3,13 @@ import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { Cadastro } from "@/components/cadastros";
+import { Contratos } from "@/components/contratos";
 
 const tabs = [
   { k: "grupos", t: "groups", l: "Grupos" },
   { k: "produtos", t: "products", l: "Produtos" },
   { k: "escolas", t: "schools", l: "Escolas" },
+  { k: "contratos", t: "contracts", l: "Contratos" },
 ] as const;
 
 export const Route = createFileRoute("/cadastros")({
@@ -32,15 +34,15 @@ function Cadastros() {
   return (
     <AppShell company={profile.company || "HortaNet"} userName={profile.full_name || profile.email} isMaster={isMaster}>
       <h1 className="mb-3 text-2xl font-bold text-heading">Cadastros</h1>
-      <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-card p-1 shadow-sm">
+      <div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-card p-1 shadow-sm">
         {tabs.map((t) => (
           <Link key={t.k} to="/cadastros" search={{ aba: t.k }}
-            className={`rounded-lg py-2 text-center font-semibold ${t.k === cur.k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+            className={`rounded-lg py-2 text-center text-sm font-semibold ${t.k === cur.k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
             {t.l}
           </Link>
         ))}
       </div>
-      <Cadastro key={cur.t} table={cur.t} />
+      {cur.t === "contracts" ? <Contratos /> : <Cadastro key={cur.t} table={cur.t} />}
     </AppShell>
   );
 }

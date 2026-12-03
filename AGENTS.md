@@ -45,3 +45,5 @@ use the editor.
 - Installable app: manifest in `public/manifest.json` (plugin `manifest: false`), icons in `public/icons/`; offline via `vite-plugin-pwa` generateSW registered only from `src/lib/pwa.ts`, which refuses dev/preview hosts and `?sw=off`. Why: offline on the published app without stale caches in previews.
 - Current logo is the v2 asset (`hortanet_logo_v2` / `hortanet_mark_v2`); old pointers stay so earlier deployments keep working.
 - Dashboard receipt shortcuts reuse ComprovanteModal and the history receipt data shape. Why: reprints and WhatsApp copies stay consistent across both screens.
+
+- School contracts live in `public.school_products` (school, product, contract price, contracted qty). Nova Entrega shows only contracted products at contract price (all products when a school has none); balance = contracted − delivered, logic in `src/lib/contracts.ts` (tested). Why: each school has its own contract and quotas.

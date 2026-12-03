@@ -71,6 +71,13 @@
       "when": 1796253136369,
       "tag": "0009_invoice_items",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796258787101,
+      "tag": "0010_school_contracts",
+      "breakpoints": true
     }
   ]
 }

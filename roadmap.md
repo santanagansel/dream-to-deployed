@@ -5,4 +5,5 @@
 - [x] Financeiro do sistema original: Gerar Cobrança, Faturas, Recebimentos, Controle de Caixa
 - [x] Relatórios, Estoque, Minha Equipe
 - [x] Simplificar painel mobile com dois cartões financeiros e últimas entregas
+- [x] Contratos por escola: produtos, preço e quantitativo com saldo na Nova Entrega
 - [ ] Instalar na VPS Locaweb via GitHub

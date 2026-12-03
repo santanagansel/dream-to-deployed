@@ -393,6 +393,52 @@ export type Database = {
         }
         Relationships: []
       }
+      school_products: {
+        Row: {
+          contracted_qty: number
+          created_at: string
+          id: string
+          price: number
+          product_id: string
+          school_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contracted_qty?: number
+          created_at?: string
+          id?: string
+          price?: number
+          product_id: string
+          school_id: string
+          user_id?: string
+        }
+        Update: {
+          contracted_qty?: number
+          created_at?: string
+          id?: string
+          price?: number
+          product_id?: string
+          school_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_products_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       schools: {
         Row: {
           address: string

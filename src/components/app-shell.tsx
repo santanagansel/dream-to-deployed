@@ -69,7 +69,7 @@ function Nav({ isMaster }: { isMaster: boolean }) {
                   <Link to="/cadastros" search={{ aba: "grupos" }} className={item}>
                     <it.i className="size-5 text-muted-foreground" /> {it.t}
                   </Link>
-                  {([["grupos", "Grupo"], ["produtos", "Produto"], ["escolas", "Escola"]] as const).map(([k, l]) => (
+                  {([["grupos", "Grupo"], ["produtos", "Produto"], ["escolas", "Escola"], ["contratos", "Contrato"]] as const).map(([k, l]) => (
                     <Link key={k} to="/cadastros" search={{ aba: k }} className={`${item} py-2 pl-14 text-sm`}>{l}</Link>
                   ))}
                 </>

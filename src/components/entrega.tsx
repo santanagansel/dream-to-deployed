@@ -8,6 +8,7 @@ import { todayISO } from "@/lib/access";
 import { useBrand } from "@/hooks/use-brand";
 import { deliveryMessage, waLink } from "@/lib/whatsapp";
 import { ComprovanteModal, type Receipt } from "@/components/comprovante";
+import { deliveredByProduct, exceedsContract, productsForSchool, remainingQty, type ContractLine } from "@/lib/contracts";
 
 type G = { id: string; name: string };
 type S = G & { group_id: string | null; whatsapp?: string; cnpj?: string; city?: string };
@@ -30,6 +31,8 @@ export function NovaEntrega() {
   const { brand, logoUrl } = useBrand();
   const [waUrl, setWaUrl] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [contract, setContract] = useState<ContractLine[]>([]);
+  const [delivered, setDelivered] = useState<Record<string, number>>({});
 
   useEffect(() => {
     void Promise.all([
@@ -39,16 +42,35 @@ export function NovaEntrega() {
     ]).then(([g, s, p]) => { setGroups(g.data ?? []); setSchools(s.data ?? []); setProducts(p.data ?? []); });
   }, []);
 
+  useEffect(() => {
+    setProductId(""); setItems([]);
+    if (!schoolId) { setContract([]); setDelivered({}); return; }
+    void Promise.all([
+      supabase.from("school_products").select("product_id,price,contracted_qty").eq("school_id", schoolId),
+      supabase.from("delivery_items").select("product_id,quantity,deliveries!inner(school_id)").eq("deliveries.school_id", schoolId),
+    ]).then(([c, d]) => {
+      setContract((c.data ?? []) as ContractLine[]);
+      setDelivered(deliveredByProduct((d.data ?? []) as { product_id: string | null; quantity: number }[]));
+    });
+  }, [schoolId]);
+
   const fSchools = schools.filter((s) => !groupId || s.group_id === groupId);
-  const fProducts = products.filter((p) => !groupId || !p.group_id || p.group_id === groupId);
+  const offered = productsForSchool(products, contract);
+  const fProducts = contract.length ? offered : offered.filter((p) => !groupId || !p.group_id || p.group_id === groupId);
+  const inCart = (id: string) => items.filter((i) => i.product_id === id).reduce((a, i) => a + i.quantity, 0);
+  const balance = (id: string) => remainingQty(fProducts.find((p) => p.id === id)?.contracted ?? null, delivered[id] ?? 0, inCart(id));
+  const chosen = fProducts.find((p) => p.id === productId);
   const total = useMemo(() => items.reduce((a, i) => a + i.quantity * i.unit_price, 0), [items]);
 
   function add() {
-    const p = products.find((x) => x.id === productId);
+    if (!schoolId) { toast.error("Escolha a escola primeiro."); return; }
+    const p = chosen;
     const q = Number(qty.replace(",", "."));
     if (!p) { toast.error("Escolha o produto."); return; }
     if (!(q > 0)) { toast.error("Informe a quantidade."); return; }
-    setItems([...items, { product_id: p.id, product_name: p.name, quantity: q, unit_price: Number(p.sale_price), unit: p.unit || "KG" }]);
+    const rest = balance(p.id);
+    if (exceedsContract(rest, q) && !confirm(`Atenção: o saldo do contrato de ${p.name} é ${String(rest).replace(".", ",")} ${p.unit}. Deseja lançar ${String(q).replace(".", ",")} ${p.unit} mesmo assim?`)) return;
+    setItems([...items, { product_id: p.id, product_name: p.name, quantity: q, unit_price: p.price, unit: p.unit || "KG" }]);
     setQty(""); setProductId("");
   }
 
@@ -71,6 +93,7 @@ export function NovaEntrega() {
     if (brand.whatsapp_enabled && !link) toast.error("Esta escola não tem WhatsApp cadastrado.");
     setWaUrl(link);
     setReceipt({ order_number: d.order_number, date, school: school.name, school_cnpj: school.cnpj ?? "", school_city: school.city ?? "", items });
+    setDelivered((prev) => { const n = { ...prev }; for (const i of items) n[i.product_id] = (n[i.product_id] ?? 0) + i.quantity; return n; });
     setItems([]);
   }
 
@@ -93,8 +116,15 @@ export function NovaEntrega() {
         <label className="grid gap-1 text-sm font-semibold text-muted-foreground">Produto
           <select className={sel} value={productId} onChange={(e) => setProductId(e.target.value)}>
             <option value="">Selecione</option>
-            {fProducts.map((p) => <option key={p.id} value={p.id}>{p.name} - Custo {brl(Number(p.cost_price))} / Venda {brl(Number(p.sale_price))}</option>)}
+            {fProducts.map((p) => <option key={p.id} value={p.id}>{p.name} - Custo {brl(Number(p.cost_price))} / Venda {brl(p.price)}</option>)}
           </select></label>
+        {!schoolId && <p className="text-sm text-muted-foreground">Escolha a escola para ver os produtos do contrato.</p>}
+        {schoolId && contract.length > 0 && <p className="text-sm text-muted-foreground">Mostrando só os produtos do contrato desta escola.</p>}
+        {chosen && balance(chosen.id) != null && (
+          <p className={`text-sm font-bold ${(balance(chosen.id) ?? 0) <= 0 ? "text-destructive" : "text-primary"}`}>
+            Saldo do contrato: {String(balance(chosen.id)).replace(".", ",")} {chosen.unit} (de {String(chosen.contracted).replace(".", ",")} {chosen.unit})
+          </p>
+        )}
         <label className="grid gap-1 text-sm font-semibold text-muted-foreground">Quantidade
           <Input className="h-12 rounded-xl" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></label>
         <Button className="h-12 rounded-xl text-base font-bold" onClick={add}>Adicionar</Button>
