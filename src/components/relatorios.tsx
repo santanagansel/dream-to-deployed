@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, BadgeDollarSign, Box, ChartLine, FileText, Filter, Printer, School, Shuffle, Truck } from "lucide-react";
+import { ArrowLeft, BadgeDollarSign, Box, ChartLine, ClipboardList, FileDown, FileText, Filter, Printer, School, Shuffle, Truck } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { br, brl } from "@/lib/financeiro";
-import { closing, groupSum } from "@/lib/reports";
+import { closing, consumedPct, groupSum, presetRange, sharePct, type Preset } from "@/lib/reports";
+import { deliveredByProduct } from "@/lib/contracts";
+import { deliverFile } from "@/lib/invoice-pdf";
+import { buildReportPdf, reportFileName, type Align, type ReportDoc } from "@/lib/report-pdf";
+import { useBrand } from "@/hooks/use-brand";
+import { BrandMark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,27 +18,40 @@ const REPORTS = [
   { k: "escolas", t: "Escolas Cadastradas", i: School },
   { k: "entregas", t: "Entregas por Escola", i: Truck },
   { k: "consumo", t: "Consumo de Produtos", i: ChartLine },
+  { k: "contratos", t: "Saldo de Contrato", i: ClipboardList },
   { k: "pagamentos", t: "Total Pago por Escola", i: BadgeDollarSign },
   { k: "estoque", t: "Movimentação de Estoque", i: Shuffle },
   { k: "despesas", t: "Despesas por Categoria", i: Filter },
   { k: "fechamento", t: "Fechamento (Lucro Real)", i: FileText },
 ] as const;
 type K = (typeof REPORTS)[number]["k"];
-type Table = { head: string[]; rows: (string | number)[][]; foot?: (string | number)[] };
+type Table = Omit<ReportDoc, "title" | "filters">;
+type F = { start: string; end: string; school: string; status: string };
 const q3 = (n: number) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 3 });
+const pct = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+const sum = <T,>(a: T[], f: (x: T) => number) => a.reduce((s, x) => s + Number(f(x)), 0);
 const sel = "h-12 w-full rounded-xl border bg-background px-3";
+const A = (s: string) => [...s].map((c) => (c === "r" ? "right" : c === "c" ? "center" : "left")) as Align[];
+const PRESETS: [Preset, string][] = [["hoje", "Hoje"], ["semana", "Esta semana"], ["mes", "Este mês"], ["anterior", "Mês anterior"]];
 
-async function build(k: K, f: { start: string; end: string; school: string; status: string }): Promise<Table> {
+async function build(k: K, f: F): Promise<Table> {
   const range = <T extends { gte: (c: string, v: string) => T; lte: (c: string, v: string) => T }>(q: T, col: string) => {
     let r = q; if (f.start) r = r.gte(col, f.start); if (f.end) r = r.lte(col, f.end); return r;
   };
   if (k === "produtos") {
     const { data } = await supabase.from("products").select("name, unit, cost_price, sale_price, stock, groups(name)").order("name");
-    return { head: ["Produto", "Grupo", "Custo", "Venda", "Estoque"], rows: (data ?? []).map((p) => [p.name, p.groups?.name ?? "—", brl(p.cost_price), brl(p.sale_price), `${q3(p.stock)} ${p.unit}`]) };
+    const d = data ?? [];
+    const margin = (p: (typeof d)[number]) => Number(p.sale_price) > 0 ? ((Number(p.sale_price) - Number(p.cost_price)) / Number(p.sale_price)) * 100 : 0;
+    return { kpis: [{ label: "Produtos", value: String(d.length) }, { label: "Margem média", value: pct(d.length ? sum(d, margin) / d.length : 0) }],
+      head: ["Produto", "Grupo", "Un.", "Custo", "Venda", "Margem", "Estoque"], align: A("lcc" + "rrrr"),
+      rows: d.map((p) => [p.name, p.groups?.name ?? "—", p.unit, brl(p.cost_price), brl(p.sale_price), pct(margin(p)), q3(p.stock)]) };
   }
   if (k === "escolas") {
     const { data } = await supabase.from("schools").select("name, cnpj, city, whatsapp, groups(name)").order("name");
-    return { head: ["Escola", "Grupo", "CNPJ", "Cidade", "WhatsApp"], rows: (data ?? []).map((s) => [s.name, s.groups?.name ?? "—", s.cnpj || "—", s.city || "—", s.whatsapp || "—"]) };
+    const d = data ?? [];
+    return { kpis: [{ label: "Escolas", value: String(d.length) }, { label: "Cidades", value: String(new Set(d.map((s) => s.city).filter(Boolean)).size) }],
+      head: ["Escola", "Grupo", "CNPJ", "Cidade", "WhatsApp"], align: A("lllll"),
+      rows: d.map((s) => [s.name, s.groups?.name ?? "—", s.cnpj || "—", s.city || "—", s.whatsapp || "—"]) };
   }
   if (k === "entregas") {
     let q = range(supabase.from("deliveries").select("order_number, delivery_date, school_id, school_name, total, invoices(status)").order("delivery_date", { ascending: false }), "delivery_date");
@@ -40,8 +59,26 @@ async function build(k: K, f: { start: string; end: string; school: string; stat
     const rows = (await q).data ?? [];
     const st = (r: (typeof rows)[number]) => r.invoices?.status === "pago" ? "Pago" : r.invoices ? "Faturado" : "Em aberto";
     const list = rows.filter((r) => !f.status || (f.status === "pago" ? st(r) === "Pago" : st(r) !== "Pago"));
-    return { head: ["Data", "Pedido", "Escola", "Situação", "Total"], rows: list.map((r) => [br(r.delivery_date), `#${String(r.order_number).padStart(5, "0")}`, r.school_name, st(r), brl(r.total)]),
-      foot: ["", "", `${list.length} entrega(s)`, "", brl(list.reduce((a, r) => a + Number(r.total), 0))] };
+    const total = sum(list, (r) => r.total);
+    return { kpis: [{ label: "Total entregue", value: brl(total) }, { label: "Entregas", value: String(list.length) }, { label: "Ticket médio", value: brl(list.length ? total / list.length : 0) }],
+      head: ["Data", "Pedido", "Escola", "Situação", "Total"], align: A("cclcr"),
+      rows: list.map((r) => [br(r.delivery_date), `#${String(r.order_number).padStart(5, "0")}`, r.school_name, st(r), brl(r.total)]),
+      foot: ["", "", `${list.length} entrega(s)`, "", brl(total)] };
+  }
+  if (k === "contratos") {
+    if (!f.school) return { kpis: [], head: ["Produto"], align: ["left"], rows: [] };
+    const [c, it] = await Promise.all([
+      supabase.from("school_products").select("product_id, price, contracted_qty, products(name, unit)").eq("school_id", f.school),
+      supabase.from("delivery_items").select("product_id, quantity, deliveries!inner(school_id)").eq("deliveries.school_id", f.school),
+    ]);
+    const done = deliveredByProduct(it.data ?? []);
+    const lines = (c.data ?? []).map((l) => ({ ...l, name: l.products?.name ?? "—", unit: l.products?.unit ?? "", del: done[l.product_id] ?? 0 }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const contracted = sum(lines, (l) => l.contracted_qty * l.price), delivered = sum(lines, (l) => Math.min(l.del, l.contracted_qty || l.del) * l.price);
+    return { kpis: [{ label: "Valor contratado", value: brl(contracted) }, { label: "Valor entregue", value: brl(delivered) }, { label: "Execução", value: pct(consumedPct(contracted, delivered)) }],
+      head: ["Produto", "Un.", "Preço", "Contratado", "Entregue", "Saldo", "Consumido"], align: A("lcrrrrr"),
+      rows: lines.map((l) => [l.name, l.unit, brl(l.price), q3(l.contracted_qty), q3(l.del), q3(Number(l.contracted_qty) - l.del), pct(consumedPct(Number(l.contracted_qty), l.del))]),
+      foot: ["Total", "", "", brl(contracted), brl(delivered), brl(contracted - delivered), pct(consumedPct(contracted, delivered))] };
   }
   if (k === "consumo" || k === "fechamento") {
     let q = range(supabase.from("delivery_items").select("product_name, unit, quantity, subtotal, products(cost_price), deliveries!inner(delivery_date, school_id)"), "deliveries.delivery_date");
@@ -49,47 +86,75 @@ async function build(k: K, f: { start: string; end: string; school: string; stat
     const items = (await q).data ?? [];
     if (k === "consumo") {
       const g = groupSum(items, (i) => `${i.product_name}|${i.unit}`, (i) => i.subtotal, (i) => i.quantity);
-      return { head: ["Produto", "Quantidade", "Valor"], rows: g.map((x) => [x.key.split("|")[0] ?? "", `${q3(x.qty)} ${x.key.split("|")[1] ?? ""}`, brl(x.total)]), foot: ["Total", "", brl(g.reduce((a, x) => a + x.total, 0))] };
+      const total = sum(g, (x) => x.total);
+      return { kpis: [{ label: "Valor total", value: brl(total) }, { label: "Produtos", value: String(g.length) }, { label: "Mais vendido", value: g[0]?.key.split("|")[0] ?? "—" }],
+        head: ["Produto", "Un.", "Quantidade", "Preço médio", "Valor", "Part."], align: A("lcrrrr"),
+        rows: g.map((x) => { const [n, u] = x.key.split("|"); return [n ?? "", u ?? "", q3(x.qty), brl(x.qty ? x.total / x.qty : 0), brl(x.total), pct(sharePct(x.total, total))]; }),
+        foot: ["Total", "", "", "", brl(total), "100%"] };
     }
-    const ex = (await range(supabase.from("cash_entries").select("amount").eq("kind", "saida"), "entry_date")).data ?? [];
-    const c = closing({
-      sales: items.reduce((a, i) => a + Number(i.subtotal), 0),
-      cost: items.reduce((a, i) => a + Number(i.quantity) * Number(i.products?.cost_price ?? 0), 0),
-      expenses: ex.reduce((a, e) => a + Number(e.amount), 0),
-    });
-    return { head: ["Descrição", "Valor"], rows: [["Vendas (entregas)", brl(c.sales)], ["(−) Custo dos produtos", brl(c.cost)], ["= Lucro bruto", brl(c.gross)], ["(−) Despesas do caixa", brl(c.expenses)]], foot: ["LUCRO REAL", brl(c.profit)] };
+    const ex = (await range(supabase.from("cash_entries").select("category, amount").eq("kind", "saida"), "entry_date")).data ?? [];
+    const c = closing({ sales: sum(items, (i) => i.subtotal), cost: sum(items, (i) => Number(i.quantity) * Number(i.products?.cost_price ?? 0)), expenses: sum(ex, (e) => e.amount) });
+    const m = (v: number) => pct(sharePct(v, c.sales));
+    const cats = groupSum(ex, (e) => e.category, (e) => e.amount);
+    return { kpis: [{ label: "Lucro real", value: brl(c.profit) }, { label: "Margem bruta", value: m(c.gross) }, { label: "Margem líquida", value: m(c.profit) }],
+      head: ["Descrição", "Valor", "% da receita"], align: A("lrr"),
+      rows: [["Receita bruta (entregas)", brl(c.sales), "100%"], ["(−) Custo dos produtos (CMV)", brl(c.cost), m(c.cost)], ["= Lucro bruto", brl(c.gross), m(c.gross)],
+        ...cats.map((x) => [`(−) Despesa: ${x.key}`, brl(x.total), m(x.total)]), ["(−) Total de despesas", brl(c.expenses), m(c.expenses)]],
+      foot: ["LUCRO REAL", brl(c.profit), m(c.profit)] };
   }
   if (k === "pagamentos") {
-    let q = range(supabase.from("invoices").select("school_name, total, school_id").eq("status", "pago"), "paid_at");
+    let q = range(supabase.from("invoices").select("school_name, total, school_id, paid_at").eq("status", "pago"), "paid_at");
     if (f.school) q = q.eq("school_id", f.school);
-    const g = groupSum((await q).data ?? [], (r) => r.school_name, (r) => r.total, () => 1);
-    return { head: ["Escola", "Faturas pagas", "Total pago"], rows: g.map((x) => [x.key, x.qty, brl(x.total)]), foot: ["Total", "", brl(g.reduce((a, x) => a + x.total, 0))] };
+    const d = (await q).data ?? [];
+    const g = groupSum(d, (r) => r.school_name, (r) => r.total, () => 1);
+    const last = (s: string) => d.filter((r) => r.school_name === s).map((r) => r.paid_at ?? "").sort().pop() ?? "";
+    const total = sum(g, (x) => x.total);
+    return { kpis: [{ label: "Total recebido", value: brl(total) }, { label: "Faturas pagas", value: String(d.length) }, { label: "Média por fatura", value: brl(d.length ? total / d.length : 0) }],
+      head: ["Escola", "Faturas", "Média", "Último pagto.", "Total pago"], align: A("lcrcr"),
+      rows: g.map((x) => [x.key, x.qty, brl(x.total / x.qty), br(last(x.key).slice(0, 10)), brl(x.total)]), foot: ["Total", d.length, "", "", brl(total)] };
   }
   if (k === "estoque") {
     let q = supabase.from("stock_movements").select("created_at, product_name, unit, kind, quantity, description, created_by_name").order("created_at", { ascending: false });
     if (f.start) q = q.gte("created_at", `${f.start}T00:00:00`);
     if (f.end) q = q.lte("created_at", `${f.end}T23:59:59`);
     const rows = (await q).data ?? [];
-    return { head: ["Data", "Produto", "Tipo", "Qtd", "Descrição", "Usuário"], rows: rows.map((m) => [new Date(m.created_at).toLocaleDateString("pt-BR"), m.product_name, m.kind === "entrada" ? "Entrada" : "Saída", `${q3(m.quantity)} ${m.unit}`, m.description, m.created_by_name || "—"]) };
+    const inn = rows.filter((m) => m.kind === "entrada").length;
+    return { kpis: [{ label: "Movimentos", value: String(rows.length) }, { label: "Entradas", value: String(inn) }, { label: "Saídas", value: String(rows.length - inn) }],
+      head: ["Data", "Produto", "Tipo", "Qtd", "Descrição", "Usuário"], align: A("clcrll"),
+      rows: rows.map((m) => [new Date(m.created_at).toLocaleDateString("pt-BR"), m.product_name, m.kind === "entrada" ? "▲ Entrada" : "▼ Saída", `${m.kind === "entrada" ? "+" : "−"}${q3(m.quantity)} ${m.unit}`, m.description, m.created_by_name || "—"]) };
   }
   const rows = (await range(supabase.from("cash_entries").select("category, amount").eq("kind", "saida"), "entry_date")).data ?? [];
   const g = groupSum(rows, (r) => r.category, (r) => r.amount, () => 1);
-  return { head: ["Categoria", "Lançamentos", "Total"], rows: g.map((x) => [x.key, x.qty, brl(x.total)]), foot: ["Total", "", brl(g.reduce((a, x) => a + x.total, 0))] };
+  const total = sum(g, (x) => x.total);
+  return { kpis: [{ label: "Total de despesas", value: brl(total) }, { label: "Lançamentos", value: String(rows.length) }, { label: "Maior categoria", value: g[0]?.key ?? "—" }],
+    head: ["Categoria", "Lançamentos", "Total", "Part."], align: A("lcrr"),
+    rows: g.map((x) => [x.key, x.qty, brl(x.total), pct(sharePct(x.total, total))]), foot: ["Total", rows.length, brl(total), "100%"] };
 }
 
 export function Relatorios() {
   const [k, setK] = useState<K | null>(null);
-  const [f, setF] = useState({ start: "", end: "", school: "", status: "" });
+  const [f, setF] = useState<F>({ start: "", end: "", school: "", status: "" });
   const [schools, setSchools] = useState<{ id: string; name: string }[]>([]);
   const [table, setTable] = useState<Table | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { brand, logoUrl } = useBrand();
   useEffect(() => { void supabase.from("schools").select("id, name").order("name").then(({ data }) => setSchools(data ?? [])); }, []);
-  useEffect(() => { if (!k) return; setTable(null); void build(k, f).then(setTable); }, [k, f]);
+  useEffect(() => {
+    if (!k) return; let alive = true; setTable(null);
+    void build(k, f).then((t) => { if (alive) setTable(t); }).catch(() => { if (alive) toast.error("Não foi possível carregar o relatório."); });
+    return () => { alive = false; };
+  }, [k, f]);
+  useEffect(() => {
+    const on = () => document.body.classList.add("printing-report"), off = () => document.body.classList.remove("printing-report");
+    addEventListener("beforeprint", on); addEventListener("afterprint", off);
+    return () => { removeEventListener("beforeprint", on); removeEventListener("afterprint", off); off(); };
+  }, []);
   const cur = REPORTS.find((r) => r.k === k);
 
   if (!cur) return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold text-heading">Relatórios</h1>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {REPORTS.map((r) => (
           <button key={r.k} type="button" onClick={() => setK(r.k)} className="flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-center shadow-sm hover:bg-secondary">
             <span className="grid size-12 place-items-center rounded-full bg-secondary text-primary"><r.i className="size-6" /></span>
@@ -99,36 +164,80 @@ export function Relatorios() {
       </div>
     </div>
   );
-  const dates = k !== "produtos" && k !== "escolas";
-  const bySchool = k === "entregas" || k === "consumo" || k === "pagamentos" || k === "fechamento";
+  const dates = k !== "produtos" && k !== "escolas" && k !== "contratos";
+  const bySchool = k === "entregas" || k === "consumo" || k === "pagamentos" || k === "fechamento" || k === "contratos";
+  const schoolName = schools.find((s) => s.id === f.school)?.name;
+  const filters = [dates && (f.start || f.end ? `Período: ${br(f.start) || "início"} a ${br(f.end) || "hoje"}` : "Período: todo o histórico"),
+    bySchool && `Escola: ${schoolName ?? (k === "contratos" ? "—" : "Todas")}`,
+    k === "entregas" && f.status && `Situação: ${f.status === "pago" ? "Pagas" : "Em aberto"}`].filter(Boolean).join("   •   ") || "Cadastro completo";
+  const doc: ReportDoc | null = table && { ...table, title: cur.t, filters };
+  const pdf = async () => {
+    if (!doc) return; setBusy(true);
+    try { await deliverFile(await buildReportPdf(doc, brand, logoUrl), reportFileName(doc)); }
+    catch { toast.error("Não foi possível gerar o PDF."); } finally { setBusy(false); }
+  };
+  const empty = !!table && table.rows.length === 0;
+  const al = (i: number) => (doc?.align[i] === "right" ? "text-right" : doc?.align[i] === "center" ? "text-center" : "text-left");
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 print:hidden">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 print:hidden">
         <Button variant="ghost" size="icon" aria-label="Voltar" onClick={() => setK(null)}><ArrowLeft className="size-5" /></Button>
         <h1 className="truncate text-xl font-bold text-heading">{cur.t}</h1>
-        <Button onClick={() => window.print()}><Printer className="size-4" /> Imprimir</Button>
       </div>
       {(dates || bySchool) && (
         <div className="grid grid-cols-2 gap-3 rounded-2xl bg-card p-4 shadow-sm print:hidden">
-          {dates && <><div><Label>Início</Label><Input aria-label="Início" type="date" className="h-12" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></div>
+          {dates && <>
+            <div className="col-span-2 flex flex-wrap gap-2">
+              {PRESETS.map(([p, l]) => <Button key={p} type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setF({ ...f, ...presetRange(p) })}>{l}</Button>)}
+              {(f.start || f.end) && <Button type="button" size="sm" variant="ghost" className="rounded-full" onClick={() => setF({ ...f, start: "", end: "" })}>Limpar</Button>}
+            </div>
+            <div><Label>Início</Label><Input aria-label="Início" type="date" className="h-12" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></div>
             <div><Label>Fim</Label><Input aria-label="Fim" type="date" className="h-12" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} /></div></>}
           {bySchool && <div className={k === "entregas" ? "" : "col-span-2"}><Label>Escola</Label>
             <select aria-label="Escola" className={sel} value={f.school} onChange={(e) => setF({ ...f, school: e.target.value })}>
-              <option value="">Todas</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
+              <option value="">{k === "contratos" ? "Selecione a escola" : "Todas"}</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
           {k === "entregas" && <div><Label>Situação</Label>
             <select aria-label="Situação" className={sel} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
               <option value="">Todas</option><option value="pago">Pagas</option><option value="aberto">Em aberto</option></select></div>}
         </div>
       )}
-      <div className="overflow-x-auto rounded-2xl bg-card p-2 shadow-sm print:p-0 print:shadow-none">
-        <h2 className="hidden text-center font-black print:block">{cur.t}{f.start || f.end ? ` — ${br(f.start) || "…"} a ${br(f.end) || "…"}` : ""}</h2>
-        {!table ? <p className="p-4 text-muted-foreground">Carregando…</p> : table.rows.length === 0 ? <p className="p-4 text-center text-muted-foreground">Nada encontrado.</p> : (
-          <table className="w-full text-sm print:text-[10px]">
-            <thead><tr className="border-b text-left text-xs uppercase text-muted-foreground print:text-black">{table.head.map((h) => <th key={h} className="p-2">{h}</th>)}</tr></thead>
-            <tbody>{table.rows.map((r, i) => <tr key={i} className="border-b last:border-0">{r.map((c, j) => <td key={j} className="p-2">{c}</td>)}</tr>)}</tbody>
-            {table.foot && <tfoot><tr className="border-t-2 font-black">{table.foot.map((c, j) => <td key={j} className="p-2">{c}</td>)}</tr></tfoot>}
-          </table>
-        )}
+      <div className="grid grid-cols-2 gap-2 print:hidden">
+        <Button variant="outline" className="h-12" disabled={!doc || empty} onClick={() => window.print()}><Printer className="size-4" /> Imprimir</Button>
+        <Button variant="highlight" className="h-12" disabled={!doc || empty || busy} onClick={() => void pdf()}><FileDown className="size-4" /> {busy ? "Gerando…" : "Gerar PDF"}</Button>
+      </div>
+      <div id="report-doc" className="rounded-2xl bg-invoice-paper p-4 text-invoice-ink shadow-sm sm:p-6">
+        <div className="mb-4 flex h-1.5 overflow-hidden rounded-full"><span className="flex-1 bg-invoice-primary" /><span className="w-16 bg-invoice-highlight" /></div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b border-invoice-line pb-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {logoUrl ? <img src={logoUrl} alt="" className="h-12 w-auto max-w-20 shrink-0 object-contain" /> : <BrandMark className="size-10 shrink-0" />}
+            <div className="min-w-0">
+              <p className="truncate font-bold">{brand.company_name || "HortaNet"}</p>
+              <p className="truncate text-xs text-invoice-muted">{[brand.cnpj && `CNPJ: ${brand.cnpj}`, brand.city].filter(Boolean).join(" • ")}</p>
+            </div>
+          </div>
+          <p className="text-right text-[10px] text-invoice-muted">Emitido em<br />{new Date().toLocaleDateString("pt-BR")}</p>
+        </div>
+        <h2 className="mt-3 text-lg font-black uppercase text-invoice-primary">{cur.t}</h2>
+        <p className="text-xs text-invoice-muted">{filters}</p>
+        {!table ? <p className="py-6 text-invoice-muted">Carregando…</p> : empty ? (
+          <p className="py-6 text-center text-invoice-muted">{k === "contratos" && !f.school ? "Selecione uma escola para ver o saldo do contrato." : "Nada encontrado."}</p>
+        ) : (<>
+          {table.kpis.length > 0 && <div className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {table.kpis.map((x, i) => (
+              <div key={x.label} className={`min-w-0 rounded-lg border-l-4 bg-invoice-soft p-3 ${i === 0 ? "border-invoice-highlight" : "border-invoice-primary"}`}>
+                <p className="text-[10px] font-bold uppercase text-invoice-muted">{x.label}</p>
+                <p className="truncate font-black text-invoice-primary">{x.value}</p>
+              </div>))}
+          </div>}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm tabular-nums print:text-[10px]">
+              <thead><tr className="bg-invoice-primary text-[10px] uppercase text-invoice-paper">{table.head.map((h, i) => <th key={h} className={`whitespace-nowrap p-2 ${al(i)}`}>{h}</th>)}</tr></thead>
+              <tbody>{table.rows.map((r, i) => <tr key={i} className="border-b border-invoice-line">{r.map((c, j) => <td key={j} className={`p-2 ${al(j)} ${j > 0 && doc?.align[j] === "right" ? "whitespace-nowrap" : ""}`}>{c}</td>)}</tr>)}</tbody>
+              {table.foot && <tfoot><tr className="bg-invoice-soft font-black text-invoice-primary">{table.foot.map((c, j) => <td key={j} className={`whitespace-nowrap p-2 ${al(j)}`}>{c}</td>)}</tr></tfoot>}
+            </table>
+          </div>
+        </>)}
+        <p className="mt-4 border-t border-invoice-line pt-2 text-[10px] text-invoice-muted">Documento gerado pelo HortaNet</p>
       </div>
     </div>
   );

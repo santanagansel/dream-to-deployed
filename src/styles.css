@@ -206,3 +206,15 @@
   #invoice-doc thead { display: table-header-group; }
   #invoice-doc tr, #invoice-doc .invoice-signature { break-inside: avoid; }
 }
+
+/* Relatórios A4: o painel some e só o documento timbrado é impresso. */
+@media print {
+  body.printing-report aside, body.printing-report header { display: none !important; }
+  body.printing-report { background: #fff; }
+  #report-doc { page: relatorio; box-shadow: none !important; padding: 0 !important; font-size: 10px; }
+  #report-doc * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #report-doc thead { display: table-header-group; }
+  #report-doc tr { break-inside: avoid; }
+}
+@page relatorio { size: A4; margin: 12mm; }
+#report-doc tbody tr:nth-child(even) { background: var(--color-invoice-soft); }

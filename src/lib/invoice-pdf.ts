@@ -14,7 +14,7 @@ export const invoiceFileName = (d: InvoiceDoc) =>
   `Fatura-${String(d.number).padStart(6, "0")}-${d.school.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "_").replace(/^_|_$/g, "")}.pdf`;
 
 /** Shared print colors are read only when generating a PDF in the browser. */
-function invoicePalette() {
+export function invoicePalette() {
   const css = getComputedStyle(document.documentElement);
   const color = (name: string): [number, number, number] => {
     const values = css.getPropertyValue(`--invoice-${name}-rgb`).split(",").map(Number);

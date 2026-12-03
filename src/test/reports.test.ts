@@ -14,3 +14,19 @@ describe("relatórios", () => {
     expect(isLowStock(5.1)).toBe(false);
   });
 });
+
+import { presetRange, consumedPct, sharePct } from "@/lib/reports";
+describe("períodos rápidos e percentuais", () => {
+  const d = new Date(2026, 11, 3); // quinta 03/12/2026
+  it("hoje, semana, mês e mês anterior", () => {
+    expect(presetRange("hoje", d)).toEqual({ start: "2026-12-03", end: "2026-12-03" });
+    expect(presetRange("semana", d)).toEqual({ start: "2026-11-30", end: "2026-12-03" });
+    expect(presetRange("mes", d)).toEqual({ start: "2026-12-01", end: "2026-12-03" });
+    expect(presetRange("anterior", d)).toEqual({ start: "2026-11-01", end: "2026-11-30" });
+  });
+  it("percentuais", () => {
+    expect(consumedPct(100, 25)).toBe(25);
+    expect(consumedPct(0, 5)).toBe(0);
+    expect(sharePct(1, 3)).toBe(33.3);
+  });
+});

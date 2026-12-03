@@ -21,3 +21,19 @@ export function closing(input: { sales: number; cost: number; expenses: number }
 
 export const LOW_STOCK = 5;
 export const isLowStock = (stock: number) => Number(stock) <= LOW_STOCK;
+
+export type Preset = "hoje" | "semana" | "mes" | "anterior";
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** Período rápido (semana começa na segunda). */
+export function presetRange(p: Preset, today = new Date()): { start: string; end: string } {
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (p === "hoje") return { start: iso(t), end: iso(t) };
+  if (p === "semana") { const s = new Date(t); s.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return { start: iso(s), end: iso(t) }; }
+  if (p === "mes") return { start: iso(new Date(t.getFullYear(), t.getMonth(), 1)), end: iso(t) };
+  return { start: iso(new Date(t.getFullYear(), t.getMonth() - 1, 1)), end: iso(new Date(t.getFullYear(), t.getMonth(), 0)) };
+}
+
+/** Percentual consumido de um item de contrato (0 quando não há quantidade contratada). */
+export const consumedPct = (contracted: number, delivered: number) => contracted > 0 ? Math.round((delivered / contracted) * 1000) / 10 : 0;
+/** Participação percentual de um valor no total. */
+export const sharePct = (value: number, total: number) => total > 0 ? Math.round((value / total) * 1000) / 10 : 0;
