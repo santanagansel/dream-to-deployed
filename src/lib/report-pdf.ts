@@ -57,7 +57,7 @@ export async function buildReportPdf(d: ReportDoc, brand: BrandData, logoUrl: st
   autoTable(pdf, {
     startY: y, margin: { left: M, right: M, top: 22, bottom: 18 },
     head: [d.head.map((h) => h.toUpperCase())], body: d.rows.map((r) => r.map(String)),
-    foot: d.foot ? [d.foot.map(String)] : undefined,
+    ...(d.foot ? { foot: [d.foot.map(String)] } : {}),
     theme: "plain", rowPageBreak: "avoid", showHead: "everyPage", showFoot: "lastPage",
     styles: { font: "helvetica", fontSize: 8.5, cellPadding: 2.4, textColor: c.ink, lineColor: c.line, lineWidth: { bottom: 0.15 }, overflow: "linebreak" },
     headStyles: { fillColor: c.primary, textColor: c.paper, fontStyle: "bold", fontSize: 7.5 },
