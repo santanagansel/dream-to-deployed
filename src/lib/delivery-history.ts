@@ -8,8 +8,16 @@ export type HistoryDelivery = {
   school_name: string;
   total: number;
   schools: { whatsapp: string; cnpj: string; city: string } | null;
-  delivery_items: { product_name: string; quantity: number; unit_price: number; subtotal: number; unit?: string; invoice_id?: string | null }[];
+  delivery_items: { id?: string; product_id?: string | null; product_name: string; quantity: number; unit_price: number; subtotal: number; unit?: string; invoice_id?: string | null }[];
 };
+
+export const historyDeliverySelect = "id,order_number,delivery_date,school_id,school_name,total,schools(whatsapp,cnpj,city),delivery_items(id,product_id,product_name,quantity,unit_price,subtotal,unit,invoice_id)";
+
+export async function readHistoryDelivery(id: string): Promise<HistoryDelivery> {
+  const { data, error } = await supabase.from("deliveries").select(historyDeliverySelect).eq("id", id).single();
+  if (error || !data) throw new Error("Não foi possível carregar a entrega atualizada.");
+  return data;
+}
 
 export function filterDeliveries(rows: HistoryDelivery[], start: string, end: string, school: string) {
   return rows.filter((row) => (!start || row.delivery_date >= start)

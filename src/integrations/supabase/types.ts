@@ -612,6 +612,10 @@ export type Database = {
         Returns: string
       }
       delete_cash_entry: { Args: { _entry_id: string }; Returns: undefined }
+      edit_delivery: {
+        Args: { _delivery_id: string; _expected: Json; _items: Json }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

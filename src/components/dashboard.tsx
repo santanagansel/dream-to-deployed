@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, CheckCheck, Plus, Printer, ArrowRight } from "lucide-react";
+import { Clock, CheckCheck, Plus, Printer, ArrowRight, Pencil } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBrand } from "@/hooks/use-brand";
 import { ComprovanteModal, type Receipt } from "@/components/comprovante";
-import type { HistoryDelivery } from "@/lib/delivery-history";
+import { historyDeliverySelect, type HistoryDelivery } from "@/lib/delivery-history";
+import { canEditDelivery } from "@/lib/delivery-edit";
+import { EditarEntrega } from "@/components/editar-entrega";
 import { deliveryMessage, waLink } from "@/lib/whatsapp";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -27,6 +29,7 @@ export function Dashboard() {
   const [recent, setRecent] = useState<HistoryDelivery[] | null>(null);
   const [error, setError] = useState(false);
   const [view, setView] = useState<{ r: Receipt; wa: string | null } | null>(null);
+  const [editing, setEditing] = useState<HistoryDelivery | null>(null);
   const { brand, logoUrl, loading: brandLoading } = useBrand();
   useEffect(() => {
     const d = new Date();
@@ -35,7 +38,7 @@ export function Dashboard() {
       supabase.from("invoices").select("total").eq("status", "pendente"),
       supabase.from("invoices").select("total").eq("status", "pago").gte("paid_at", monthStart),
       supabase.from("deliveries")
-        .select("id,order_number,delivery_date,school_id,school_name,total,schools(whatsapp,cnpj,city),delivery_items(product_name,quantity,unit_price,subtotal,unit,invoice_id)")
+        .select(historyDeliverySelect)
         .order("delivery_date", { ascending: false }).order("created_at", { ascending: false }).limit(3),
     ]).then(([ar, rm, deliveries]) => {
       const sum = (rows: { total: number }[] | null) => (rows ?? []).reduce((a, r) => a + Number(r.total), 0);
@@ -77,12 +80,19 @@ export function Dashboard() {
                 <h3 className="break-words text-sm font-semibold">{d.school_name}</h3>
                 <p className="mt-1 text-xs text-muted-foreground">{d.delivery_date.split("-").reverse().join("/")} · {brl(Number(d.total))}</p>
               </div>
+              <Tooltip><TooltipTrigger asChild><span tabIndex={canEditDelivery(d) ? -1 : 0}><Button variant="ghost" size="icon" className="size-11 shrink-0 text-primary" disabled={brandLoading || !canEditDelivery(d)}
+                aria-label={`Editar entrega ${d.order_number ?? ""}`} onClick={() => setEditing(d)}><Pencil /></Button></span></TooltipTrigger>
+                <TooltipContent>{canEditDelivery(d) ? "Editar entrega" : "Entrega faturada: edição bloqueada"}</TooltipContent></Tooltip>
               <Tooltip><TooltipTrigger asChild><Button variant="secondary" size="icon" className="size-11 shrink-0" disabled={brandLoading}
                 aria-label={`Ver comprovante da entrega ${d.order_number ?? ""}`} onClick={() => openReceipt(d)}><Printer /></Button></TooltipTrigger>
                 <TooltipContent>Ver comprovante e reimprimir</TooltipContent></Tooltip>
             </article>
           ))}</div></TooltipProvider>}
       </section>
+      {editing && <EditarEntrega delivery={editing} onClose={() => setEditing(null)} onSaved={(updated) => {
+        setRecent((current) => current?.map((d) => d.id === updated.id ? updated : d) ?? []);
+        setEditing(null); openReceipt(updated);
+      }} />}
       {view && <ComprovanteModal r={view.r} brand={brand} logoUrl={logoUrl} waUrl={view.wa} onClose={() => setView(null)} />}
     </div>
   );

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronDown, MessageCircle, Printer, Trash2 } from "lucide-react";
+import { ChevronDown, MessageCircle, Printer, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
 import { deliveryMessage, waLink } from "@/lib/whatsapp";
 import { ComprovanteModal, type Receipt } from "@/components/comprovante";
-import { deleteDelivery, filterDeliveries, type HistoryDelivery } from "@/lib/delivery-history";
+import { deleteDelivery, filterDeliveries, historyDeliverySelect, type HistoryDelivery } from "@/lib/delivery-history";
+import { EditarEntrega } from "@/components/editar-entrega";
 import { isInvoiced } from "@/lib/financeiro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,13 +25,14 @@ export function Historico() {
   const [school, setSchool] = useState("");
   const [removing, setRemoving] = useState<HistoryDelivery | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [editing, setEditing] = useState<HistoryDelivery | null>(null);
   const { brand, logoUrl, loading: brandLoading } = useBrand();
   const [view, setView] = useState<{ r: Receipt; wa: string | null } | null>(null);
   const load = useCallback(async () => {
     setError(false);
     try {
       const { data, error: fetchError } = await supabase.from("deliveries")
-        .select("id,order_number,delivery_date,school_id,school_name,total,schools(whatsapp,cnpj,city),delivery_items(product_name,quantity,unit_price,subtotal,unit,invoice_id)")
+        .select(historyDeliverySelect)
         .order("delivery_date", { ascending: false }).order("created_at", { ascending: false });
       if (fetchError) throw fetchError;
       setRows(data ?? []);
@@ -96,7 +98,9 @@ export function Historico() {
                   </div>
                   <ChevronDown className={`shrink-0 text-muted-foreground motion-safe:transition-transform ${open === d.id ? "rotate-180" : ""}`} />
                 </Button>
-                <div className="flex shrink-0 gap-2">
+                <div className="col-span-2 flex shrink-0 justify-end gap-2 sm:col-span-1">
+                  <Tooltip><TooltipTrigger asChild><span tabIndex={locked ? 0 : -1}><Button variant="ghost" size="icon" disabled={locked || brandLoading} className="size-11 rounded-xl text-primary"
+                    aria-label={`Editar entrega ${d.order_number ?? ""}`} onClick={() => setEditing(d)}><Pencil /></Button></span></TooltipTrigger><TooltipContent>{locked ? "Entrega faturada: edição bloqueada" : "Editar entrega"}</TooltipContent></Tooltip>
                   <Tooltip><TooltipTrigger asChild><Button variant="secondary" size="icon" disabled={brandLoading}
                     className="size-11 rounded-xl" aria-label={`Reimprimir entrega ${d.order_number ?? ""}`} onClick={() => setView({ r, wa: link })}><Printer /></Button></TooltipTrigger><TooltipContent>Ver comprovante e reimprimir</TooltipContent></Tooltip>
                   <Tooltip><TooltipTrigger asChild><span tabIndex={locked ? 0 : -1}><Button variant="ghost" size="icon" disabled={locked} className="size-11 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
@@ -119,6 +123,13 @@ export function Historico() {
           );
         })}
       {view && <ComprovanteModal r={view.r} brand={brand} logoUrl={logoUrl} waUrl={view.wa} onClose={() => setView(null)} />}
+      {editing && <EditarEntrega delivery={editing} onClose={() => setEditing(null)} onSaved={(updated) => {
+        setRows((current) => current?.map((d) => d.id === updated.id ? updated : d) ?? []);
+        setEditing(null);
+        const items = updated.delivery_items.map((i) => ({ product_name: i.product_name, quantity: Number(i.quantity), unit_price: Number(i.unit_price), unit: i.unit ?? "" }));
+        const wa = brand.whatsapp_enabled ? waLink(updated.schools?.whatsapp ?? "", deliveryMessage({ company: brand.company_name, slogan: brand.slogan, cnpj: brand.cnpj, order: updated.order_number, school: updated.school_name, date: updated.delivery_date, items })) : null;
+        setView({ r: { order_number: updated.order_number, date: updated.delivery_date, school: updated.school_name, school_cnpj: updated.schools?.cnpj ?? "", school_city: updated.schools?.city ?? "", items }, wa });
+      }} />}
       <AlertDialog open={Boolean(removing)} onOpenChange={(value) => { if (!value && !deleting) setRemoving(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>Excluir entrega?</AlertDialogTitle>

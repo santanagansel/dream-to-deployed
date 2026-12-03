@@ -85,6 +85,13 @@
       "when": 1796262262356,
       "tag": "0011_block_paid_invoice_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796262875453,
+      "tag": "0012_edit_delivery_items",
+      "breakpoints": true
     }
   ]
 }
