@@ -4,4 +4,5 @@
 - [x] Cupom térmico 80mm igual ao sistema original (print.html) + unidade nos produtos + logo embutida
 - [x] Financeiro do sistema original: Gerar Cobrança, Faturas, Recebimentos, Controle de Caixa
 - [x] Relatórios, Estoque, Minha Equipe
+- [x] Simplificar painel mobile com dois cartões financeiros e últimas entregas
 - [ ] Instalar na VPS Locaweb via GitHub

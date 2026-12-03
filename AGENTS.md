@@ -44,3 +44,4 @@ use the editor.
 - Invoicing is per product: `delivery_items.invoice_id` (deliveries.invoice_id is deprecated). RPCs `create_invoice_items` / `remove_invoice_items` (pending invoices only); triggers block deleting any delivery or item that is invoiced. Why: schools ask for invoices of a set value, leftover items wait for the next invoice, and invoiced receipts must stay intact.
 - Installable app: manifest in `public/manifest.json` (plugin `manifest: false`), icons in `public/icons/`; offline via `vite-plugin-pwa` generateSW registered only from `src/lib/pwa.ts`, which refuses dev/preview hosts and `?sw=off`. Why: offline on the published app without stale caches in previews.
 - Current logo is the v2 asset (`hortanet_logo_v2` / `hortanet_mark_v2`); old pointers stay so earlier deployments keep working.
+- Dashboard receipt shortcuts reuse ComprovanteModal and the history receipt data shape. Why: reprints and WhatsApp copies stay consistent across both screens.
