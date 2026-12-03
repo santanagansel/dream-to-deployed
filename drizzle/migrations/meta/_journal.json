@@ -92,6 +92,13 @@
       "when": 1796262875453,
       "tag": "0012_edit_delivery_items",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796303310654,
+      "tag": "0013_expense_categories",
+      "breakpoints": true
     }
   ]
 }

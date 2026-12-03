@@ -9,6 +9,7 @@ import { br, brl, canDeleteInvoice, cashTotals, consolidateItems, invNo, pending
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useExpenseCategories } from "@/components/despesas";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
@@ -364,6 +365,7 @@ export function Caixa() {
   const [rows, setRows] = useState<CashEntry[] | null>(null);
   const [form, setForm] = useState<null | { kind: "entrada" | "saida"; amount: string; date: string; method: string; category: string; description: string }>(null);
   const [removing, setRemoving] = useState<CashEntry | null>(null);
+  const { cats } = useExpenseCategories();
 
   const load = useCallback(async () => {
     let q = supabase.from("cash_entries").select("id, kind, amount, entry_date, method, category, description, invoice_id")
@@ -396,7 +398,7 @@ export function Caixa() {
     else toast.success(removing.invoice_id ? "Lançamento excluído. A fatura voltou para pendente." : "Lançamento excluído.");
     setRemoving(null); void load();
   }
-  const openForm = (kind: "entrada" | "saida") => setForm({ kind, amount: "", date: today(), method: "Dinheiro", category: kind === "entrada" ? "Vendas" : "Despesas", description: "" });
+  const openForm = (kind: "entrada" | "saida") => setForm({ kind, amount: "", date: today(), method: "Dinheiro", category: kind === "entrada" ? "Vendas" : (cats?.[0]?.name ?? "Outros"), description: "" });
 
   return (
     <div className="space-y-4">
@@ -434,7 +436,9 @@ export function Caixa() {
               <div><Label>Forma</Label>
                 <select aria-label="Forma" className={sel} value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
               </div>
-              <div><Label>Categoria</Label><Input aria-label="Categoria" className="h-12" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></div>
+              <div><Label>Categoria</Label>{form.kind === "saida" ? (
+                <select aria-label="Categoria" className={sel} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{cats?.map((c) => <option key={c.id}>{c.name}</option>)}</select>
+              ) : <Input aria-label="Categoria" className="h-12" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />}</div>
               <div><Label>Descrição</Label><Input aria-label="Descrição" className="h-12" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
             </div>
           )}

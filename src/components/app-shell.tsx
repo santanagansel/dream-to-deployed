@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   PieChart, Truck, History, FileText, ReceiptText, HandCoins, Calculator, FileBarChart,
-  PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard,
+  PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -16,7 +16,7 @@ const groups = [
     label: "Financeiro",
     items: [
       { t: "Gerar Faturas", i: FileText }, { t: "Faturas", i: ReceiptText }, { t: "Recebimentos", i: HandCoins },
-      { t: "Controle de Caixa", i: Calculator }, { t: "Relatórios", i: FileBarChart },
+      { t: "Controle de Caixa", i: Calculator }, { t: "Despesas", i: Wallet }, { t: "Relatórios", i: FileBarChart },
     ],
   },
   {
@@ -28,7 +28,7 @@ const groups = [
   },
 ];
 
-const fin: Record<string, string> = { "Gerar Faturas": "gerar", Faturas: "faturas", Recebimentos: "recebimentos", "Controle de Caixa": "caixa" };
+const fin: Record<string, string> = { "Gerar Faturas": "gerar", Faturas: "faturas", Recebimentos: "recebimentos", "Controle de Caixa": "caixa", Despesas: "despesas" };
 
 const item = "flex w-full items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-foreground hover:bg-secondary";
 

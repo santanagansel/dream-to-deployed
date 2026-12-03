@@ -43,7 +43,7 @@ use the editor.
 - Estoque: `products.stock` + `stock_movements`; manual moves via RPC `move_stock`, deliveries decrement/restore through trigger on `delivery_items`. Reports aggregate in `src/lib/reports.ts` (tested). Why: one stock rule for every path.
 - Invoicing is per product: `delivery_items.invoice_id` (deliveries.invoice_id is deprecated). RPCs `create_invoice_items` / `remove_invoice_items` (pending invoices only); triggers block deleting any delivery or item that is invoiced. Why: schools ask for invoices of a set value, leftover items wait for the next invoice, and invoiced receipts must stay intact.
 - Installable app: manifest in `public/manifest.json` (plugin `manifest: false`), icons in `public/icons/`; offline via `vite-plugin-pwa` generateSW registered only from `src/lib/pwa.ts`, which refuses dev/preview hosts and `?sw=off`. Why: offline on the published app without stale caches in previews.
-- Current logo is the v2 asset (`hortanet_logo_v2` / `hortanet_mark_v2`); old pointers stay so earlier deployments keep working.
+- Logo is v2 (`hortanet_*_v2`); old pointers kept for earlier deployments.
 - Dashboard receipt shortcuts reuse ComprovanteModal and the history receipt data shape. Why: reprints and WhatsApp copies stay consistent across both screens.
 
 - School contracts live in `public.school_products` (school, product, contract price, contracted qty). Nova Entrega shows only contracted products at contract price (all products when a school has none); balance = contracted − delivered, logic in `src/lib/contracts.ts` (tested). Why: each school has its own contract and quotas.
@@ -51,3 +51,4 @@ use the editor.
 - Invoice deletion uses a BEFORE DELETE validation trigger plus the shared canDeleteInvoice predicate and a pending-status filter in the UI. Why: protects received invoices even with stale screens or direct requests.
 - Delivery editing uses the shared EditarEntrega dialog and SECURITY INVOKER edit_delivery RPC with snapshot checks and parent/item locks; stock changes use quantity-delta triggers and invoiced deliveries reject commercial updates. Why: atomic corrections preserve receipts, stock and billing across dashboard/history and concurrent requests.
 - Reports render a letterheaded A4 document (`#report-doc`, print tokens) and export via `src/lib/report-pdf.ts` (jsPDF, repeated headers, page numbers); period presets and percentages live in `src/lib/reports.ts` (tested). Why: printed and shared reports match the invoice's professional look.
+- Expense categories: `public.expense_categories` per tenant, seeded by `useExpenseCategories`; saídas keep the name in `cash_entries`, renames propagate. Why: reports group consistently.

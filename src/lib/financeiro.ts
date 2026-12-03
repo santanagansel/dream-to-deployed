@@ -60,3 +60,12 @@ export function deliveryBillingStatus(items: { invoices?: { status: string } | n
   if (billed.length < items.length) return "Parcial";
   return billed.every((i) => i.invoices?.status === "pago") ? "Pago" : "Faturado";
 }
+
+export const DEFAULT_EXPENSE_CATEGORIES = ["Combustível", "Manutenção de Veículo", "Embalagens", "Sementes/Mudas", "Adubos/Insumos", "Retirada/Pró-labore", "Impostos", "Outros"];
+
+/** Trims/collapses spaces; returns "" when blank or when it duplicates an existing name (case/accents ignored). */
+export function cleanCategoryName(name: string, existing: string[]): string {
+  const n = name.trim().replace(/\s+/g, " ");
+  const key = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return !n || existing.some((e) => key(e) === key(n)) ? "" : n;
+}

@@ -43,3 +43,12 @@ describe("faturamento por produto", () => {
     expect(isInvoiced([{ invoice_id: null }])).toBe(false);
   });
 });
+
+import { cleanCategoryName } from "@/lib/financeiro";
+describe("cleanCategoryName", () => {
+  it("rejeita nome duplicado ignorando acento e maiúsculas", () => {
+    expect(cleanCategoryName("combustivel", ["Combustível"])).toBe("");
+    expect(cleanCategoryName("   ", [])).toBe("");
+    expect(cleanCategoryName("  Frete   extra ", ["Combustível"])).toBe("Frete extra");
+  });
+});

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
+import { Despesas } from "@/components/despesas";
 import { Caixa, Faturas, GerarFaturas, Recebimentos } from "@/components/financeiro";
 
 const tabs = [
@@ -9,6 +10,7 @@ const tabs = [
   { k: "faturas", l: "Faturas" },
   { k: "recebimentos", l: "Recebidos" },
   { k: "caixa", l: "Caixa" },
+  { k: "despesas", l: "Despesas" },
 ] as const;
 
 export const Route = createFileRoute("/financeiro")({
@@ -40,10 +42,10 @@ function Page() {
   return (
     <AppShell company={profile.company || "HortaNet"} userName={profile.full_name || profile.email} isMaster={isMaster}>
       <h1 className="mb-3 text-2xl font-bold text-heading">Financeiro</h1>
-      <div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-card p-1 shadow-sm">
+      <div className="mb-4 grid grid-cols-5 gap-1 rounded-xl bg-card p-1 shadow-sm">
         {tabs.map((t) => (
           <Link key={t.k} to="/financeiro" search={{ aba: t.k }}
-            className={`rounded-lg py-2 text-center text-sm font-semibold sm:text-base ${t.k === aba ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+            className={`rounded-lg py-2 text-center text-xs font-semibold sm:text-base ${t.k === aba ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
             {t.l}
           </Link>
         ))}
@@ -52,6 +54,7 @@ function Page() {
       {aba === "faturas" && <Faturas />}
       {aba === "recebimentos" && <Recebimentos />}
       {aba === "caixa" && <Caixa />}
+      {aba === "despesas" && <Despesas />}
     </AppShell>
   );
 }
