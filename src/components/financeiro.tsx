@@ -3,7 +3,8 @@ import { CheckCircle2, MinusCircle, Pencil, PlusCircle, Printer, RotateCcw, Tras
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
-import { ComprovanteModal, type Receipt } from "@/components/comprovante";
+import { FaturaModal } from "@/components/fatura";
+import type { InvoiceDoc } from "@/lib/invoice-pdf";
 import { br, brl, cashTotals, consolidateItems, invNo, pendingDeliveries, pickedTotal, today, type CashEntry } from "@/lib/financeiro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ type Invoice = {
   id: string; invoice_number: number; school_id: string | null; school_name: string; issue_date: string;
   period_start: string | null; period_end: string | null; total: number; status: string;
   paid_at: string | null; payment_method: string | null;
-  schools: { cnpj: string; city: string } | null;
+  schools: { cnpj: string; city: string; address: string } | null;
 };
 
 function useSchools() {
@@ -198,7 +199,7 @@ function EditInvoice({ inv, onClose, onSaved }: { inv: Invoice; onClose: () => v
 function useInvoices(status: string, school: string) {
   const [rows, setRows] = useState<Invoice[] | null>(null);
   const load = useCallback(async () => {
-    let q = supabase.from("invoices").select("id, invoice_number, school_id, school_name, issue_date, period_start, period_end, total, status, paid_at, payment_method, schools(cnpj, city)")
+    let q = supabase.from("invoices").select("id, invoice_number, school_id, school_name, issue_date, period_start, period_end, total, status, paid_at, payment_method, schools(cnpj, city, address)")
       .order("invoice_number", { ascending: false });
     if (status) q = q.eq("status", status);
     if (school) q = q.eq("school_id", school);
@@ -212,17 +213,17 @@ function useInvoices(status: string, school: string) {
 
 function usePrintInvoice() {
   const { brand, logoUrl } = useBrand();
-  const [r, setR] = useState<Receipt | null>(null);
+  const [r, setR] = useState<InvoiceDoc | null>(null);
   async function open(inv: Invoice) {
     const { data, error } = await supabase.from("delivery_items").select("product_name, quantity, unit_price, unit").eq("invoice_id", inv.id);
     if (error) { toast.error("Não foi possível abrir a fatura."); return; }
     setR({
-      order_number: inv.invoice_number, label: "FATURA", date: inv.issue_date, school: inv.school_name,
-      school_cnpj: inv.schools?.cnpj ?? "", school_city: inv.schools?.city ?? "",
+      number: inv.invoice_number, date: inv.issue_date, period_start: inv.period_start, period_end: inv.period_end,
+      school: inv.school_name, school_cnpj: inv.schools?.cnpj ?? "", school_city: inv.schools?.city ?? "", school_address: inv.schools?.address ?? "",
       items: consolidateItems((data ?? []).map((i) => ({ product_name: i.product_name, quantity: Number(i.quantity), unit_price: Number(i.unit_price), unit: i.unit }))),
     });
   }
-  const modal = r ? <ComprovanteModal r={r} brand={brand} logoUrl={logoUrl} waUrl={null} onClose={() => setR(null)} /> : null;
+  const modal = r ? <FaturaModal d={r} brand={brand} logoUrl={logoUrl} onClose={() => setR(null)} /> : null;
   return { open, modal };
 }
 

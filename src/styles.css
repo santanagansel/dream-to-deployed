@@ -170,3 +170,10 @@
   body.printing-receipt #coupon { width: 100% !important; padding: 0 !important; margin: 0 !important; }
 }
 @page { size: 80mm auto; margin: 2mm; }
+@media print {
+  body.printing-invoice > *:not(#invoice-root) { display: none !important; }
+  body.printing-invoice { background: #fff; }
+  #invoice-doc { page: fatura; box-shadow: none !important; margin: 0 !important; max-width: none !important; }
+  #invoice-doc * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@page fatura { size: A4; margin: 12mm; }
