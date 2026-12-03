@@ -50,3 +50,13 @@ export function pickedTotal(items: Pick<BillableItem, "id" | "subtotal">[], pick
 
 /** Uma entrega pode ser excluída só se nenhum produto dela estiver em fatura. */
 export const isInvoiced = (items: { invoice_id?: string | null }[]) => items.some((i) => Boolean(i.invoice_id));
+
+export type BillingStatus = "Em aberto" | "Parcial" | "Faturado" | "Pago";
+
+/** Situação da entrega pelos produtos: nenhum faturado, parte, todos faturados, todos pagos. */
+export function deliveryBillingStatus(items: { invoices?: { status: string } | null }[]): BillingStatus {
+  const billed = items.filter((i) => i.invoices);
+  if (!billed.length) return "Em aberto";
+  if (billed.length < items.length) return "Parcial";
+  return billed.every((i) => i.invoices?.status === "pago") ? "Pago" : "Faturado";
+}

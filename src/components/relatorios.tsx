@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, BadgeDollarSign, Box, ChartLine, ClipboardList, FileDown, FileText, Filter, Printer, School, Shuffle, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { br, brl } from "@/lib/financeiro";
+import { br, brl, deliveryBillingStatus } from "@/lib/financeiro";
 import { closing, consumedPct, groupSum, presetRange, sharePct, type Preset } from "@/lib/reports";
 import { deliveredByProduct } from "@/lib/contracts";
 import { deliverFile } from "@/lib/invoice-pdf";
@@ -54,11 +54,12 @@ async function build(k: K, f: F): Promise<Table> {
       rows: d.map((s) => [s.name, s.groups?.name ?? "—", s.cnpj || "—", s.city || "—", s.whatsapp || "—"]) };
   }
   if (k === "entregas") {
-    let q = range(supabase.from("deliveries").select("order_number, delivery_date, school_id, school_name, total, invoices(status)").order("delivery_date", { ascending: false }), "delivery_date");
+    let q = range(supabase.from("deliveries").select("order_number, delivery_date, school_id, school_name, total, delivery_items(invoices(status))").order("delivery_date", { ascending: false }), "delivery_date");
     if (f.school) q = q.eq("school_id", f.school);
     const rows = (await q).data ?? [];
-    const st = (r: (typeof rows)[number]) => r.invoices?.status === "pago" ? "Pago" : r.invoices ? "Faturado" : "Em aberto";
-    const list = rows.filter((r) => !f.status || (f.status === "pago" ? st(r) === "Pago" : st(r) !== "Pago"));
+    const st = (r: (typeof rows)[number]) => deliveryBillingStatus(r.delivery_items ?? []);
+    const want: Record<string, string[]> = { aberto: ["Em aberto", "Parcial"], faturado: ["Faturado", "Parcial"], pago: ["Pago"] };
+    const list = rows.filter((r) => !f.status || (want[f.status] ?? []).includes(st(r)));
     const total = sum(list, (r) => r.total);
     return { kpis: [{ label: "Total entregue", value: brl(total) }, { label: "Entregas", value: String(list.length) }, { label: "Ticket médio", value: brl(list.length ? total / list.length : 0) }],
       head: ["Data", "Pedido", "Escola", "Situação", "Total"], align: A("cclcr"),
@@ -169,7 +170,7 @@ export function Relatorios() {
   const schoolName = schools.find((s) => s.id === f.school)?.name;
   const filters = [dates && (f.start || f.end ? `Período: ${br(f.start) || "início"} a ${br(f.end) || "hoje"}` : "Período: todo o histórico"),
     bySchool && `Escola: ${schoolName ?? (k === "contratos" ? "—" : "Todas")}`,
-    k === "entregas" && f.status && `Situação: ${f.status === "pago" ? "Pagas" : "Em aberto"}`].filter(Boolean).join("   •   ") || "Cadastro completo";
+    k === "entregas" && f.status && `Situação: ${({ pago: "Pagas", faturado: "Faturadas", aberto: "Em aberto" } as Record<string, string>)[f.status] ?? ""}`].filter(Boolean).join("   •   ") || "Cadastro completo";
   const doc: ReportDoc | null = table && { ...table, title: cur.t, filters };
   const pdf = async () => {
     if (!doc) return; setBusy(true);
@@ -198,7 +199,7 @@ export function Relatorios() {
               <option value="">{k === "contratos" ? "Selecione a escola" : "Todas"}</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
           {k === "entregas" && <div><Label>Situação</Label>
             <select aria-label="Situação" className={sel} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
-              <option value="">Todas</option><option value="pago">Pagas</option><option value="aberto">Em aberto</option></select></div>}
+              <option value="">Todas</option><option value="aberto">Em aberto</option><option value="faturado">Faturadas</option><option value="pago">Pagas</option></select></div>}
         </div>
       )}
       <div className="grid grid-cols-2 gap-2 print:hidden">
