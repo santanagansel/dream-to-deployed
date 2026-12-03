@@ -73,9 +73,24 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-invoice-paper: rgb(var(--invoice-paper-rgb));
+  --color-invoice-ink: rgb(var(--invoice-ink-rgb));
+  --color-invoice-muted: rgb(var(--invoice-muted-rgb));
+  --color-invoice-line: rgb(var(--invoice-line-rgb));
+  --color-invoice-soft: rgb(var(--invoice-soft-rgb));
+  --color-invoice-primary: rgb(var(--invoice-primary-rgb));
+  --color-invoice-highlight: rgb(var(--invoice-highlight-rgb));
 }
 
 :root {
+  /* Fixed print palette, shared by the document and data-built PDF. */
+  --invoice-paper-rgb: 255, 255, 255;
+  --invoice-ink-rgb: 32, 42, 38;
+  --invoice-muted-rgb: 105, 116, 111;
+  --invoice-line-rgb: 220, 226, 222;
+  --invoice-soft-rgb: 246, 248, 247;
+  --invoice-primary-rgb: 27, 107, 74;
+  --invoice-highlight-rgb: 194, 87, 27;
   --radius: 1rem;
   --heading: oklch(0.36 0.08 162);
   --background: oklch(0.975 0.004 160);
@@ -177,3 +192,17 @@
   #invoice-doc * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 @page fatura { size: A4; margin: 12mm; }
+
+.invoice-document { font-family: Arial, Helvetica, sans-serif; letter-spacing: 0; }
+.invoice-document th { font-size: 10px; font-weight: 600; }
+.invoice-document th, .invoice-document td { padding: 12px 8px; }
+.invoice-document tbody tr:nth-child(even) { background: var(--color-invoice-soft); }
+@media (max-width: 480px) {
+  .invoice-document th, .invoice-document td { padding: 9px 4px; }
+}
+@media print {
+  #invoice-doc { padding: 0 !important; font-size: 11px; }
+  #invoice-doc .invoice-parties { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #invoice-doc thead { display: table-header-group; }
+  #invoice-doc tr, #invoice-doc .invoice-signature { break-inside: avoid; }
+}

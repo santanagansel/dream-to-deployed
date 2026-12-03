@@ -47,4 +47,4 @@ use the editor.
 - Dashboard receipt shortcuts reuse ComprovanteModal and the history receipt data shape. Why: reprints and WhatsApp copies stay consistent across both screens.
 
 - School contracts live in `public.school_products` (school, product, contract price, contracted qty). Nova Entrega shows only contracted products at contract price (all products when a school has none); balance = contracted − delivered, logic in `src/lib/contracts.ts` (tested). Why: each school has its own contract and quotas.
-- Invoices (faturas) print as A4 via `src/components/fatura.tsx` (named `@page fatura`), separate from the 80mm delivery receipt; "Gerar PDF" builds the file from data with jsPDF in `src/lib/invoice-pdf.ts` (tested). Why: schools get a proper document; data-built PDFs paginate cleanly on phones.
+- Invoices use a dedicated A4 document and data-built jsPDF export with repeated table headers, page numbering and a final signature block; invoice colors come from global print tokens. Why: multi-page exports remain legible and consistent without affecting thermal receipts.
