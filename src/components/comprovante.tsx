@@ -8,6 +8,11 @@ export type Receipt = {
   items: { product_name: string; quantity: number; unit_price: number; unit?: string }[];
 };
 const n2 = (n: number) => n.toFixed(2);
+export const formatReceiptQuantity = (n: number) => n.toLocaleString("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 3,
+  useGrouping: false,
+});
 
 export function ComprovanteView({ r, brand, logoUrl }: { r: Receipt; brand: BrandData; logoUrl: string | null }) {
   const total = r.items.reduce((a, i) => a + i.quantity * i.unit_price, 0);
@@ -38,7 +43,7 @@ export function ComprovanteView({ r, brand, logoUrl }: { r: Receipt; brand: Bran
         <tbody>{r.items.map((i, k) => (
           <tr key={k} className="border-b-[0.5px] border-neutral-300 text-[10.5px]">
             <td className="py-2 font-bold">{i.product_name}</td>
-            <td className="text-right">{n2(i.quantity)}<br />{i.unit ?? ""}</td>
+            <td className="text-right">{formatReceiptQuantity(i.quantity)}<br />{i.unit ?? ""}</td>
             <td className="text-right">{n2(i.unit_price)}</td>
             <td className="text-right font-bold">{n2(i.quantity * i.unit_price)}</td>
           </tr>))}</tbody>
