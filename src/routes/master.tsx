@@ -45,7 +45,13 @@ const label: Record<SubStatus, [string, "secondary" | "destructive" | "default" 
   due_soon: ["Vencendo", "outline"],
   active: ["Em dia", "default"],
 };
-const filters: [SubStatus | "all", string][] = [["all", "Todos"], ["active", "Em dia"], ["due_soon", "Vencendo"], ["expired", "Vencidos"], ["pending", "Aguardando"], ["blocked", "Bloqueados"]];
+type Group = "ativos" | "inativos";
+const ACTIVE: SubStatus[] = ["active", "due_soon"];
+const groupOf = (s: SubStatus): Group => (ACTIVE.includes(s) ? "ativos" : "inativos");
+const filtersByGroup: Record<Group, [SubStatus | "all", string][]> = {
+  ativos: [["all", "Todos"], ["active", "Em dia"], ["due_soon", "Vencendo"]],
+  inativos: [["all", "Todos"], ["pending", "Aguardando"], ["expired", "Vencidos"], ["blocked", "Bloqueados"]],
+};
 
 function Master() {
   const { session, isMaster, loading } = useAuth();
@@ -55,6 +61,7 @@ function Master() {
   const [pays, setPays] = useState<Pay[]>([]);
   const [edit, setEdit] = useState<Record<string, { phone?: string; fee?: string; date?: string }>>({});
   const [filter, setFilter] = useState<SubStatus | "all">("all");
+  const [group, setGroup] = useState<Group>("ativos");
   const [pix, setPix] = useState("");
   const [payFor, setPayFor] = useState<Profile | null>(null);
   const [payForm, setPayForm] = useState({ amount: "", paid_at: "", ref: "", expires: "" });
@@ -138,7 +145,8 @@ function Master() {
     return c;
   }, [rows, today]);
   const summary = monthSummary(rows.map((r) => ({ ...r, monthly_fee: Number(r.monthly_fee) })), pays, month, today);
-  const shown = rows.filter((r) => filter === "all" || subStatus(r, today) === filter);
+  const shown = rows.filter((r) => { const st = subStatus(r, today); return groupOf(st) === group && (filter === "all" || st === filter); });
+  const groupCount = (g: Group) => rows.filter((r) => groupOf(subStatus(r, today)) === g).length;
   const name = (id: string) => { const r = rows.find((x) => x.id === id); return r ? r.full_name || r.email : "—"; };
   const monthPays = pays.filter((p) => p.paid_at.startsWith(month));
 
@@ -193,8 +201,14 @@ function Master() {
               <Button variant="outline" onClick={() => void savePix()}>Salvar chave</Button>
             </div>
 
+            <Tabs value={group} onValueChange={(v) => { setGroup(v as Group); setFilter("all"); }}>
+              <TabsList className="w-full sm:w-auto">
+                <TabsTrigger value="ativos" className="flex-1">Ativos ({groupCount("ativos")})</TabsTrigger>
+                <TabsTrigger value="inativos" className="flex-1">Inativos ({groupCount("inativos")})</TabsTrigger>
+              </TabsList>
+            </Tabs>
             <div className="flex flex-wrap gap-2">
-              {filters.map(([k, l]) => (
+              {filtersByGroup[group].map(([k, l]) => (
                 <Button key={k} size="sm" variant={filter === k ? "default" : "outline"} onClick={() => setFilter(k)}>
                   {l}{k !== "all" && counts[k] ? ` (${counts[k]})` : ""}
                 </Button>
