@@ -3,8 +3,13 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /** Owner (tenant) of the caller: a team member acts for their owner. School accounts own nothing. */
-async function tenantOf(userId: string) {
+async function tenantOf(userId: string, schoolId?: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: master } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", userId).eq("role", "master").maybeSingle();
+  if (master && schoolId) {
+    const { data: sc } = await supabaseAdmin.from("schools").select("user_id").eq("id", schoolId).maybeSingle();
+    if (sc) return { admin: supabaseAdmin, owner: sc.user_id as string };
+  }
   const { data: school } = await supabaseAdmin.from("school_accounts").select("user_id").eq("user_id", userId).maybeSingle();
   if (school) throw new Error("Acesso não permitido.");
   const { data: link } = await supabaseAdmin.from("team_members").select("owner_id").eq("member_id", userId).maybeSingle();
@@ -25,7 +30,8 @@ export const createSchoolAccess = createServerFn({ method: "POST" })
     password: z.string().min(6).max(72),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    const { admin, owner } = await tenantOf(context.userId);
+   try {
+    const { admin, owner } = await tenantOf(context.userId, data.schoolId);
     const school = await ownedSchool(admin, owner, data.schoolId);
     const { data: existing } = await admin.from("school_accounts").select("user_id").eq("school_id", school.id).maybeSingle();
     if (existing) return { ok: false as const, error: "Essa escola já tem acesso ao portal." };
@@ -34,23 +40,30 @@ export const createSchoolAccess = createServerFn({ method: "POST" })
       user_metadata: { full_name: school.name, company: school.name },
     });
     if (error || !created.user) {
-      return { ok: false as const, error: error?.message.includes("already") ? "Esse e-mail já tem cadastro." : "Não foi possível criar o acesso." };
+      console.error("[portal] createUser", error);
+      const m = error?.message ?? "";
+      return { ok: false as const, error: m.includes("already") ? "Esse e-mail já tem cadastro." : /weak|pwned/i.test(m) ? "Senha muito comum. Escolha outra mais forte." : "Não foi possível criar o acesso: " + m };
     }
     const id = created.user.id;
     const { error: linkErr } = await admin.from("school_accounts").insert({ user_id: id, school_id: school.id, owner_id: owner, email: data.email });
     if (linkErr) {
+      console.error("[portal] link", linkErr);
       await admin.auth.admin.deleteUser(id);
-      return { ok: false as const, error: "Não foi possível criar o acesso." };
+      return { ok: false as const, error: "Não foi possível vincular o acesso: " + linkErr.message };
     }
     await admin.from("profiles").update({ status: "approved" }).eq("id", id);
     return { ok: true as const };
+   } catch (e) {
+    console.error("[portal] createSchoolAccess", e);
+    return { ok: false as const, error: e instanceof Error ? e.message : "Erro inesperado." };
+   }
   });
 
 export const resetSchoolPassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ schoolId: z.string().uuid(), password: z.string().min(6).max(72) }).parse(d))
   .handler(async ({ data, context }) => {
-    const { admin, owner } = await tenantOf(context.userId);
+    const { admin, owner } = await tenantOf(context.userId, data.schoolId);
     const { data: acc } = await admin.from("school_accounts").select("user_id").eq("school_id", data.schoolId).eq("owner_id", owner).maybeSingle();
     if (!acc) return { ok: false as const, error: "Acesso não encontrado." };
     const { error } = await admin.auth.admin.updateUserById(acc.user_id, { password: data.password });
@@ -61,7 +74,7 @@ export const removeSchoolAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ schoolId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { admin, owner } = await tenantOf(context.userId);
+    const { admin, owner } = await tenantOf(context.userId, data.schoolId);
     const { data: acc } = await admin.from("school_accounts").select("user_id").eq("school_id", data.schoolId).eq("owner_id", owner).maybeSingle();
     if (!acc) return { ok: false as const, error: "Acesso não encontrado." };
     const { error } = await admin.auth.admin.deleteUser(acc.user_id);

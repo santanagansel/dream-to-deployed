@@ -27,7 +27,7 @@ export function PortalAcesso({ school, onClose }: { school: { id: string; name: 
     try {
       const r = await fn();
       if (!r.ok) toast.error(r.error ?? "Não foi possível concluir."); else { toast.success(msg); setForm({ email: "", password: "" }); void load(); }
-    } catch { toast.error("Não foi possível concluir."); } finally { setBusy(false); }
+    } catch (e) { toast.error(e instanceof Error && e.message ? e.message : "Não foi possível concluir."); } finally { setBusy(false); }
   }
 
   const sid = school?.id ?? "";
