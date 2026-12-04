@@ -9,9 +9,10 @@
 - [x] Fatura profissional A4 e PDF, sem quadro de pagamentos
 - [x] Bloquear exclusão de faturas recebidas e verificar a proteção
 - [x] Editar entregas no painel e histórico, ajustar estoque e reimprimir com proteção de faturamento
-- [ ] Instalar na VPS Locaweb via GitHub
+- [x] Instalar na VPS Locaweb via GitHub
 - [x] Disponibilizar logo e símbolo locais para a instalação na VPS
 
 - [x] Página de apresentação do HortaNet, contato por WhatsApp e login separado
 - [x] Ativar acesso ao sistema antigo pelo IP, sem mudar o apontamento do domínio
 - [x] Mostrar capturas demonstrativas de Nova Entrega, comprovante e fatura no site
+- [x] Resumo de entregas de hoje e atalhos Faturas, Caixa, Estoque e Histórico no painel

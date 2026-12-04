@@ -8,6 +8,8 @@ export const Route = createFileRoute("/ajuda")({
     { name: "description", content: "Manual completo de uso do HortaNet." },
     { property: "og:title", content: "Ajuda & Manual — HortaNet" },
     { property: "og:description", content: "Manual completo de uso do HortaNet." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
     { name: "robots", content: "noindex" },
   ] }),
   component: () => <ProtectedPage>{() => <Ajuda />}</ProtectedPage>,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, CheckCheck, Plus, Printer, ArrowRight, Pencil } from "lucide-react";
+import { Clock, CheckCheck, Plus, Printer, ArrowRight, Pencil, Truck, FileText, Wallet, Package, History } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBrand } from "@/hooks/use-brand";
@@ -11,6 +11,8 @@ import { canEditDelivery } from "@/lib/delivery-edit";
 import { EditarEntrega } from "@/components/editar-entrega";
 import { deliveryMessage, waLink } from "@/lib/whatsapp";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { todayISO } from "@/lib/access";
+import { dailyDeliverySummary } from "@/lib/dashboard";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -28,10 +30,24 @@ export function Dashboard() {
   const [n, setN] = useState({ ar: 0, rm: 0 });
   const [recent, setRecent] = useState<HistoryDelivery[] | null>(null);
   const [error, setError] = useState(false);
+  const [daily, setDaily] = useState<{ count: number; total: number } | null>(null);
+  const [dailyError, setDailyError] = useState(false);
   const [view, setView] = useState<{ r: Receipt; wa: string | null } | null>(null);
   const [editing, setEditing] = useState<HistoryDelivery | null>(null);
   const { brand, logoUrl, loading: brandLoading } = useBrand();
+  async function loadDaily() {
+    const today = todayISO();
+    try {
+      const { data, error: readError } = await supabase.from("deliveries").select("delivery_date,total").eq("delivery_date", today);
+      if (readError) throw readError;
+      setDaily(dailyDeliverySummary(data ?? [], today));
+      setDailyError(false);
+    } catch {
+      setDailyError(true);
+    }
+  }
   useEffect(() => {
+    void loadDaily();
     const d = new Date();
     const monthStart = new Date(d.getFullYear(), d.getMonth(), 1).toLocaleDateString("en-CA");
     void Promise.all([
@@ -61,9 +77,34 @@ export function Dashboard() {
         <Stat icon={Clock} value={brl(n.ar)} label="A receber" bar="border-b-4 border-b-highlight" highlighted />
         <Stat icon={CheckCheck} value={brl(n.rm)} label="Recebido (mês)" bar="border-b-4 border-b-primary" />
       </div>
+      <section aria-label="Entregas de hoje" className="flex items-center gap-3 border-y border-border py-3" aria-live="polite">
+        <Truck className="size-6 shrink-0 text-primary" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-semibold text-heading">Entregas de hoje</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {dailyError ? "Não foi possível carregar o resumo." : daily === null ? "Carregando…" : daily.count === 0 ? "Nenhuma entrega registrada hoje" : `${daily.count} ${daily.count === 1 ? "entrega registrada" : "entregas registradas"}`}
+          </p>
+        </div>
+        {!dailyError && daily !== null && <p className="shrink-0 text-sm font-bold text-primary">{brl(daily.total)}</p>}
+        {dailyError && <Button variant="ghost" size="sm" onClick={() => void loadDaily()}>Tentar novamente</Button>}
+      </section>
       <Button asChild variant="highlight" className="h-14 w-full rounded-2xl text-lg font-bold uppercase shadow-lg shadow-highlight/20 [&_svg]:size-6">
         <Link to="/entrega"><Plus /> Nova Entrega</Link>
       </Button>
+      <nav aria-label="Atalhos rápidos" className="grid grid-cols-4 gap-2">
+        <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
+          <Link to="/financeiro" search={{ aba: "faturas" }}><FileText />Faturas</Link>
+        </Button>
+        <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
+          <Link to="/financeiro" search={{ aba: "caixa" }}><Wallet />Caixa</Link>
+        </Button>
+        <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
+          <Link to="/estoque"><Package />Estoque</Link>
+        </Button>
+        <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
+          <Link to="/historico"><History />Histórico</Link>
+        </Button>
+      </nav>
       <section aria-label="Últimas entregas" className="pt-3">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-base font-bold text-heading">Últimas entregas</h2>
@@ -91,6 +132,7 @@ export function Dashboard() {
       </section>
       {editing && <EditarEntrega delivery={editing} onClose={() => setEditing(null)} onSaved={(updated) => {
         setRecent((current) => current?.map((d) => d.id === updated.id ? updated : d) ?? []);
+        void loadDaily();
         setEditing(null); openReceipt(updated);
       }} />}
       {view && <ComprovanteModal r={view.r} brand={brand} logoUrl={logoUrl} waUrl={view.wa} onClose={() => setView(null)} />}
