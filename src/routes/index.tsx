@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import harvest from "@/assets/hortanet-hortifruti.jpg.asset.json";
 import { waLink } from "@/lib/whatsapp";
+import { SiteGallery } from "@/components/site-gallery";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -66,6 +67,7 @@ function Home() {
             {resources.map(({ icon: Icon, title, text }) => <article key={title} className="border-t border-border pt-6"><Icon className="mb-4 size-7 text-primary" /><h3 className="text-lg font-semibold text-heading">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
           </div>
         </section>
+        <SiteGallery />
         <section className="bg-secondary">
           <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
             <h2 className="text-3xl font-bold text-heading">Uma rotina mais organizada.</h2>
@@ -86,7 +88,7 @@ function Home() {
         </section>
       </main>
       <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button></div>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><div className="flex flex-col items-start gap-1"><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button><Button variant="link" disabled className="h-auto justify-start px-0 text-xs">Acessar sistema antigo</Button><p className="text-xs text-muted-foreground">Acesso em configuração</p></div></div>
       </footer>
     </div>
   );
