@@ -1,10 +1,12 @@
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, FileText, MinusCircle, Pencil, PlusCircle, Printer, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
 import { FaturaModal } from "@/components/fatura";
-import type { InvoiceDoc } from "@/lib/invoice-pdf";
+import { deliverFile, type InvoiceDoc } from "@/lib/invoice-pdf";
+import { buildReportPdf, reportFileName, type ReportDoc } from "@/lib/report-pdf";
 import { br, brl, canDeleteInvoice, monthBounds, monthClosing, monthLabel, shiftMonth, consolidateItems, invNo, pendingDeliveries, pickedTotal, today, type CashEntry } from "@/lib/financeiro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -365,6 +367,9 @@ export function Caixa() {
   const [rows, setRows] = useState<CashEntry[] | null>(null);
   const [before, setBefore] = useState<Pick<CashEntry, "kind" | "amount">[]>([]);
   const [showClosing, setShowClosing] = useState(false);
+  const [thermal, setThermal] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const { brand, logoUrl } = useBrand();
   const [form, setForm] = useState<null | { kind: "entrada" | "saida"; amount: string; date: string; method: string; category: string; description: string }>(null);
   const [removing, setRemoving] = useState<CashEntry | null>(null);
   const { cats } = useExpenseCategories();
@@ -381,6 +386,30 @@ export function Caixa() {
   }, [month]);
   useEffect(() => { setRows(null); void load(); }, [load]);
   const c = useMemo(() => monthClosing(before, rows ?? []), [before, rows]);
+  const sections = [["Entradas por forma", c.entradasPorForma], ["Saídas por forma", c.saidasPorForma], ["Despesas por categoria", c.saidasPorCategoria]] as const;
+
+  useEffect(() => {
+    if (!thermal) return;
+    document.body.classList.add("printing-receipt");
+    const done = () => setThermal(false);
+    window.addEventListener("afterprint", done);
+    const t = setTimeout(() => window.print(), 300);
+    return () => { clearTimeout(t); window.removeEventListener("afterprint", done); document.body.classList.remove("printing-receipt"); };
+  }, [thermal]);
+
+  async function exportPdf() {
+    const doc: ReportDoc = {
+      title: "Fechamento de Caixa", filters: `Mês de referência: ${monthLabel(month)}`,
+      kpis: [{ label: "Saldo anterior", value: brl(c.anterior) }, { label: "(+) Entradas", value: brl(c.entradas) }, { label: "(−) Saídas", value: brl(c.saidas) }, { label: "(=) Saldo final", value: brl(c.final) }],
+      head: ["Seção", "Descrição", "Valor"], align: ["left", "left", "right"],
+      rows: sections.flatMap(([title, list]) => list.length ? list.map((i) => [title, i.name, brl(i.total)]) : [[title, "Nenhum lançamento", "—"]]),
+      foot: ["", "Saldo final em caixa", brl(c.final)],
+    };
+    setPdfBusy(true);
+    try { await deliverFile(await buildReportPdf(doc, brand, logoUrl), reportFileName(doc)); }
+    catch { toast.error("Não foi possível gerar o PDF."); }
+    finally { setPdfBusy(false); }
+  }
 
   async function save() {
     if (!form) return;
@@ -435,6 +464,31 @@ export function Caixa() {
           <button type="button" aria-label="Excluir lançamento" className="text-destructive" onClick={() => setRemoving(r)}><Trash2 className="size-5" /></button>
         </div>
       ))}
+      {thermal && createPortal(
+        <div id="receipt-root" className="hidden print:block">
+          <div id="coupon" className="w-[300px] bg-white p-3 text-[11px] text-black">
+            <div className="mb-2 border-b-[1.5px] border-black pb-2 text-center font-black">
+              <p className="text-[13px] uppercase">{brand.company_name || "HortaNet"}</p>
+              {brand.cnpj && <p className="text-[9.5px]">CNPJ: {brand.cnpj}</p>}
+              <p className="mt-1 text-[12px]">FECHAMENTO DE CAIXA</p>
+              <p>{monthLabel(month).toUpperCase()}</p>
+            </div>
+            {([["Saldo anterior", c.anterior], ["(+) Entradas", c.entradas], ["(-) Saídas", c.saidas]] as const).map(([k, v]) => (
+              <p key={k} className="flex justify-between font-bold"><span>{k}</span><span>{brl(v)}</span></p>
+            ))}
+            <p className="mt-1 flex justify-between border-t-2 border-black pt-1 text-[13px] font-black"><span>SALDO FINAL</span><span>{brl(c.final)}</span></p>
+            {sections.map(([title, list]) => (
+              <div key={title} className="mt-3">
+                <p className="border-b border-black text-[9.5px] font-black uppercase">{title}</p>
+                {list.length === 0 ? <p>Nenhum lançamento.</p> : list.map((i) => (
+                  <p key={i.name} className="flex justify-between gap-2"><span>{i.name}</span><b>{brl(i.total)}</b></p>
+                ))}
+              </div>
+            ))}
+            <div className="mt-10 text-center"><div className="mb-1 border-t-[1.5px] border-black" /><p className="text-[9.5px] font-black uppercase">Assinatura do responsável</p></div>
+            <p className="mt-4 text-center text-[8.5px]">Emitido em {new Date().toLocaleString("pt-BR")}</p>
+          </div>
+        </div>, document.body)}
       <Dialog open={showClosing} onOpenChange={setShowClosing}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Fechamento · {monthLabel(month)}</DialogTitle></DialogHeader>
@@ -455,6 +509,10 @@ export function Caixa() {
             ))}
             <p className="text-xs text-muted-foreground">O saldo final deste mês passa automaticamente como saldo anterior do próximo.</p>
           </div>
+          <DialogFooter className="grid grid-cols-2 gap-2 sm:grid sm:space-x-0">
+            <Button variant="highlight" disabled={pdfBusy} onClick={() => void exportPdf()}><FileText className="size-4" /> {pdfBusy ? "Gerando…" : "Gerar PDF (A4)"}</Button>
+            <Button variant="outline" onClick={() => setThermal(true)}><Printer className="size-4" /> Imprimir 80 mm</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={!!form} onOpenChange={(o) => { if (!o) setForm(null); }}>
