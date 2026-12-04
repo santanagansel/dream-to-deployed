@@ -3,7 +3,6 @@ import { ArrowRight, ClipboardList, Truck, FileText, Package, ChartNoAxesCombine
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import harvest from "@/assets/hortanet-hortifruti.jpg.asset.json";
 import { waLink } from "@/lib/whatsapp";
 import { SiteGallery } from "@/components/site-gallery";
 
@@ -15,8 +14,6 @@ export const Route = createFileRoute("/")({
     { property: "og:description", content: "Gestão de hortifrúti e entregas escolares, no celular ou computador. Conheça os recursos do HortaNet." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { property: "og:image", content: harvest.url },
-    { name: "twitter:image", content: harvest.url },
   ] }),
   component: Home,
 });
@@ -44,7 +41,7 @@ function Home() {
       </header>
       <main>
         <section className="site-hero relative isolate overflow-hidden">
-          <img src={harvest.url} alt="Hortifrúti fresco organizado para distribuição" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" />
+          <img src="/hortanet-hortifruti.jpg" alt="Hortifrúti fresco organizado para distribuição" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" />
           <div className="site-hero-shade absolute inset-0 -z-10" />
           <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 py-14 sm:px-8 sm:py-20">
             <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-site-on-hero"><Leaf className="size-4" /> Gestão de hortifrúti e entregas escolares</p>
