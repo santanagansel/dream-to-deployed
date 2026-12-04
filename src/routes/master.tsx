@@ -71,12 +71,15 @@ function Master() {
   const today = todayISO();
 
   const load = useCallback(async () => {
-    const [{ data: p }, { data: s }, { data: b }] = await Promise.all([
+    const [{ data: p }, { data: s }, { data: b }, { data: sa }] = await Promise.all([
       supabase.from("profiles").select("*").neq("id", session?.user.id ?? "").order("created_at", { ascending: false }),
       supabase.from("subscription_payments").select("id,customer_id,amount,paid_at,ref_month,new_expires_at").order("paid_at", { ascending: false }),
       supabase.from("brand_settings").select("pix_key").maybeSingle(),
+      supabase.from("school_accounts").select("user_id"),
     ]);
-    setRows(p ?? []);
+    // School portal logins are not subscribers.
+    const schools = new Set((sa ?? []).map((x) => x.user_id));
+    setRows((p ?? []).filter((x) => !schools.has(x.id)));
     setPays(s ?? []);
     setPix(b?.pix_key ?? "");
   }, [session]);

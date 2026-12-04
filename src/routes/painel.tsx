@@ -30,13 +30,14 @@ function fmt(d: string | null) {
 }
 
 function Painel() {
-  const { session, profile, access, isMaster, loading, expiresAt } = useAuth();
+  const { session, profile, access, isMaster, isSchool, loading, expiresAt } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
     if (!loading && !session) void navigate({ to: "/login" });
-  }, [loading, session, navigate]);
+    else if (!loading && isSchool) void navigate({ to: "/portal-escola" });
+  }, [loading, session, isSchool, navigate]);
 
-  if (loading || !profile) return <div className="p-10 text-muted-foreground">Carregando…</div>;
+  if (loading || !profile || isSchool) return <div className="p-10 text-muted-foreground">Carregando…</div>;
 
   const gate = {
     pending: { icon: Clock, t: "Aguardando liberação", d: "Seu cadastro foi recebido. O administrador precisa autorizar seu acesso." },

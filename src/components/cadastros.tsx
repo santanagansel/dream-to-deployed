@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Pencil, Trash2 } from "lucide-react";
+import { KeyRound, Pencil, Trash2 } from "lucide-react";
+import { PortalAcesso } from "@/components/portal-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,7 @@ export function Cadastro({ table }: { table: Table }) {
   const empty = Object.fromEntries(fields.map((f) => [f.k, ""]));
   const [form, setForm] = useState<Record<string, string>>(empty);
   const [editing, setEditing] = useState<string | null>(null);
+  const [portal, setPortal] = useState<{ id: string; name: string } | null>(null);
 
   const load = useCallback(async () => {
     const [{ data }, { data: g }] = await Promise.all([
@@ -109,6 +111,7 @@ export function Cadastro({ table }: { table: Table }) {
               <p className="truncate text-sm text-muted-foreground">{fields.slice(1).map((f) => show(r, f)).filter(Boolean).join(" · ")}</p>
             </div>
             <div className="flex shrink-0 gap-1">
+              {table === "schools" && <Button size="icon" variant="ghost" aria-label="Acesso ao Portal da Escola" title="Acesso ao Portal da Escola" onClick={() => setPortal({ id: r.id, name: String(r["name"]) })}><KeyRound className="size-4 text-primary" /></Button>}
               <Button size="icon" variant="ghost" aria-label="Editar" onClick={() => {
                 setEditing(r.id);
                 setForm(Object.fromEntries(fields.map((f) => [f.k, r[f.k] == null ? "" : f.type === "money" ? String(r[f.k]).replace(".", ",") : String(r[f.k])])));
@@ -118,6 +121,7 @@ export function Cadastro({ table }: { table: Table }) {
           </div>
         ))}
       </div>
+      {table === "schools" && <PortalAcesso school={portal} onClose={() => setPortal(null)} />}
     </div>
   );
 }

@@ -1,0 +1,147 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { CheckCircle2, Clock, FileText, LogOut, Package, Receipt as ReceiptIcon, Truck } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { getSchoolPortal } from "@/lib/school-portal.functions";
+import { filterInvoices, isPaid, portalSummary, type InvoiceFilter } from "@/lib/school-portal";
+import { consolidateItems } from "@/lib/financeiro";
+import { brDate, money, type InvoiceDoc } from "@/lib/invoice-pdf";
+import { ComprovanteModal, formatReceiptQuantity, type Receipt } from "@/components/comprovante";
+import { FaturaModal } from "@/components/fatura";
+import { BrandLogo } from "@/components/brand";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export function PortalEscola() {
+  const { session, isSchool, loading } = useAuth();
+  const navigate = useNavigate();
+  const fetchPortal = useServerFn(getSchoolPortal);
+  useEffect(() => {
+    if (loading) return;
+    if (!session) void navigate({ to: "/login" });
+    else if (!isSchool) void navigate({ to: "/painel" });
+  }, [loading, session, isSchool, navigate]);
+  const q = useQuery({ queryKey: ["school-portal", session?.user.id], queryFn: () => fetchPortal(), enabled: !!session && isSchool });
+  const [filter, setFilter] = useState<InvoiceFilter>("todas");
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [invoice, setInvoice] = useState<InvoiceDoc | null>(null);
+  const data = q.data?.ok ? q.data : null;
+  const sum = useMemo(() => data ? portalSummary(data.deliveries, data.invoices) : null, [data]);
+
+  if (loading || !isSchool || q.isLoading) return <div className="p-10 text-muted-foreground">Carregando…</div>;
+  if (!data || !sum) return (
+    <div className="p-10 text-center"><p className="text-muted-foreground">{q.data && !q.data.ok ? q.data.error : "Não foi possível carregar o portal."}</p>
+      <Button className="mt-4" variant="outline" onClick={() => void q.refetch()}>Tentar novamente</Button></div>
+  );
+  const { school, brand, logo } = data;
+  const base = { school: school.name, school_cnpj: school.cnpj, school_city: school.city };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="bg-primary text-primary-foreground">
+        <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            {logo ? <img src={logo} alt="" className="size-12 shrink-0 rounded-lg bg-card object-contain p-1" /> : <BrandLogo className="h-12 shrink-0 rounded-lg bg-card p-1" />}
+            <div className="min-w-0">
+              <p className="truncate text-xs opacity-80">{brand.company_name || "HortaNet"} · Portal da Escola</p>
+              <h1 className="truncate text-lg font-bold">{school.name}</h1>
+            </div>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => void supabase.auth.signOut()}><LogOut /> Sair</Button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl space-y-5 px-4 py-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Kpi icon={Truck} label="Entregas" value={String(sum.deliveries)} />
+          <Kpi icon={Package} label="Total entregue" value={money(sum.delivered)} />
+          <Kpi icon={Clock} label="Faturas em aberto" value={money(sum.open)} tone="highlight" />
+          <Kpi icon={CheckCircle2} label="Faturas pagas" value={money(sum.paid)} />
+        </div>
+        <Tabs defaultValue="entregas">
+          <TabsList className="grid h-11 w-full grid-cols-3">
+            <TabsTrigger value="entregas">Entregas</TabsTrigger>
+            <TabsTrigger value="faturas">Faturas</TabsTrigger>
+            <TabsTrigger value="contrato">Contrato</TabsTrigger>
+          </TabsList>
+          <TabsContent value="entregas" className="mt-4 space-y-2">
+            {data.deliveries.length === 0 && <Empty text="Nenhuma entrega registrada ainda." />}
+            {data.deliveries.map((d) => (
+              <button key={d.id} type="button" onClick={() => setReceipt({ ...base, order_number: d.order_number, date: d.date, items: d.items })}
+                className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card p-3 text-left shadow-sm transition hover:ring-2 hover:ring-primary/30">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><ReceiptIcon className="size-5" /></span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">Pedido #{String(d.order_number).padStart(5, "0")}</span>
+                  <span className="block truncate text-sm text-muted-foreground">{brDate(d.date)} · {d.items.length} {d.items.length === 1 ? "produto" : "produtos"}</span>
+                </span>
+                <span className="shrink-0 text-right"><span className="block font-bold">{money(d.total)}</span><span className="text-xs text-primary">Ver comprovante</span></span>
+              </button>
+            ))}
+          </TabsContent>
+          <TabsContent value="faturas" className="mt-4 space-y-3">
+            <div className="flex gap-2">
+              {(["todas", "aberto", "pagas"] as const).map((f) => (
+                <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>
+                  {f === "todas" ? "Todas" : f === "aberto" ? "Em aberto" : "Pagas"}
+                </Button>
+              ))}
+            </div>
+            {filterInvoices(data.invoices, filter).length === 0 && <Empty text="Nenhuma fatura neste filtro." />}
+            {filterInvoices(data.invoices, filter).map((v) => (
+              <button key={v.id} type="button" onClick={() => setInvoice({ number: v.number, date: v.issue_date, period_start: v.period_start, period_end: v.period_end, ...base, school_address: school.address, items: consolidateItems(v.items) })}
+                className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card p-3 text-left shadow-sm transition hover:ring-2 hover:ring-primary/30">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><FileText className="size-5" /></span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">Fatura #{String(v.number).padStart(6, "0")}</span>
+                  <span className="block truncate text-sm text-muted-foreground">
+                    {v.period_start ? `${brDate(v.period_start)} a ${brDate(v.period_end)}` : `Emitida em ${brDate(v.issue_date)}`}
+                  </span>
+                  <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${isPaid(v) ? "bg-primary/15 text-primary" : "bg-highlight/15 text-highlight"}`}>
+                    {isPaid(v) ? `Paga em ${brDate(v.paid_at)}` : "Aguardando pagamento"}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right"><span className="block font-bold">{money(v.total)}</span><span className="text-xs text-primary">Ver PDF</span></span>
+              </button>
+            ))}
+          </TabsContent>
+          <TabsContent value="contrato" className="mt-4">
+            {data.contract.length === 0 ? <Empty text="Nenhum contrato cadastrado para esta escola." /> : (
+              <div className="overflow-x-auto rounded-xl bg-card shadow-sm">
+                <table className="w-full text-sm">
+                  <thead><tr className="border-b text-left text-xs uppercase text-muted-foreground">
+                    <th className="p-3">Produto</th><th className="p-3 text-right">Contratado</th><th className="p-3 text-right">Entregue</th><th className="p-3 text-right">Saldo</th>
+                  </tr></thead>
+                  <tbody>{data.contract.map((c) => (
+                    <tr key={c.product_name} className="border-b last:border-0">
+                      <td className="p-3 font-semibold">{c.product_name}</td>
+                      <td className="p-3 text-right">{formatReceiptQuantity(c.contracted)} {c.unit}</td>
+                      <td className="p-3 text-right">{formatReceiptQuantity(c.delivered)} {c.unit}</td>
+                      <td className={`p-3 text-right font-bold ${c.remaining < 0 ? "text-destructive" : "text-primary"}`}>{formatReceiptQuantity(c.remaining)} {c.unit}</td>
+                    </tr>))}</tbody>
+                </table>
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </main>
+      {receipt && <ComprovanteModal r={receipt} brand={brand} logoUrl={logo} waUrl={null} onClose={() => setReceipt(null)} />}
+      {invoice && <FaturaModal d={invoice} brand={brand} logoUrl={logo} onClose={() => setInvoice(null)} />}
+    </div>
+  );
+}
+
+function Kpi({ icon: Icon, label, value, tone }: { icon: typeof Truck; label: string; value: string; tone?: "highlight" }) {
+  return (
+    <div className="rounded-2xl bg-card p-4 shadow-sm">
+      <Icon className={`size-5 ${tone ? "text-highlight" : "text-primary"}`} />
+      <p className="mt-2 text-xs text-muted-foreground">{label}</p>
+      <p className="truncate text-lg font-bold text-heading">{value}</p>
+    </div>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  return <p className="rounded-xl bg-card p-6 text-center text-muted-foreground">{text}</p>;
+}

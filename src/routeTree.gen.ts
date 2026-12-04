@@ -21,6 +21,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MasterRouteImport } from './routes/master'
 import { Route as MinhaMarcaRouteImport } from './routes/minha-marca'
 import { Route as PainelRouteImport } from './routes/painel'
+import { Route as PortalEscolaRouteImport } from './routes/portal-escola'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 
 const IndexRoute = IndexRouteImport.update({
@@ -83,6 +84,11 @@ const PainelRoute = PainelRouteImport.update({
   path: '/painel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalEscolaRoute = PortalEscolaRouteImport.update({
+  id: '/portal-escola',
+  path: '/portal-escola',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RelatoriosRoute = RelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
   '/painel': typeof PainelRoute
+  '/portal-escola': typeof PortalEscolaRoute
   '/relatorios': typeof RelatoriosRoute
 }
 export interface FileRoutesByTo {
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
   '/painel': typeof PainelRoute
+  '/portal-escola': typeof PortalEscolaRoute
   '/relatorios': typeof RelatoriosRoute
 }
 export interface FileRoutesById {
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/master': typeof MasterRoute
   '/minha-marca': typeof MinhaMarcaRoute
   '/painel': typeof PainelRoute
+  '/portal-escola': typeof PortalEscolaRoute
   '/relatorios': typeof RelatoriosRoute
 }
 export interface FileRouteTypes {
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/master'
     | '/minha-marca'
     | '/painel'
+    | '/portal-escola'
     | '/relatorios'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/master'
     | '/minha-marca'
     | '/painel'
+    | '/portal-escola'
     | '/relatorios'
   id:
     | '__root__'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/master'
     | '/minha-marca'
     | '/painel'
+    | '/portal-escola'
     | '/relatorios'
   fileRoutesById: FileRoutesById
 }
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   MasterRoute: typeof MasterRoute
   MinhaMarcaRoute: typeof MinhaMarcaRoute
   PainelRoute: typeof PainelRoute
+  PortalEscolaRoute: typeof PortalEscolaRoute
   RelatoriosRoute: typeof RelatoriosRoute
 }
 
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal-escola': {
+      id: '/portal-escola'
+      path: '/portal-escola'
+      fullPath: '/portal-escola'
+      preLoaderRoute: typeof PortalEscolaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/relatorios': {
       id: '/relatorios'
       path: '/relatorios'
@@ -308,6 +328,7 @@ const rootRouteChildren: RootRouteChildren = {
   MasterRoute: MasterRoute,
   MinhaMarcaRoute: MinhaMarcaRoute,
   PainelRoute: PainelRoute,
+  PortalEscolaRoute: PortalEscolaRoute,
   RelatoriosRoute: RelatoriosRoute,
 }
 export const routeTree = rootRouteImport

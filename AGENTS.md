@@ -48,9 +48,9 @@ use the editor.
 - Dashboard daily totals query all deliveries for the local calendar date, independently of the recent-delivery limit. Why: the daily count and value must not omit older deliveries made today.
 
 - School contracts live in `public.school_products` (school, product, contract price, contracted qty). Nova Entrega shows only contracted products at contract price (all products when a school has none); balance = contracted − delivered, logic in `src/lib/contracts.ts` (tested). Why: each school has its own contract and quotas.
-- Invoices use a dedicated A4 document and data-built jsPDF export with repeated table headers, page numbering and a final signature block; invoice colors come from global print tokens. Why: multi-page exports remain legible and consistent without affecting thermal receipts.
+- Invoices: dedicated A4 document + jsPDF export (repeated headers, page numbers, signature), colors from print tokens. Why: legible multi-page exports.
 - Invoice deletion uses a BEFORE DELETE validation trigger plus the shared canDeleteInvoice predicate and a pending-status filter in the UI. Why: protects received invoices even with stale screens or direct requests.
-- Delivery editing uses the shared EditarEntrega dialog and SECURITY INVOKER edit_delivery RPC with snapshot checks and parent/item locks; stock changes use quantity-delta triggers and invoiced deliveries reject commercial updates. Why: atomic corrections preserve receipts, stock and billing across dashboard/history and concurrent requests.
+- Delivery editing: shared EditarEntrega dialog + SECURITY INVOKER `edit_delivery` RPC (snapshot checks, locks, quantity-delta stock triggers; invoiced deliveries reject changes). Why: atomic, consistent corrections.
 - Reports render a letterheaded A4 document (`#report-doc`, print tokens) and export via `src/lib/report-pdf.ts` (jsPDF, repeated headers, page numbers); period presets and percentages live in `src/lib/reports.ts` (tested). Why: printed and shared reports match the invoice's professional look.
 - Expense categories: `public.expense_categories` per tenant, seeded by `useExpenseCategories`; saídas keep the name in `cash_entries`, renames propagate. Why: reports group consistently.
 - Caixa is monthly; saldo anterior computed live by `monthClosing` (financeiro.ts). Why: past edits flow forward.
@@ -58,3 +58,4 @@ use the editor.
 - Password recovery is manual: master resets via `resetUserPassword` (src/lib/admin.functions.ts, admin client, caller must be master); users change their own via `updateUser` with current_password. No reset e-mail. Why: VPS has no SMTP; support handles forgotten passwords.
 
 - Subscriptions: `profiles.monthly_fee/phone`, master-only `subscription_payments`; payment + renewal via RPC `register_subscription_payment`; bonus/renew/warning/summary rules in `src/lib/subscriptions.ts` (tested). Why: one atomic renewal and one rule for master screen and user warning.
+- Portal da Escola: `school_accounts` logins managed only by `src/lib/school-portal.functions.ts`; portal data via admin `getSchoolPortal` scoped to the caller's school (no costs). Why: schools see only their own data without opening tenant RLS.
