@@ -56,3 +56,5 @@ use the editor.
 - Caixa is monthly; saldo anterior computed live by `monthClosing` (financeiro.ts). Why: past edits flow forward.
 
 - Password recovery is manual: master resets via `resetUserPassword` (src/lib/admin.functions.ts, admin client, caller must be master); users change their own via `updateUser` with current_password. No reset e-mail. Why: VPS has no SMTP; support handles forgotten passwords.
+
+- Subscriptions: `profiles.monthly_fee/phone`, master-only `subscription_payments`; payment + renewal via RPC `register_subscription_payment`; bonus/renew/warning/summary rules in `src/lib/subscriptions.ts` (tested). Why: one atomic renewal and one rule for master screen and user warning.

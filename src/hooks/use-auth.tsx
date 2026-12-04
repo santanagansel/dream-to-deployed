@@ -48,5 +48,6 @@ export function useAuth() {
       : { isMaster, status: profile.status, expiresAt: profile.expires_at }, todayISO())
     : null;
 
-  return { session, profile, isMaster: isMaster && !isMember, isMember, access, loading, reload: () => load(session) };
+  const expiresAt = isMember && tenant ? tenant.expires_at : profile?.expires_at ?? null;
+  return { session, profile, isMaster: isMaster && !isMember, isMember, access, expiresAt, loading, reload: () => load(session) };
 }

@@ -25,6 +25,7 @@ export type Database = {
           courier_phone: string
           logo_path: string | null
           phone: string
+          pix_key: string
           slogan: string
           updated_at: string
           user_id: string
@@ -41,6 +42,7 @@ export type Database = {
           courier_phone?: string
           logo_path?: string | null
           phone?: string
+          pix_key?: string
           slogan?: string
           updated_at?: string
           user_id?: string
@@ -56,6 +58,7 @@ export type Database = {
           courier_phone?: string
           logo_path?: string | null
           phone?: string
+          pix_key?: string
           slogan?: string
           updated_at?: string
           user_id?: string
@@ -392,6 +395,8 @@ export type Database = {
           expires_at: string | null
           full_name: string
           id: string
+          monthly_fee: number
+          phone: string
           status: Database["public"]["Enums"]["access_status"]
         }
         ComputedFields: never
@@ -402,6 +407,8 @@ export type Database = {
           expires_at?: string | null
           full_name?: string
           id: string
+          monthly_fee?: number
+          phone?: string
           status?: Database["public"]["Enums"]["access_status"]
         }
         Update: {
@@ -411,6 +418,8 @@ export type Database = {
           expires_at?: string | null
           full_name?: string
           id?: string
+          monthly_fee?: number
+          phone?: string
           status?: Database["public"]["Enums"]["access_status"]
         }
         Relationships: []
@@ -557,6 +566,48 @@ export type Database = {
           },
         ]
       }
+      subscription_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          customer_id: string
+          id: string
+          new_expires_at: string
+          paid_at: string
+          previous_expires_at: string | null
+          ref_month: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          created_at?: string
+          customer_id: string
+          id?: string
+          new_expires_at: string
+          paid_at?: string
+          previous_expires_at?: string | null
+          ref_month?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          customer_id?: string
+          id?: string
+          new_expires_at?: string
+          paid_at?: string
+          previous_expires_at?: string | null
+          ref_month?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_members: {
         Row: {
           created_at: string
@@ -657,6 +708,16 @@ export type Database = {
       pay_invoice: {
         Args: { _invoice_id: string; _method: string; _paid_at: string }
         Returns: undefined
+      }
+      register_subscription_payment: {
+        Args: {
+          _amount: number
+          _customer_id: string
+          _new_expires: string
+          _paid_at: string
+          _ref_month: string
+        }
+        Returns: string
       }
       remove_invoice_items: {
         Args: { _invoice_id: string; _item_ids: string[] }

@@ -16,3 +16,5 @@
 - [x] Ativar acesso ao sistema antigo pelo IP, sem mudar o apontamento do domínio
 - [x] Mostrar capturas demonstrativas de Nova Entrega, comprovante e fatura no site
 - [x] Resumo de entregas de hoje e atalhos Faturas, Caixa, Estoque e Histórico no painel
+- [x] Assinaturas: mensalidade, telefone, confirmar pagamento, +3 dias, cobrança WhatsApp, histórico e relatórios
+- [x] Aviso ao usuário 3 dias antes do vencimento

@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Clock, Ban, CalendarX } from "lucide-react";
+import { Clock, Ban, CalendarX, AlertTriangle } from "lucide-react";
+import { todayISO } from "@/lib/access";
+import { dueWarning } from "@/lib/subscriptions";
+import { waLink } from "@/lib/whatsapp";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
@@ -27,7 +30,7 @@ function fmt(d: string | null) {
 }
 
 function Painel() {
-  const { session, profile, access, isMaster, loading } = useAuth();
+  const { session, profile, access, isMaster, loading, expiresAt } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
     if (!loading && !session) void navigate({ to: "/login" });
@@ -57,6 +60,22 @@ function Painel() {
 
   return (
     <AppShell company={profile.company || "HortaNet"} userName={profile.full_name || profile.email} isMaster={isMaster}>
+      {(() => {
+        const n = dueWarning(access, expiresAt, todayISO());
+        if (n === null) return null;
+        const when = n === 0 ? "hoje" : n === 1 ? "amanhã" : `em ${n} dias`;
+        const wa = waLink("65993301170", `Olá! Quero renovar minha mensalidade do HortaNet (vence ${fmt(expiresAt)}).`);
+        return (
+          <div role="alert" className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-highlight/40 bg-highlight/10 p-4">
+            <AlertTriangle className="size-6 shrink-0 text-highlight" />
+            <div className="min-w-0">
+              <p className="font-semibold text-heading">Sua mensalidade vence {when} ({fmt(expiresAt)}).</p>
+              <p className="text-sm text-muted-foreground">Regularize para evitar o bloqueio automático do sistema.</p>
+              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-primary underline">Falar no WhatsApp</a>}
+            </div>
+          </div>
+        );
+      })()}
       <Dashboard />
     </AppShell>
   );
