@@ -32,7 +32,7 @@ const fin: Record<string, string> = { "Gerar Faturas": "gerar", Faturas: "fatura
 
 const item = "flex w-full items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-foreground hover:bg-secondary";
 
-function Nav({ isMaster }: { isMaster: boolean }) {
+function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => void }) {
   const [pending, setPending] = useState(0);
   useEffect(() => {
     if (!isMaster) return;
@@ -40,7 +40,7 @@ function Nav({ isMaster }: { isMaster: boolean }) {
       .then(({ count }) => setPending(count ?? 0));
   }, [isMaster]);
   return (
-    <nav className="flex flex-col gap-1 p-4">
+    <nav className="flex flex-col gap-1 p-4" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) onNavigate?.(); }}>
       <Link to="/painel" className={`${item} bg-secondary font-semibold text-primary`}>
         <PieChart className="size-5" /> Dashboard
       </Link>
@@ -108,7 +108,7 @@ export function AppShell({ company, userName, isMaster, children }: {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-[300px] overflow-y-auto p-0 pt-14">
           <SheetTitle className="sr-only">Menu</SheetTitle>
-          <Nav isMaster={isMaster} />
+          <Nav isMaster={isMaster} onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
       <div className="min-w-0">
