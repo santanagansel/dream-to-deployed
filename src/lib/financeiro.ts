@@ -69,3 +69,37 @@ export function cleanCategoryName(name: string, existing: string[]): string {
   const key = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   return !n || existing.some((e) => key(e) === key(n)) ? "" : n;
 }
+
+/** Primeiro e último dia do mês "AAAA-MM" (datas locais AAAA-MM-DD). */
+export function monthBounds(ym: string) {
+  const [y, m] = ym.split("-").map(Number) as [number, number];
+  const last = new Date(y, m, 0).getDate();
+  const mm = String(m).padStart(2, "0");
+  return { start: `${y}-${mm}-01`, end: `${y}-${mm}-${String(last).padStart(2, "0")}` };
+}
+
+/** Soma/subtrai meses de "AAAA-MM". */
+export function shiftMonth(ym: string, delta: number) {
+  const [y, m] = ym.split("-").map(Number) as [number, number];
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export const MONTHS_PT = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+export const monthLabel = (ym: string) => { const [y, m] = ym.split("-"); return `${MONTHS_PT[Number(m) - 1]} / ${y}`; };
+
+/** Fechamento do mês: saldo anterior (tudo antes do mês) + entradas − saídas do mês, com resumo por forma e categoria. */
+export function monthClosing(before: Pick<CashEntry, "kind" | "amount">[], month: Pick<CashEntry, "kind" | "amount" | "method" | "category">[]) {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const anterior = cashTotals(before).saldo;
+  const t = cashTotals(month);
+  const group = (kind: string, key: "method" | "category") => {
+    const map = new Map<string, number>();
+    for (const r of month) if (r.kind === kind) map.set(r[key], round((map.get(r[key]) ?? 0) + Number(r.amount)));
+    return [...map.entries()].map(([name, total]) => ({ name, total })).sort((a, b) => b.total - a.total);
+  };
+  return {
+    anterior, entradas: t.entradas, saidas: t.saidas, final: round(anterior + t.saldo),
+    entradasPorForma: group("entrada", "method"), saidasPorForma: group("saida", "method"), saidasPorCategoria: group("saida", "category"),
+  };
+}

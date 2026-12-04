@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { CheckCircle2, MinusCircle, Pencil, PlusCircle, Printer, RotateCcw, Trash2 } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, FileText, MinusCircle, Pencil, PlusCircle, Printer, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
 import { FaturaModal } from "@/components/fatura";
 import type { InvoiceDoc } from "@/lib/invoice-pdf";
-import { br, brl, canDeleteInvoice, cashTotals, consolidateItems, invNo, pendingDeliveries, pickedTotal, today, type CashEntry } from "@/lib/financeiro";
+import { br, brl, canDeleteInvoice, monthBounds, monthClosing, monthLabel, shiftMonth, consolidateItems, invNo, pendingDeliveries, pickedTotal, today, type CashEntry } from "@/lib/financeiro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -360,9 +360,11 @@ export function Recebimentos() {
 
 /* ---------------- Controle de Caixa ---------------- */
 export function Caixa() {
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
+  const currentMonth = today().slice(0, 7);
+  const [month, setMonth] = useState(currentMonth);
   const [rows, setRows] = useState<CashEntry[] | null>(null);
+  const [before, setBefore] = useState<Pick<CashEntry, "kind" | "amount">[]>([]);
+  const [showClosing, setShowClosing] = useState(false);
   const [form, setForm] = useState<null | { kind: "entrada" | "saida"; amount: string; date: string; method: string; category: string; description: string }>(null);
   const [removing, setRemoving] = useState<CashEntry | null>(null);
   const { cats } = useExpenseCategories();
@@ -370,14 +372,15 @@ export function Caixa() {
   const load = useCallback(async () => {
     let q = supabase.from("cash_entries").select("id, kind, amount, entry_date, method, category, description, invoice_id")
       .order("entry_date", { ascending: false }).order("created_at", { ascending: false });
-    if (start) q = q.gte("entry_date", start);
-    if (end) q = q.lte("entry_date", end);
-    const { data, error } = await q;
-    if (error) toast.error("Não foi possível carregar o caixa.");
-    setRows((data ?? []) as CashEntry[]);
-  }, [start, end]);
-  useEffect(() => { void load(); }, [load]);
-  const t = useMemo(() => cashTotals(rows ?? []), [rows]);
+    const { start, end } = monthBounds(month);
+    q = q.gte("entry_date", start).lte("entry_date", end);
+    const [cur, prev] = await Promise.all([q, supabase.from("cash_entries").select("kind, amount").lt("entry_date", start)]);
+    if (cur.error || prev.error) toast.error("Não foi possível carregar o caixa.");
+    setRows((cur.data ?? []) as CashEntry[]);
+    setBefore((prev.data ?? []) as Pick<CashEntry, "kind" | "amount">[]);
+  }, [month]);
+  useEffect(() => { setRows(null); void load(); }, [load]);
+  const c = useMemo(() => monthClosing(before, rows ?? []), [before, rows]);
 
   async function save() {
     if (!form) return;
@@ -406,16 +409,22 @@ export function Caixa() {
         <Button className="h-12 font-bold uppercase" onClick={() => openForm("entrada")}><PlusCircle className="size-5" /> Nova entrada</Button>
         <Button variant="destructive" className="h-12 font-bold uppercase" onClick={() => openForm("saida")}><MinusCircle className="size-5" /> Nova saída</Button>
       </div>
-      <div className={`${card} grid grid-cols-2 gap-3`}>
-        <div><Label>Início</Label><Input aria-label="Início" type="date" className="h-12" value={start} onChange={(e) => setStart(e.target.value)} /></div>
-        <div><Label>Fim</Label><Input aria-label="Fim" type="date" className="h-12" value={end} onChange={(e) => setEnd(e.target.value)} /></div>
+      <div className={`${card} grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2`}>
+        <Button variant="outline" size="icon" className="size-12" aria-label="Mês anterior" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5" /></Button>
+        <div className="min-w-0 text-center">
+          <p className="truncate text-lg font-black text-heading">{monthLabel(month)}</p>
+          {month !== currentMonth && <button type="button" className="text-xs font-bold text-primary underline" onClick={() => setMonth(currentMonth)}>Mês atual</button>}
+        </div>
+        <Button variant="outline" size="icon" className="size-12" aria-label="Próximo mês" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="size-5" /></Button>
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        <div className={`${card} border-b-4 border-b-primary p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">Entradas</p><p className="font-black text-primary">{brl(t.entradas)}</p></div>
-        <div className={`${card} border-b-4 border-b-destructive p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">Saídas</p><p className="font-black text-destructive">{brl(t.saidas)}</p></div>
-        <div className={`${card} border-b-4 border-b-heading p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">Saldo</p><p data-testid="saldo" className="font-black text-heading">{brl(t.saldo)}</p></div>
+      <div className="grid grid-cols-2 gap-2">
+        <div className={`${card} border-b-4 border-b-muted-foreground p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">Saldo anterior</p><p data-testid="saldo-anterior" className="font-black">{brl(c.anterior)}</p></div>
+        <div className={`${card} border-b-4 border-b-primary p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">(+) Entradas do mês</p><p className="font-black text-primary">{brl(c.entradas)}</p></div>
+        <div className={`${card} border-b-4 border-b-destructive p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">(−) Saídas do mês</p><p className="font-black text-destructive">{brl(c.saidas)}</p></div>
+        <div className={`${card} border-b-4 border-b-heading p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">(=) Saldo em caixa</p><p data-testid="saldo" className="font-black text-heading">{brl(c.final)}</p></div>
       </div>
-      {rows?.length === 0 && <p className={`${card} text-center text-muted-foreground`}>Nenhum lançamento no período.</p>}
+      <Button variant="outline" className="h-12 w-full font-bold uppercase" onClick={() => setShowClosing(true)}><FileText className="size-5" /> Fechamento do mês</Button>
+      {rows?.length === 0 && <p className={`${card} text-center text-muted-foreground`}>Nenhum lançamento neste mês.</p>}
       {rows?.map((r) => (
         <div key={r.id} className={`${card} grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3`}>
           <div className="min-w-0">
@@ -426,6 +435,28 @@ export function Caixa() {
           <button type="button" aria-label="Excluir lançamento" className="text-destructive" onClick={() => setRemoving(r)}><Trash2 className="size-5" /></button>
         </div>
       ))}
+      <Dialog open={showClosing} onOpenChange={setShowClosing}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>Fechamento · {monthLabel(month)}</DialogTitle></DialogHeader>
+          <div id="fechamento-caixa" className="space-y-4 text-sm">
+            <div className="space-y-1">
+              {([["Saldo anterior", c.anterior], ["(+) Entradas", c.entradas], ["(−) Saídas", c.saidas]] as const).map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-3"><span>{k}</span><b>{brl(v)}</b></div>
+              ))}
+              <div className="flex justify-between gap-3 border-t pt-1 text-base"><span className="font-bold">(=) Saldo final</span><b className="text-heading">{brl(c.final)}</b></div>
+            </div>
+            {([["Entradas por forma", c.entradasPorForma], ["Saídas por forma", c.saidasPorForma], ["Despesas por categoria", c.saidasPorCategoria]] as const).map(([title, list]) => (
+              <div key={title}>
+                <p className="mb-1 text-xs font-bold uppercase text-muted-foreground">{title}</p>
+                {list.length === 0 ? <p className="text-muted-foreground">Nenhum lançamento.</p> : list.map((i) => (
+                  <div key={i.name} className="flex justify-between gap-3"><span className="min-w-0 truncate">{i.name}</span><b>{brl(i.total)}</b></div>
+                ))}
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground">O saldo final deste mês passa automaticamente como saldo anterior do próximo.</p>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog open={!!form} onOpenChange={(o) => { if (!o) setForm(null); }}>
         <DialogContent>
           <DialogHeader><DialogTitle>{form?.kind === "saida" ? "Nova saída" : "Nova entrada"}</DialogTitle></DialogHeader>

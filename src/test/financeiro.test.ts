@@ -52,3 +52,26 @@ describe("cleanCategoryName", () => {
     expect(cleanCategoryName("  Frete   extra ", ["Combustível"])).toBe("Frete extra");
   });
 });
+
+import { monthBounds, monthClosing, shiftMonth } from "@/lib/financeiro";
+
+describe("fechamento mensal do caixa", () => {
+  it("saldo final do mês anterior vira saldo anterior; final = anterior + entradas − saídas", () => {
+    const before = [{ kind: "entrada", amount: 1000 }, { kind: "saida", amount: 250 }];
+    const month = [
+      { kind: "entrada", amount: 500, method: "PIX", category: "Vendas" },
+      { kind: "saida", amount: 100, method: "Dinheiro", category: "Combustível" },
+    ];
+    const c = monthClosing(before, month);
+    expect(c.anterior).toBe(750);
+    expect(c.entradas).toBe(500);
+    expect(c.saidas).toBe(100);
+    expect(c.final).toBe(1150);
+    expect(c.saidasPorCategoria).toEqual([{ name: "Combustível", total: 100 }]);
+  });
+  it("limites e navegação de mês", () => {
+    expect(monthBounds("2026-02")).toEqual({ start: "2026-02-01", end: "2026-02-28" });
+    expect(shiftMonth("2026-01", -1)).toBe("2025-12");
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+  });
+});
