@@ -77,6 +77,8 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
                 <Link to="/estoque" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : it.t === "Relatórios" ? (
                 <Link to="/relatorios" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
+              ) : it.t === "Ajuda & Manual" ? (
+                <Link to="/ajuda" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : it.t === "Minha Equipe" ? (
                 <Link to="/equipe" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : fin[it.t] ? (

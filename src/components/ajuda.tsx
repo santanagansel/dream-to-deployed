@@ -1,0 +1,52 @@
+import { useMemo, useState } from "react";
+import { Search, MessageCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { MANUAL } from "@/data/manual";
+
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+export function Ajuda() {
+  const [q, setQ] = useState("");
+  const secoes = useMemo(() => {
+    const t = norm(q.trim());
+    if (!t) return MANUAL;
+    return MANUAL.map((s) => ({ ...s, topicos: s.topicos.filter((tp) => norm(tp.titulo + " " + tp.passos.join(" ") + " " + (tp.dica ?? "")).includes(t)) }))
+      .filter((s) => s.topicos.length > 0);
+  }, [q]);
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5 p-4">
+      <div>
+        <h1 className="text-2xl font-bold text-primary">Ajuda & Manual</h1>
+        <p className="text-sm text-muted-foreground">Guia completo do HortaNet, passo a passo.</p>
+      </div>
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+        <Input aria-label="Buscar no manual" className="h-12 pl-10" placeholder="Buscar: fatura, impressora, contrato…" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      {secoes.length === 0 && <p className="text-center text-muted-foreground">Nenhum tópico encontrado.</p>}
+      {secoes.map((s) => (
+        <section key={s.secao} className="rounded-2xl border bg-card p-4">
+          <h2 className="mb-1 text-lg font-bold">{s.secao}</h2>
+          <Accordion type="multiple" defaultValue={q ? s.topicos.map((t) => t.titulo) : []}>
+            {s.topicos.map((t) => (
+              <AccordionItem key={t.titulo} value={t.titulo}>
+                <AccordionTrigger className="text-left text-base">{t.titulo}</AccordionTrigger>
+                <AccordionContent>
+                  <ol className="list-decimal space-y-1.5 pl-5 text-[15px]">
+                    {t.passos.map((p) => <li key={p}>{p}</li>)}
+                  </ol>
+                  {t.dica && <p className="mt-3 rounded-lg bg-secondary p-3 text-sm"><b>Dica:</b> {t.dica}</p>}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </section>
+      ))}
+      <a href="https://wa.me/5565993301170" target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl bg-primary p-4 font-semibold text-primary-foreground">
+        <MessageCircle className="size-5" /> Falar com o suporte HortaNet
+      </a>
+    </div>
+  );
+}
