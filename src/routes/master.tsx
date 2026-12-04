@@ -8,6 +8,8 @@ import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { useServerFn } from "@tanstack/react-start";
+import { resetUserPassword } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/master")({
   head: () => ({
@@ -37,6 +39,18 @@ function Master() {
   const navigate = useNavigate();
   const [rows, setRows] = useState<Profile[]>([]);
   const [dates, setDates] = useState<Record<string, string>>({});
+  const resetFn = useServerFn(resetUserPassword);
+
+  async function resetPassword(r: Profile) {
+    const pwd = window.prompt(`Nova senha provisória para ${r.full_name || r.email} (mínimo 6 caracteres):`);
+    if (!pwd) return;
+    if (pwd.length < 6) { toast.error("A senha precisa ter pelo menos 6 caracteres."); return; }
+    try {
+      const res = await resetFn({ data: { userId: r.id, password: pwd } });
+      if (res.ok) toast.success("Senha redefinida. Passe a senha provisória ao usuário.");
+      else toast.error(res.error);
+    } catch { toast.error("Não foi possível redefinir a senha."); }
+  }
 
   const load = useCallback(async () => {
     const { data } = await supabase
@@ -99,6 +113,7 @@ function Master() {
                   <Button size="sm" onClick={() => update(r.id, { status: "approved", expires_at: date }, "Acesso liberado.")}>
                     {r.status === "approved" ? "Salvar" : "Autorizar"}
                   </Button>
+                  <Button size="sm" variant="outline" onClick={() => void resetPassword(r)}>Redefinir senha</Button>
                   {r.status !== "blocked" && (
                     <Button size="sm" variant="destructive" onClick={() => update(r.id, { status: "blocked" }, "Usuário bloqueado.")}>
                       Bloquear

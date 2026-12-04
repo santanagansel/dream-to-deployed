@@ -91,6 +91,10 @@ function Login() {
                 <Field id="l-email" name="email" label="E-mail" type="email" />
                 <Field id="l-pass" name="password" label="Senha" type="password" />
                 <Button type="submit" className="h-12 w-full rounded-xl text-base font-bold" disabled={busy}>Acessar Sistema</Button>
+                <a href="https://wa.me/5565993301170?text=Ol%C3%A1%2C%20esqueci%20minha%20senha%20do%20HortaNet." target="_blank" rel="noreferrer"
+                  className="block text-center text-sm font-semibold text-primary underline-offset-4 hover:underline">
+                  Esqueci minha senha — falar com o suporte
+                </a>
               </form>
             </TabsContent>
             <TabsContent value="signup">

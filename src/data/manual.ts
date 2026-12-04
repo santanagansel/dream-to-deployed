@@ -8,6 +8,12 @@ export const MANUAL: Secao[] = [
       "Sua conta fica aguardando aprovação do administrador HortaNet.",
       "Após aprovada, entre com seu e-mail e senha. O painel mostra a data de vencimento da mensalidade.",
     ], dica: "Se aparecer 'acesso bloqueado' ou 'vencido', fale com o suporte pelo botão no fim desta página." },
+    { titulo: "Esqueci minha senha / alterar senha", passos: [
+      "Esqueceu a senha? Na tela de entrada, toque em 'Esqueci minha senha' e fale com o suporte pelo WhatsApp.",
+      "O suporte cria uma senha provisória para você.",
+      "Entre com a senha provisória e vá em Menu → Alterar senha.",
+      "Digite a senha atual (a provisória), a nova senha e a confirmação, e toque em Salvar nova senha.",
+    ] },
     { titulo: "Minha Marca (dados e logo)", passos: [
       "Menu → Gestão → Minha Marca.",
       "Preencha nome da empresa, CNPJ/CPF, telefone, endereço e cidade.",

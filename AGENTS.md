@@ -53,3 +53,5 @@ use the editor.
 - Reports render a letterheaded A4 document (`#report-doc`, print tokens) and export via `src/lib/report-pdf.ts` (jsPDF, repeated headers, page numbers); period presets and percentages live in `src/lib/reports.ts` (tested). Why: printed and shared reports match the invoice's professional look.
 - Expense categories: `public.expense_categories` per tenant, seeded by `useExpenseCategories`; saídas keep the name in `cash_entries`, renames propagate. Why: reports group consistently.
 - Caixa is monthly; saldo anterior computed live by `monthClosing` (financeiro.ts). Why: past edits flow forward.
+
+- Password recovery is manual: master resets via `resetUserPassword` (src/lib/admin.functions.ts, admin client, caller must be master); users change their own via `updateUser` with current_password. No reset e-mail. Why: VPS has no SMTP; support handles forgotten passwords.

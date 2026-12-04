@@ -3,12 +3,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   PieChart, Truck, History, FileText, ReceiptText, HandCoins, Calculator, FileBarChart,
-  PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet,
+  PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet, KeyRound,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { BrandMark } from "@/components/brand";
 import { useBrand } from "@/hooks/use-brand";
+import { AlterarSenha } from "@/components/alterar-senha";
 
 const groups = [
   { label: "Operacional", items: [{ t: "Nova Entrega", i: Truck }, { t: "Histórico", i: History }, { t: "Estoque", i: Boxes }] },
@@ -34,6 +35,7 @@ const item = "flex w-full items-center gap-4 rounded-xl px-4 py-3 text-base font
 
 function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => void }) {
   const [pending, setPending] = useState(0);
+  const [pw, setPw] = useState(false);
   useEffect(() => {
     if (!isMaster) return;
     void supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending")
@@ -92,7 +94,11 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
           ))}
         </div>
       ))}
-      <button type="button" className={`${item} mt-2 text-destructive`} onClick={() => void supabase.auth.signOut()}>
+      <button type="button" className={`${item} mt-2`} onClick={() => setPw(true)}>
+        <KeyRound className="size-5 text-muted-foreground" /> Alterar senha
+      </button>
+      <AlterarSenha open={pw} onOpenChange={setPw} />
+      <button type="button" className={`${item} text-destructive`} onClick={() => void supabase.auth.signOut()}>
         <LogOut className="size-5" /> Sair
       </button>
     </nav>
