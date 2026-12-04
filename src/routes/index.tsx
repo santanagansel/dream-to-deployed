@@ -15,6 +15,8 @@ export const Route = createFileRoute("/")({
     { property: "og:description", content: "Gestão de hortifrúti e entregas escolares, no celular ou computador. Conheça os recursos do HortaNet." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:image", content: harvest.url },
+    { name: "twitter:image", content: harvest.url },
   ] }),
   component: Home,
 });
@@ -88,7 +90,7 @@ function Home() {
         </section>
       </main>
       <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><div className="flex flex-col items-start gap-1"><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button><Button variant="link" disabled className="h-auto justify-start px-0 text-xs">Acessar sistema antigo</Button><p className="text-xs text-muted-foreground">Acesso em configuração</p></div></div>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><div className="flex flex-col items-start gap-1"><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button><Button asChild variant="link" className="h-auto justify-start px-0 text-xs"><a href="http://187.77.246.165:3500" target="_blank" rel="noopener noreferrer">Acessar sistema antigo<ArrowRight /></a></Button></div></div>
       </footer>
     </div>
   );
