@@ -1,3 +1,4 @@
+import { resizeLogo } from "@/lib/image-resize";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ImagePlus } from "lucide-react";
@@ -30,11 +31,16 @@ export function MinhaMarca() {
 
   async function upload(file: File) {
     const { data: tid } = await supabase.rpc("tenant_id");
+    let img: Blob;
+    try { img = await resizeLogo(file); } catch { toast.error("Imagem inválida. Use PNG ou JPG."); return; }
     const path = `${tid}/logo-${Date.now()}`;
-    const { error } = await supabase.storage.from("logos").upload(path, file, { contentType: file.type });
-    if (error) { toast.error("Não foi possível enviar a logo (até 5 MB)."); return; }
-    if (form.logo_path) await supabase.storage.from("logos").remove([form.logo_path]);
-    if (await save({ ...form, logo_path: path })) { toast.success("Logo atualizada."); await reload(); }
+    const { error } = await supabase.storage.from("logos").upload(path, img, { contentType: img.type || file.type });
+    if (error) { toast.error("Não foi possível enviar a logo."); return; }
+    const old = form.logo_path;
+    if (await save({ ...form, logo_path: path })) {
+      if (old) await supabase.storage.from("logos").remove([old]);
+      toast.success("Logo atualizada."); await reload();
+    } else await supabase.storage.from("logos").remove([path]);
   }
 
   if (loading) return <p className="text-muted-foreground">Carregando…</p>;
