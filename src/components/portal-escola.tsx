@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Clock, FileText, LogOut, Package, Receipt as ReceiptIcon, Truck } from "lucide-react";
+import { ChevronLeft, ChevronRight, CheckCircle2, Clock, FileText, LogOut, Package, Receipt as ReceiptIcon, Truck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { getSchoolPortal } from "@/lib/school-portal.functions";
 import { filterInvoices, isPaid, portalSummary, type InvoiceFilter } from "@/lib/school-portal";
-import { consolidateItems } from "@/lib/financeiro";
-import { brDate, money, type InvoiceDoc } from "@/lib/invoice-pdf";
+import { consolidateItems, monthLabel, shiftMonth } from "@/lib/financeiro";
+import { buildReportPdf, reportFileName, type ReportDoc } from "@/lib/report-pdf";
+import { toast } from "sonner";
+import { brDate, deliverFile, money, type InvoiceDoc } from "@/lib/invoice-pdf";
 import { ComprovanteModal, formatReceiptQuantity, type Receipt } from "@/components/comprovante";
 import { FaturaModal } from "@/components/fatura";
 import { BrandLogo } from "@/components/brand";
@@ -28,6 +30,8 @@ export function PortalEscola() {
   const [filter, setFilter] = useState<InvoiceFilter>("todas");
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [invoice, setInvoice] = useState<InvoiceDoc | null>(null);
+  const [month, setMonth] = useState(() => new Date().toLocaleDateString("sv-SE").slice(0, 7));
+  const [pdfBusy, setPdfBusy] = useState(false);
   const data = q.data?.ok ? q.data : null;
   const sum = useMemo(() => data ? portalSummary(data.deliveries, data.invoices) : null, [data]);
 
@@ -37,6 +41,40 @@ export function PortalEscola() {
       <Button className="mt-4" variant="outline" onClick={() => void q.refetch()}>Tentar novamente</Button></div>
   );
   const { school, brand, logo } = data;
+  const inMonth = (d: string | null) => month === "todos" || (d ?? "").slice(0, 7) === month;
+  const dels = data.deliveries.filter((d) => inMonth(d.date));
+  const invs = filterInvoices(data.invoices, filter).filter((v) => inMonth(v.issue_date));
+  const period = month === "todos" ? "Todos os meses" : monthLabel(month);
+  const delTotal = Math.round(dels.reduce((a, d) => a + d.total, 0) * 100) / 100;
+  async function pdf(doc: ReportDoc) {
+    setPdfBusy(true);
+    try { await deliverFile(await buildReportPdf(doc, data!.brand, data!.logo), reportFileName(doc)); }
+    catch { toast.error("Não foi possível gerar o PDF."); }
+    finally { setPdfBusy(false); }
+  }
+  const who = `Escola: ${data.school.name}${data.school.cnpj ? ` • CNPJ ${data.school.cnpj}` : ""}${data.school.city ? ` • ${data.school.city}` : ""}`;
+  const deliveriesPdf = () => pdf({
+    title: "Relatório de Entregas", filters: `${who}\nPeríodo: ${period}`,
+    kpis: [{ label: "Entregas", value: String(dels.length) }, { label: "Valor entregue", value: money(delTotal) }],
+    head: ["Data", "Pedido", "Itens", "Valor"], align: ["left", "left", "right", "right"],
+    rows: dels.map((d) => [brDate(d.date), `#${String(d.order_number).padStart(5, "0")}`, d.items.length, money(d.total)]),
+    foot: ["", "Total", "", money(delTotal)],
+  });
+  const contractPdf = () => pdf({
+    title: "Saldo de Contrato", filters: who, kpis: [],
+    head: ["Produto", "Contratado", "Entregue", "Saldo"], align: ["left", "right", "right", "right"],
+    rows: data.contract.map((c) => [c.product_name, `${formatReceiptQuantity(c.contracted)} ${c.unit}`, `${formatReceiptQuantity(c.delivered)} ${c.unit}`, `${formatReceiptQuantity(c.remaining)} ${c.unit}`]),
+  });
+  const monthBar = (
+    <div className="flex items-center justify-between gap-2 rounded-xl bg-card p-2 shadow-sm">
+      <Button size="icon" variant="ghost" aria-label="Mês anterior" disabled={month === "todos"} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft /></Button>
+      <span className="min-w-0 truncate text-center font-semibold">{period}</span>
+      <div className="flex shrink-0 items-center gap-1">
+        <Button size="icon" variant="ghost" aria-label="Próximo mês" disabled={month === "todos"} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight /></Button>
+        <Button size="sm" variant="outline" onClick={() => setMonth(month === "todos" ? new Date().toLocaleDateString("sv-SE").slice(0, 7) : "todos")}>{month === "todos" ? "Mês atual" : "Todos"}</Button>
+      </div>
+    </div>
+  );
   const base = { school: school.name, school_cnpj: school.cnpj, school_city: school.city };
 
   return (
@@ -67,8 +105,13 @@ export function PortalEscola() {
             <TabsTrigger value="contrato">Contrato</TabsTrigger>
           </TabsList>
           <TabsContent value="entregas" className="mt-4 space-y-2">
-            {data.deliveries.length === 0 && <Empty text="Nenhuma entrega registrada ainda." />}
-            {data.deliveries.map((d) => (
+            {monthBar}
+            {dels.length > 0 && <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <p className="min-w-0 text-sm text-muted-foreground">{dels.length} {dels.length === 1 ? "entrega" : "entregas"} · {money(delTotal)}</p>
+              <Button size="sm" variant="highlight" disabled={pdfBusy} onClick={() => void deliveriesPdf()}><FileText /> {pdfBusy ? "Gerando…" : "Relatório (PDF)"}</Button>
+            </div>}
+            {dels.length === 0 && <Empty text="Nenhuma entrega neste período." />}
+            {dels.map((d) => (
               <button key={d.id} type="button" onClick={() => setReceipt({ ...base, order_number: d.order_number, date: d.date, items: d.items })}
                 className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card p-3 text-left shadow-sm transition hover:ring-2 hover:ring-primary/30">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><ReceiptIcon className="size-5" /></span>
@@ -81,6 +124,7 @@ export function PortalEscola() {
             ))}
           </TabsContent>
           <TabsContent value="faturas" className="mt-4 space-y-3">
+            {monthBar}
             <div className="flex gap-2">
               {(["todas", "aberto", "pagas"] as const).map((f) => (
                 <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>
@@ -88,8 +132,8 @@ export function PortalEscola() {
                 </Button>
               ))}
             </div>
-            {filterInvoices(data.invoices, filter).length === 0 && <Empty text="Nenhuma fatura neste filtro." />}
-            {filterInvoices(data.invoices, filter).map((v) => (
+            {invs.length === 0 && <Empty text="Nenhuma fatura neste filtro." />}
+            {invs.map((v) => (
               <button key={v.id} type="button" onClick={() => setInvoice({ number: v.number, date: v.issue_date, period_start: v.period_start, period_end: v.period_end, ...base, school_address: school.address, items: consolidateItems(v.items) })}
                 className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card p-3 text-left shadow-sm transition hover:ring-2 hover:ring-primary/30">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><FileText className="size-5" /></span>
@@ -106,7 +150,8 @@ export function PortalEscola() {
               </button>
             ))}
           </TabsContent>
-          <TabsContent value="contrato" className="mt-4">
+          <TabsContent value="contrato" className="mt-4 space-y-3">
+            {data.contract.length > 0 && <div className="flex justify-end"><Button size="sm" variant="highlight" disabled={pdfBusy} onClick={() => void contractPdf()}><FileText /> {pdfBusy ? "Gerando…" : "Imprimir / PDF"}</Button></div>}
             {data.contract.length === 0 ? <Empty text="Nenhum contrato cadastrado para esta escola." /> : (
               <div className="overflow-x-auto rounded-xl bg-card shadow-sm">
                 <table className="w-full text-sm">
