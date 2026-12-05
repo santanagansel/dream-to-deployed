@@ -87,7 +87,7 @@ function Home() {
         </section>
       </main>
       <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><div className="flex flex-col items-start gap-1"><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button><Button asChild variant="link" className="h-auto justify-start px-0 text-xs"><a href="http://187.77.246.165:3500" target="_blank" rel="noopener noreferrer">Acessar sistema antigo<ArrowRight /></a></Button></div></div>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><div className="flex flex-col items-start gap-1"><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button><Button asChild variant="link" className="h-auto justify-start px-0 text-xs"><a href="https://antigo.hortanet.com.br" target="_blank" rel="noopener noreferrer">Acessar sistema antigo<ArrowRight /></a></Button></div></div>
       </footer>
     </div>
   );
