@@ -45,7 +45,7 @@ use the editor.
 - Installable app: manifest in `public/manifest.json` (plugin `manifest: false`), icons in `public/icons/`; offline via `vite-plugin-pwa` generateSW registered only from `src/lib/pwa.ts`, which refuses dev/preview hosts and `?sw=off`. Why: offline on the published app without stale caches in previews.
 - Logo is v2 (`hortanet_*_v2`); old pointers kept for earlier deployments.
 - Dashboard receipt shortcuts reuse ComprovanteModal and the history receipt data shape. Why: reprints and WhatsApp copies stay consistent across both screens.
-- Dashboard daily totals query all deliveries for the local calendar date, independently of the recent-delivery limit. Why: the daily count and value must not omit older deliveries made today.
+- Dashboard daily totals query all of today's deliveries, not the recent list. Why: complete daily totals.
 
 - School contracts live in `public.school_products` (school, product, contract price, contracted qty). Nova Entrega shows only contracted products at contract price (all products when a school has none); balance = contracted − delivered, logic in `src/lib/contracts.ts` (tested). Why: each school has its own contract and quotas.
 - Invoices: dedicated A4 document + jsPDF export (repeated headers, page numbers, signature), colors from print tokens. Why: legible multi-page exports.
