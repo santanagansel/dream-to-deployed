@@ -682,6 +682,43 @@ export type Database = {
           },
         ]
       }
+      tutorial_videos: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          description: string
+          duration: string
+          id: string
+          sort_order: number
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          description?: string
+          duration?: string
+          id?: string
+          sort_order?: number
+          title: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          description?: string
+          duration?: string
+          id?: string
+          sort_order?: number
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

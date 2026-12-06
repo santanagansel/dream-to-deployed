@@ -12,6 +12,7 @@ import { waLink } from "@/lib/whatsapp";
 import { deliverFile } from "@/lib/invoice-pdf";
 import { buildReportPdf, reportFileName, type ReportDoc } from "@/lib/report-pdf";
 import { Brand } from "@/components/brand";
+import { VideosAdmin } from "@/components/videos-admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -193,7 +194,8 @@ function Master() {
         </div>
 
         <Tabs defaultValue="clientes" className="mt-6">
-          <TabsList><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="relatorios">Relatórios</TabsTrigger></TabsList>
+          <TabsList><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="relatorios">Relatórios</TabsTrigger><TabsTrigger value="videos">Vídeos</TabsTrigger></TabsList>
+          <TabsContent value="videos"><VideosAdmin /></TabsContent>
 
           <TabsContent value="clientes" className="space-y-4">
             <div className="grid gap-2 rounded-xl border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
