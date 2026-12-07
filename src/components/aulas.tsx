@@ -16,7 +16,7 @@ export function VideoPlayer({ url, title }: { url: string; title: string }) {
   );
 }
 
-export function Aulas() {
+export function Aulas({ standalone = false }: { standalone?: boolean }) {
   const [list, setList] = useState<TutorialVideo[] | null>(null);
   const [open, setOpen] = useState<TutorialVideo | null>(null);
   useEffect(() => {
@@ -24,9 +24,9 @@ export function Aulas() {
   }, []);
 
   return (
-    <section id="aulas" className="rounded-2xl border bg-card p-4">
-      <h2 className="flex items-center gap-2 text-lg font-bold"><PlayCircle className="size-5 text-primary" /> Vídeos de Treinamento</h2>
-      <p className="mb-3 text-sm text-muted-foreground">Aulas curtas mostrando cada parte do sistema.</p>
+    <section id="aulas" className={standalone ? "space-y-4" : "rounded-2xl border bg-card p-4"}>
+      {!standalone && <h2 className="flex items-center gap-2 text-lg font-bold"><PlayCircle className="size-5 text-primary" /> Vídeos de Treinamento</h2>}
+      {!standalone && <p className="mb-3 text-sm text-muted-foreground">Aulas curtas mostrando cada parte do sistema.</p>}
       {list === null && <p className="text-sm text-muted-foreground">Carregando…</p>}
       {list?.length === 0 && <p className="text-sm text-muted-foreground">Os vídeos estão sendo preparados. Em breve aparecem aqui.</p>}
       {list && groupVideos(list).map(([cat, vids]) => (

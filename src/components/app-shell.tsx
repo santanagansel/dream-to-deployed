@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   PieChart, Truck, History, FileText, ReceiptText, HandCoins, Calculator, FileBarChart,
-  PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet, KeyRound,
+  PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet, KeyRound, PlayCircle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -24,7 +24,7 @@ const groups = [
     label: "Gestão",
     items: [
       { t: "Cadastros", i: PlusCircle }, { t: "Minha Marca", i: Palette },
-      { t: "Minha Equipe", i: Users }, { t: "Ajuda & Manual", i: HelpCircle },
+      { t: "Minha Equipe", i: Users }, { t: "Vídeos de Treinamento", i: PlayCircle }, { t: "Ajuda & Manual", i: HelpCircle },
     ],
   },
 ];
@@ -81,6 +81,8 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
                 <Link to="/relatorios" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : it.t === "Ajuda & Manual" ? (
                 <Link to="/ajuda" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
+              ) : it.t === "Vídeos de Treinamento" ? (
+                <Link to="/aulas" className={item} activeProps={{ className: "bg-secondary text-primary" }}><it.i className="size-5 shrink-0 text-muted-foreground" /> <span className="min-w-0">{it.t}</span></Link>
               ) : it.t === "Minha Equipe" ? (
                 <Link to="/equipe" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : fin[it.t] ? (

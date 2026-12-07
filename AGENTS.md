@@ -59,4 +59,4 @@ use the editor.
 
 - Subscriptions: `profiles.monthly_fee/phone`, master-only `subscription_payments`; payment + renewal via RPC `register_subscription_payment`; bonus/renew/warning/summary rules in `src/lib/subscriptions.ts` (tested). Why: one atomic renewal and one rule for master screen and user warning.
 - Portal da Escola: `school_accounts` logins managed only by `src/lib/school-portal.functions.ts`; portal data via admin `getSchoolPortal` scoped to the caller's school (no costs). Why: schools see only their own data without opening tenant RLS.
-- Videos: `tutorial_videos` (master writes); links via `src/lib/videos.ts`. Why: YouTube/Vimeo hosting spares the VPS.
+- Videos: `tutorial_videos` (master writes), `videos.ts` links; `/aulas` reuses Aulas/VideosAdmin. Why: shared UI and external hosting spare VPS.

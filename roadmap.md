@@ -18,3 +18,4 @@
 - [x] Resumo de entregas de hoje e atalhos Faturas, Caixa, Estoque e Histórico no painel
 - [x] Assinaturas: mensalidade, telefone, confirmar pagamento, +3 dias, cobrança WhatsApp, histórico e relatórios
 - [x] Aviso ao usuário 3 dias antes do vencimento
+- [x] Acesso direto a Vídeos de Treinamento no menu lateral, com aulas e gestão do Master
