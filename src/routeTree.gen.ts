@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AjudaRouteImport } from './routes/ajuda'
+import { Route as AulasRouteImport } from './routes/aulas'
 import { Route as CadastrosRouteImport } from './routes/cadastros'
 import { Route as EntregaRouteImport } from './routes/entrega'
 import { Route as EquipeRouteImport } from './routes/equipe'
@@ -32,6 +33,11 @@ const IndexRoute = IndexRouteImport.update({
 const AjudaRoute = AjudaRouteImport.update({
   id: '/ajuda',
   path: '/ajuda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AulasRoute = AulasRouteImport.update({
+  id: '/aulas',
+  path: '/aulas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CadastrosRoute = CadastrosRouteImport.update({
@@ -98,6 +104,7 @@ const RelatoriosRoute = RelatoriosRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ajuda': typeof AjudaRoute
+  '/aulas': typeof AulasRoute
   '/cadastros': typeof CadastrosRoute
   '/entrega': typeof EntregaRoute
   '/equipe': typeof EquipeRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ajuda': typeof AjudaRoute
+  '/aulas': typeof AulasRoute
   '/cadastros': typeof CadastrosRoute
   '/entrega': typeof EntregaRoute
   '/equipe': typeof EquipeRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ajuda': typeof AjudaRoute
+  '/aulas': typeof AulasRoute
   '/cadastros': typeof CadastrosRoute
   '/entrega': typeof EntregaRoute
   '/equipe': typeof EquipeRoute
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ajuda'
+    | '/aulas'
     | '/cadastros'
     | '/entrega'
     | '/equipe'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ajuda'
+    | '/aulas'
     | '/cadastros'
     | '/entrega'
     | '/equipe'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/ajuda'
+    | '/aulas'
     | '/cadastros'
     | '/entrega'
     | '/equipe'
@@ -198,6 +210,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AjudaRoute: typeof AjudaRoute
+  AulasRoute: typeof AulasRoute
   CadastrosRoute: typeof CadastrosRoute
   EntregaRoute: typeof EntregaRoute
   EquipeRoute: typeof EquipeRoute
@@ -226,6 +239,13 @@ declare module '@tanstack/react-router' {
       path: '/ajuda'
       fullPath: '/ajuda'
       preLoaderRoute: typeof AjudaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aulas': {
+      id: '/aulas'
+      path: '/aulas'
+      fullPath: '/aulas'
+      preLoaderRoute: typeof AulasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cadastros': {
@@ -318,6 +338,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AjudaRoute: AjudaRoute,
+  AulasRoute: AulasRoute,
   CadastrosRoute: CadastrosRoute,
   EntregaRoute: EntregaRoute,
   EquipeRoute: EquipeRoute,
