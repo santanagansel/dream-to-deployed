@@ -4,6 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MANUAL } from "@/data/manual";
 import { Aulas } from "@/components/aulas";
+import { AppDownloads } from "@/components/app-downloads";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -22,7 +24,9 @@ export function Ajuda() {
         <h1 className="text-2xl font-bold text-primary">Ajuda & Manual</h1>
         <p className="text-sm text-muted-foreground">Guia completo do HortaNet, passo a passo.</p>
       </div>
-      <a href="#aulas" className="flex items-center justify-center gap-2 rounded-xl border-2 border-primary p-3 font-semibold text-primary">▶ Assistir vídeos de treinamento</a>
+      <Tabs defaultValue="manual">
+        <TabsList className="grid w-full grid-cols-3"><TabsTrigger value="manual">Manual</TabsTrigger><TabsTrigger value="aulas">Vídeos</TabsTrigger><TabsTrigger value="downloads">Downloads</TabsTrigger></TabsList>
+        <TabsContent value="manual" className="space-y-5 pt-3">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
         <Input aria-label="Buscar no manual" className="h-12 pl-10" placeholder="Buscar: fatura, impressora, contrato…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -46,7 +50,10 @@ export function Ajuda() {
           </Accordion>
         </section>
       ))}
-      <Aulas />
+        </TabsContent>
+        <TabsContent value="aulas"><Aulas /></TabsContent>
+        <TabsContent value="downloads"><AppDownloads /></TabsContent>
+      </Tabs>
       <a href="https://wa.me/5565993301170" target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl bg-primary p-4 font-semibold text-primary-foreground">
         <MessageCircle className="size-5" /> Falar com o suporte HortaNet
       </a>

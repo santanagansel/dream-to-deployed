@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_downloads: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+          title: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id?: string
+          title: string
+          version?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+          title?: string
+          version?: string
+        }
+        Relationships: []
+      }
       brand_settings: {
         Row: {
           address: string
