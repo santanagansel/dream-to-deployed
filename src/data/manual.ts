@@ -114,7 +114,8 @@ export const MANUAL: Secao[] = [
       "Para trocar de relatório, toque em Voltar aos relatórios.",
       "Use os atalhos Hoje, Semana, Mês ou Mês anterior, ou escolha as datas.",
       "Em Despesas, escolha Sintético (total por categoria) ou Analítico (todos os lançamentos, um por linha, com filtro de categoria).",
-      "Toque em Gerar PDF ou Imprimir para o documento A4 com sua logo.",
+      "Lucro por Produto e Lucro por Escola mostram venda, custo dos produtos, lucro e margem do período; o custo vem do valor de custo do cadastro do produto.",
+      "Toque em Gerar PDF ou Imprimir para o documento A4 com sua logo, ou em Excel para baixar a planilha.",
     ] },
   ] },
   { secao: "5. Minha Equipe", topicos: [

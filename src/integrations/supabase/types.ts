@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          kind: string
+          message: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          title: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          title?: string
+        }
+        Relationships: []
+      }
       app_downloads: {
         Row: {
           active: boolean

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, BadgeDollarSign, Box, ChartLine, ClipboardList, FileDown, FileText, Filter, Printer, School, Shuffle, Truck } from "lucide-react";
+import { ArrowLeft, BadgeDollarSign, Box, ChartLine, CircleDollarSign, ClipboardList, FileDown, FileSpreadsheet, FileText, Filter, Printer, School, Shuffle, TrendingUp, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { br, brl, deliveryBillingStatus } from "@/lib/financeiro";
-import { closing, consumedPct, expenseDetail, filterByLabel, groupSum, labelOptions, presetRange, sharePct, type Preset } from "@/lib/reports";
+import { closing, consumedPct, expenseDetail, filterByLabel, groupSum, labelOptions, presetRange, profitBy, profitLine, sharePct, type Preset } from "@/lib/reports";
 import { deliveredByProduct } from "@/lib/contracts";
 import { deliverFile } from "@/lib/invoice-pdf";
+import { buildReportXlsx, xlsxFileName } from "@/lib/report-xlsx";
 import { buildReportPdf, reportFileName, type Align, type ReportDoc } from "@/lib/report-pdf";
 import { useBrand } from "@/hooks/use-brand";
 import { BrandMark } from "@/components/brand";
@@ -22,6 +23,8 @@ const REPORTS = [
   { k: "pagamentos", t: "Total Pago por Escola", i: BadgeDollarSign },
   { k: "estoque", t: "Movimentação de Estoque", i: Shuffle },
   { k: "despesas", t: "Despesas", i: Filter },
+  { k: "lucro_produto", t: "Lucro por Produto", i: TrendingUp },
+  { k: "lucro_escola", t: "Lucro por Escola", i: CircleDollarSign },
   { k: "fechamento", t: "Fechamento (Lucro Real)", i: FileText },
 ] as const;
 type K = (typeof REPORTS)[number]["k"];
@@ -83,8 +86,8 @@ async function build(k: K, f: F): Promise<Table> {
       rows: lines.map((l) => [l.name, l.unit, brl(l.price), q3(l.contracted_qty), q3(l.del), q3(Number(l.contracted_qty) - l.del), pct(consumedPct(Number(l.contracted_qty), l.del))]),
       foot: ["Total", "", "", brl(contracted), brl(delivered), brl(contracted - delivered), pct(consumedPct(contracted, delivered))] };
   }
-  if (k === "consumo" || k === "fechamento") {
-    let q = range(supabase.from("delivery_items").select("product_name, unit, quantity, subtotal, products(cost_price), deliveries!inner(delivery_date, school_id)"), "deliveries.delivery_date");
+  if (k === "consumo" || k === "fechamento" || k === "lucro_produto" || k === "lucro_escola") {
+    let q = range(supabase.from("delivery_items").select("product_name, unit, quantity, subtotal, products(cost_price), deliveries!inner(id, delivery_date, school_id, school_name)"), "deliveries.delivery_date");
     if (f.school) q = q.eq("deliveries.school_id", f.school);
     const items = (await q).data ?? [];
     if (k === "consumo") {
@@ -94,6 +97,18 @@ async function build(k: K, f: F): Promise<Table> {
         head: ["Produto", "Un.", "Quantidade", "Preço médio", "Valor", "Part."], align: A("lcrrrr"),
         rows: g.map((x) => { const [n, u] = x.key.split("|"); return [n ?? "", u ?? "", q3(x.qty), brl(x.qty ? x.total / x.qty : 0), brl(x.total), pct(sharePct(x.total, total))]; }),
         foot: ["Total", "", "", "", brl(total), "100%"] };
+    }
+    if (k === "lucro_produto" || k === "lucro_escola") {
+      const byProduct = k === "lucro_produto";
+      const g = profitBy(items, (i) => byProduct ? `${i.product_name}|${i.unit}` : i.deliveries.school_name || "Sem escola",
+        (i) => i.subtotal, (i) => Number(i.quantity) * Number(i.products?.cost_price ?? 0), (i) => i.quantity, (i) => i.deliveries.id);
+      const t = profitLine({ sales: sum(g, (x) => x.sales), cost: sum(g, (x) => x.cost) });
+      const kpis = [{ label: "Lucro", value: brl(t.profit) }, { label: "Total vendido", value: brl(t.sales) }, { label: "Custo dos produtos", value: brl(t.cost) }, { label: "Margem", value: pct(t.margin) }];
+      const money = (x: { sales: number; cost: number; profit: number; margin: number }) => [brl(x.sales), brl(x.cost), brl(x.profit), pct(x.margin)];
+      if (byProduct) return { kpis, head: ["Produto", "Un.", "Qtd.", "Venda", "Custo", "Lucro", "Margem"], align: A("lcrrrrr"),
+        rows: g.map((x) => { const [n, u] = x.key.split("|"); return [n ?? "", u ?? "", q3(x.qty), ...money(x)]; }), foot: ["Total", "", "", ...money(t)] };
+      return { kpis, head: ["Escola", "Entregas", "Faturamento", "Custo", "Lucro", "Margem"], align: A("lcrrrr"),
+        rows: g.map((x) => [x.key, x.count, ...money(x)]), foot: ["Total", new Set(items.map((i) => i.deliveries.id)).size, ...money(t)] };
     }
     const ex = (await range(supabase.from("cash_entries").select("category, amount").eq("kind", "saida"), "entry_date")).data ?? [];
     const c = closing({ sales: sum(items, (i) => i.subtotal), cost: sum(items, (i) => Number(i.quantity) * Number(i.products?.cost_price ?? 0)), expenses: sum(ex, (e) => e.amount) });
@@ -176,7 +191,7 @@ export function Relatorios() {
     </div>
   );
   const dates = k !== "produtos" && k !== "escolas" && k !== "contratos";
-  const bySchool = k === "entregas" || k === "consumo" || k === "pagamentos" || k === "fechamento" || k === "contratos";
+  const bySchool = k === "entregas" || k === "consumo" || k === "pagamentos" || k === "fechamento" || k === "contratos" || k === "lucro_produto" || k === "lucro_escola";
   const schoolName = schools.find((s) => s.id === f.school)?.name;
   const analytic = k === "despesas" && f.mode === "analitico";
   const title = k === "despesas" ? `Despesas — ${analytic ? "Analítico" : "Sintético por categoria"}` : cur.t;
@@ -192,6 +207,11 @@ export function Relatorios() {
     if (!doc) return; setBusy(true);
     try { await deliverFile(await buildReportPdf(doc, brand, logoUrl), reportFileName(doc)); }
     catch { toast.error("Não foi possível gerar o PDF."); } finally { setBusy(false); }
+  };
+  const excel = async () => {
+    if (!doc) return; setBusy(true);
+    try { await deliverFile(await buildReportXlsx(doc, brand.company_name || "HortaNet"), xlsxFileName(doc)); }
+    catch { toast.error("Não foi possível gerar a planilha."); } finally { setBusy(false); }
   };
   const empty = !!table && table.rows.length === 0;
   const al = (i: number) => (doc?.align[i] === "right" ? "text-right" : doc?.align[i] === "center" ? "text-center" : "text-left");
@@ -227,9 +247,10 @@ export function Relatorios() {
               <option value="">{pickAll}</option>{catOptions.map((c) => <option key={c}>{c}</option>)}</select></div>}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2 print:hidden">
+      <div className="grid grid-cols-3 gap-2 print:hidden [&>button]:min-w-0 [&>button]:px-2">
         <Button variant="outline" className="h-12" disabled={!doc || empty} onClick={() => window.print()}><Printer className="size-4" /> Imprimir</Button>
         <Button variant="highlight" className="h-12" disabled={!doc || empty || busy} onClick={() => void pdf()}><FileDown className="size-4" /> {busy ? "Gerando…" : "Gerar PDF"}</Button>
+        <Button variant="outline" className="h-12" disabled={!doc || empty || busy} onClick={() => void excel()}><FileSpreadsheet className="size-4" /> Excel</Button>
       </div>
       <div id="report-doc" className="rounded-2xl bg-invoice-paper p-4 text-invoice-ink shadow-sm sm:p-6">
         <div className="mb-4 flex h-1.5 overflow-hidden rounded-full"><span className="flex-1 bg-invoice-primary" /><span className="w-16 bg-invoice-highlight" /></div>

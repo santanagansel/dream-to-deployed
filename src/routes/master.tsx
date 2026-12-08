@@ -14,6 +14,7 @@ import { buildReportPdf, reportFileName, type ReportDoc } from "@/lib/report-pdf
 import { Brand } from "@/components/brand";
 import { VideosAdmin } from "@/components/videos-admin";
 import { DownloadsAdmin } from "@/components/downloads-admin";
+import { ComunicadosAdmin } from "@/components/comunicados";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -195,7 +196,8 @@ function Master() {
         </div>
 
         <Tabs defaultValue="clientes" className="mt-6">
-          <TabsList className="grid h-auto w-full grid-cols-2 sm:w-auto sm:grid-cols-4"><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="relatorios">Relatórios</TabsTrigger><TabsTrigger value="videos">Vídeos</TabsTrigger><TabsTrigger value="downloads">Downloads</TabsTrigger></TabsList>
+          <TabsList className="grid h-auto w-full grid-cols-3 sm:w-auto sm:grid-cols-5"><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="relatorios">Relatórios</TabsTrigger><TabsTrigger value="videos">Vídeos</TabsTrigger><TabsTrigger value="downloads">Downloads</TabsTrigger><TabsTrigger value="comunicados">Comunicados</TabsTrigger></TabsList>
+          <TabsContent value="comunicados"><ComunicadosAdmin /></TabsContent>
           <TabsContent value="videos"><VideosAdmin /></TabsContent>
           <TabsContent value="downloads"><DownloadsAdmin /></TabsContent>
 

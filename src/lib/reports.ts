@@ -33,6 +33,24 @@ export function closing(input: { sales: number; cost: number; expenses: number }
   return { sales: r2(input.sales), cost: r2(input.cost), gross, expenses: r2(input.expenses), profit: r2(gross - input.expenses) };
 }
 
+/** Lucro por chave (produto ou escola): venda − custo dos produtos; margem sobre a venda. Ordena pelo maior lucro. */
+export function profitBy<T>(rows: T[], key: (r: T) => string, sale: (r: T) => number, cost: (r: T) => number, qty: (r: T) => number, group: (r: T) => string) {
+  const m = new Map<string, { key: string; sales: number; cost: number; qty: number; groups: Set<string> }>();
+  for (const r of rows) {
+    const k = key(r);
+    const cur = m.get(k) ?? { key: k, sales: 0, cost: 0, qty: 0, groups: new Set<string>() };
+    cur.sales += Number(sale(r)); cur.cost += Number(cost(r)); cur.qty += Number(qty(r)); cur.groups.add(group(r));
+    m.set(k, cur);
+  }
+  return [...m.values()].map((x) => profitLine({ key: x.key, sales: x.sales, cost: x.cost, qty: Math.round(x.qty * 1000) / 1000, count: x.groups.size }))
+    .sort((a, b) => b.profit - a.profit || a.key.localeCompare(b.key));
+}
+/** Uma linha de lucro: lucro = venda − custo; margem = lucro ÷ venda (0 sem venda). */
+export function profitLine<T extends { sales: number; cost: number }>(x: T) {
+  const sales = r2(x.sales), cost = r2(x.cost), profit = r2(sales - cost);
+  return { ...x, sales, cost, profit, margin: sales > 0 ? Math.round((profit / sales) * 1000) / 10 : 0 };
+}
+
 export const LOW_STOCK = 5;
 export const isLowStock = (stock: number) => Number(stock) <= LOW_STOCK;
 

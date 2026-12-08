@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closing, groupSum, isLowStock } from "@/lib/reports";
+import { closing, groupSum, isLowStock, profitBy } from "@/lib/reports";
 
 describe("relatórios", () => {
   it("agrupa e soma por chave", () => {
@@ -8,6 +8,18 @@ describe("relatórios", () => {
   });
   it("lucro = vendas − custo − despesas", () => {
     expect(closing({ sales: 1000, cost: 400, expenses: 150.5 })).toEqual({ sales: 1000, cost: 400, gross: 600, expenses: 150.5, profit: 449.5 });
+  });
+  it("lucro por escola = entregue − custo dos produtos, com margem", () => {
+    const items = [
+      { school: "Escola X", delivery: "d1", subtotal: 6000, cost: 3700, qty: 10 },
+      { school: "Escola X", delivery: "d2", subtotal: 4000, cost: 2500, qty: 5 },
+      { school: "Escola Y", delivery: "d3", subtotal: 1000, cost: 900, qty: 2 },
+    ];
+    const g = profitBy(items, (i) => i.school, (i) => i.subtotal, (i) => i.cost, (i) => i.qty, (i) => i.delivery);
+    expect(g).toEqual([
+      { key: "Escola X", sales: 10000, cost: 6200, profit: 3800, margin: 38, qty: 15, count: 2 },
+      { key: "Escola Y", sales: 1000, cost: 900, profit: 100, margin: 10, qty: 2, count: 1 },
+    ]);
   });
   it("estoque baixo com 5 ou menos", () => {
     expect(isLowStock(5)).toBe(true);

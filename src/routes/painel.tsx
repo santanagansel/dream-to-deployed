@@ -8,6 +8,7 @@ import { signOutToLogin } from "@/lib/sign-out";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { Dashboard } from "@/components/dashboard";
+import { Comunicados } from "@/components/comunicados";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/painel")({
@@ -77,6 +78,7 @@ function Painel() {
           </div>
         );
       })()}
+      <Comunicados />
       <Dashboard />
     </AppShell>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, CheckCheck, Plus, Printer, ArrowRight, Pencil, Truck, FileText, Wallet, Package, History, ReceiptText } from "lucide-react";
+import { Clock, CheckCheck, Plus, Printer, ArrowRight, Pencil, Truck, FileText, Wallet, History, ReceiptText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBrand } from "@/hooks/use-brand";
@@ -96,15 +96,12 @@ export function Dashboard() {
       <Button variant="outline" className="h-12 w-full rounded-2xl border-primary/40 text-base font-bold text-primary [&_svg]:size-5" onClick={() => setExpense(true)}>
         <ReceiptText /> Lançar Despesa
       </Button>
-      <nav aria-label="Atalhos rápidos" className="grid grid-cols-4 gap-2">
+      <nav aria-label="Atalhos rápidos" className="grid grid-cols-3 gap-2">
         <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
           <Link to="/financeiro" search={{ aba: "faturas" }}><FileText />Faturas</Link>
         </Button>
         <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
           <Link to="/financeiro" search={{ aba: "caixa" }}><Wallet />Caixa</Link>
-        </Button>
-        <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
-          <Link to="/estoque"><Package />Estoque</Link>
         </Button>
         <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
           <Link to="/historico"><History />Histórico</Link>
