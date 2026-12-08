@@ -3,7 +3,7 @@ import { ArrowLeft, BadgeDollarSign, Box, ChartLine, ClipboardList, FileDown, Fi
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { br, brl, deliveryBillingStatus } from "@/lib/financeiro";
-import { closing, consumedPct, expenseDetail, groupSum, presetRange, sharePct, type Preset } from "@/lib/reports";
+import { closing, consumedPct, expenseDetail, filterByLabel, groupSum, labelOptions, presetRange, sharePct, type Preset } from "@/lib/reports";
 import { deliveredByProduct } from "@/lib/contracts";
 import { deliverFile } from "@/lib/invoice-pdf";
 import { buildReportPdf, reportFileName, type Align, type ReportDoc } from "@/lib/report-pdf";
@@ -40,16 +40,18 @@ async function build(k: K, f: F): Promise<Table> {
   };
   if (k === "produtos") {
     const { data } = await supabase.from("products").select("name, unit, cost_price, sale_price, stock, product_categories(name)").order("name");
-    const d = data ?? [];
+    const all = data ?? [];
+    const d = filterByLabel(all, f.category, (p) => p.product_categories?.name);
     const margin = (p: (typeof d)[number]) => Number(p.sale_price) > 0 ? ((Number(p.sale_price) - Number(p.cost_price)) / Number(p.sale_price)) * 100 : 0;
-    return { kpis: [{ label: "Produtos", value: String(d.length) }, { label: "Margem média", value: pct(d.length ? sum(d, margin) / d.length : 0) }],
+    return { cats: labelOptions(all, (p) => p.product_categories?.name), kpis: [{ label: "Produtos", value: String(d.length) }, { label: "Margem média", value: pct(d.length ? sum(d, margin) / d.length : 0) }],
       head: ["Produto", "Categoria", "Un.", "Custo", "Venda", "Margem", "Estoque"], align: A("lcc" + "rrrr"),
       rows: d.map((p) => [p.name, p.product_categories?.name ?? "—", p.unit, brl(p.cost_price), brl(p.sale_price), pct(margin(p)), q3(p.stock)]) };
   }
   if (k === "escolas") {
     const { data } = await supabase.from("schools").select("name, cnpj, city, whatsapp, groups(name)").order("name");
-    const d = data ?? [];
-    return { kpis: [{ label: "Escolas", value: String(d.length) }, { label: "Cidades", value: String(new Set(d.map((s) => s.city).filter(Boolean)).size) }],
+    const all = data ?? [];
+    const d = filterByLabel(all, f.category, (s) => s.groups?.name);
+    return { cats: labelOptions(all, (s) => s.groups?.name), kpis: [{ label: "Escolas", value: String(d.length) }, { label: "Cidades", value: String(new Set(d.map((s) => s.city).filter(Boolean)).size) }],
       head: ["Escola", "Grupo", "CNPJ", "Cidade", "WhatsApp"], align: A("lllll"),
       rows: d.map((s) => [s.name, s.groups?.name ?? "—", s.cnpj || "—", s.city || "—", s.whatsapp || "—"]) };
   }
@@ -178,11 +180,13 @@ export function Relatorios() {
   const schoolName = schools.find((s) => s.id === f.school)?.name;
   const analytic = k === "despesas" && f.mode === "analitico";
   const title = k === "despesas" ? `Despesas — ${analytic ? "Analítico" : "Sintético por categoria"}` : cur.t;
+  const pick = k === "escolas" ? "Grupo" : k === "produtos" || analytic ? "Categoria" : null;
+  const pickAll = k === "escolas" ? "Todos os grupos" : k === "produtos" ? "Todas as categorias" : "Todas";
   const catOptions = [...new Set([...(table?.cats ?? []), ...(f.category ? [f.category] : [])])];
   const filters = [dates && (f.start || f.end ? `Período: ${br(f.start) || "início"} a ${br(f.end) || "hoje"}` : "Período: todo o histórico"),
     bySchool && `Escola: ${schoolName ?? (k === "contratos" ? "—" : "Todas")}`,
     k === "entregas" && f.status && `Situação: ${({ pago: "Pagas", faturado: "Faturadas", aberto: "Em aberto" } as Record<string, string>)[f.status] ?? ""}`,
-    analytic && `Categoria: ${f.category || "Todas"}`].filter(Boolean).join("   •   ") || "Cadastro completo";
+    pick && `${pick}: ${f.category || pickAll}`].filter(Boolean).join("   •   ") || "Cadastro completo";
   const doc: ReportDoc | null = table && { ...table, title, filters };
   const pdf = async () => {
     if (!doc) return; setBusy(true);
@@ -193,11 +197,11 @@ export function Relatorios() {
   const al = (i: number) => (doc?.align[i] === "right" ? "text-right" : doc?.align[i] === "center" ? "text-center" : "text-left");
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 print:hidden">
-        <Button variant="ghost" size="icon" aria-label="Voltar" onClick={() => setK(null)}><ArrowLeft className="size-5" /></Button>
-        <h1 className="truncate text-xl font-bold text-heading">{cur.t}</h1>
+      <div className="space-y-3 print:hidden">
+        <Button variant="outline" className="h-12 w-full justify-start gap-2 border-primary/40 text-base font-semibold text-primary sm:w-auto" onClick={() => { setK(null); setF({ ...f, category: "" }); }}><ArrowLeft className="size-5" /> Voltar aos relatórios</Button>
+        <h1 className="text-xl font-bold text-heading">{cur.t}</h1>
       </div>
-      {(dates || bySchool) && (
+      {(dates || bySchool || pick) && (
         <div className="grid grid-cols-2 gap-3 rounded-2xl bg-card p-4 shadow-sm print:hidden">
           {dates && <>
             <div className="col-span-2 flex flex-wrap gap-2">
@@ -218,9 +222,9 @@ export function Relatorios() {
                 <Button key={m} type="button" className="h-12" aria-pressed={f.mode === m} variant={f.mode === m ? "default" : "outline"} onClick={() => setF({ ...f, mode: m })}>{m === "sintetico" ? "Sintético" : "Analítico"}</Button>))}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">{analytic ? "Lista todos os lançamentos, um por linha." : "Soma as despesas por categoria."}</p></div>}
-          {analytic && <div className="col-span-2"><Label>Categoria</Label>
-            <select aria-label="Categoria" className={sel} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
-              <option value="">Todas</option>{catOptions.map((c) => <option key={c}>{c}</option>)}</select></div>}
+          {pick && <div className="col-span-2"><Label>{pick}</Label>
+            <select aria-label={pick} className={sel} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
+              <option value="">{pickAll}</option>{catOptions.map((c) => <option key={c}>{c}</option>)}</select></div>}
         </div>
       )}
       <div className="grid grid-cols-2 gap-2 print:hidden">

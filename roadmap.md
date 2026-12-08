@@ -29,3 +29,6 @@
 - [x] Sair sempre volta ao login, inclusive no Portal da Escola e na tela de erro
 - [x] Nova Entrega sem o campo Categoria (categoria fica para cadastros e relatórios)
 - [x] Relatório de Despesas com tipo Sintético ou Analítico e filtro de categoria
+- [x] Menu lateral: Cadastros abre e fecha no +; Sair em vermelho
+- [x] Abas da Ajuda em laranja terracota, maiores e com ícones
+- [x] Relatórios: filtro de grupo em Escolas, de categoria em Produtos, e botão Voltar aos relatórios

@@ -110,6 +110,8 @@ export const MANUAL: Secao[] = [
     ] },
     { titulo: "Relatórios", passos: [
       "Menu → Relatórios e escolha o tipo (entregas por escola, produtos, saldo de contrato, fechamento etc.).",
+      "Em Escolas Cadastradas escolha o grupo (municipal, estadual…) e em Produtos Cadastrados escolha a categoria.",
+      "Para trocar de relatório, toque em Voltar aos relatórios.",
       "Use os atalhos Hoje, Semana, Mês ou Mês anterior, ou escolha as datas.",
       "Em Despesas, escolha Sintético (total por categoria) ou Analítico (todos os lançamentos, um por linha, com filtro de categoria).",
       "Toque em Gerar PDF ou Imprimir para o documento A4 com sua logo.",

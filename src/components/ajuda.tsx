@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Search, MessageCircle } from "lucide-react";
+import { Search, MessageCircle, BookOpen, PlayCircle, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MANUAL } from "@/data/manual";
@@ -8,6 +8,7 @@ import { AppDownloads } from "@/components/app-downloads";
 import { InstalarApp } from "@/components/instalar-app";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+const tab = "h-12 min-w-0 gap-1.5 rounded-lg px-1 text-sm font-semibold sm:gap-2 sm:text-base text-foreground data-[state=active]:bg-highlight data-[state=active]:text-highlight-foreground data-[state=active]:shadow";
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export function Ajuda() {
@@ -27,7 +28,11 @@ export function Ajuda() {
       </div>
       <InstalarApp />
       <Tabs defaultValue="manual">
-        <TabsList className="grid w-full grid-cols-3"><TabsTrigger value="manual">Manual</TabsTrigger><TabsTrigger value="aulas">Vídeos</TabsTrigger><TabsTrigger value="downloads">Downloads</TabsTrigger></TabsList>
+        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl border bg-card p-1">
+          <TabsTrigger value="manual" className={tab}><BookOpen className="size-4 shrink-0" /> Manual</TabsTrigger>
+          <TabsTrigger value="aulas" className={tab}><PlayCircle className="size-4 shrink-0" /> Vídeos</TabsTrigger>
+          <TabsTrigger value="downloads" className={tab}><Download className="size-4 shrink-0" /> Downloads</TabsTrigger>
+        </TabsList>
         <TabsContent value="manual" className="space-y-5 pt-3">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />

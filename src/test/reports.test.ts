@@ -53,3 +53,17 @@ describe("despesas analíticas", () => {
     expect(expenseDetail([], "Pedágio")).toEqual({ list: [], total: 0, average: 0 });
   });
 });
+
+import { filterByLabel, labelOptions } from "@/lib/reports";
+describe("filtro de grupo ou categoria nos cadastros", () => {
+  const schools = [{ n: "A", g: "Municipal" }, { n: "B", g: "Estadual" }, { n: "C", g: null }, { n: "D", g: "Municipal" }];
+  it("mostra só as escolas do grupo escolhido", () => {
+    expect(filterByLabel(schools, "Municipal", (s) => s.g).map((s) => s.n)).toEqual(["A", "D"]);
+  });
+  it("sem escolha mostra todas, inclusive as sem grupo", () => {
+    expect(filterByLabel(schools, "", (s) => s.g)).toHaveLength(4);
+  });
+  it("lista as opções sem repetir e em ordem", () => {
+    expect(labelOptions(schools, (s) => s.g)).toEqual(["Estadual", "Municipal"]);
+  });
+});

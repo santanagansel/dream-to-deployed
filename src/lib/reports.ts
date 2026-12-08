@@ -13,6 +13,13 @@ export function groupSum<T>(rows: T[], key: (r: T) => string, value: (r: T) => n
   return [...m.values()].sort((a, b) => b.total - a.total || a.key.localeCompare(b.key));
 }
 
+/** Mantém só as linhas do rótulo escolhido (grupo da escola, categoria do produto); vazio mantém todas. */
+export const filterByLabel = <T,>(rows: T[], label: string, get: (r: T) => string | null | undefined) =>
+  label ? rows.filter((r) => get(r) === label) : rows;
+/** Rótulos distintos em ordem alfabética, para o seletor do filtro. */
+export const labelOptions = <T,>(rows: T[], get: (r: T) => string | null | undefined) =>
+  [...new Set(rows.map(get).filter((n): n is string => !!n))].sort((a, b) => a.localeCompare(b));
+
 /** Despesas analíticas: uma linha por lançamento em ordem de data, opcionalmente só de uma categoria. */
 export function expenseDetail<T extends { entry_date: string; category: string; amount: number }>(rows: T[], category = "") {
   const list = rows.filter((r) => !category || r.category === category).sort((a, b) => a.entry_date.localeCompare(b.entry_date));

@@ -91,7 +91,7 @@ export function PortalEscola() {
               <h1 className="truncate text-lg font-bold">{school.name}</h1>
             </div>
           </div>
-          <Button variant="secondary" size="sm" onClick={() => void signOutToLogin()}><LogOut /> Sair</Button>
+          <Button variant="outline" size="sm" className="border-destructive/30 bg-destructive/10 font-bold text-destructive hover:bg-destructive/20 hover:text-destructive" onClick={() => void signOutToLogin()}><LogOut /> Sair</Button>
         </div>
       </header>
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-5">

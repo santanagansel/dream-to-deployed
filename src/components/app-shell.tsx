@@ -1,9 +1,9 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   PieChart, Truck, History, FileText, ReceiptText, HandCoins, Calculator, FileBarChart,
-  PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet, KeyRound, PlayCircle,
+  PlusCircle, MinusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet, KeyRound, PlayCircle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutToLogin } from "@/lib/sign-out";
@@ -37,6 +37,9 @@ const item = "flex w-full items-center gap-4 rounded-xl px-4 py-3 text-base font
 function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => void }) {
   const [pending, setPending] = useState(0);
   const [pw, setPw] = useState(false);
+  const inCadastros = useRouterState({ select: (s) => s.location.pathname === "/cadastros" });
+  const [cadOpen, setCadOpen] = useState(inCadastros);
+  useEffect(() => { if (inCadastros) setCadOpen(true); }, [inCadastros]);
   useEffect(() => {
     if (!isMaster) return;
     void supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending")
@@ -69,12 +72,14 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
                 <Link to="/minha-marca" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : it.t === "Cadastros" ? (
                 <>
-                  <Link to="/cadastros" search={{ aba: "grupos" }} className={item}>
-                    <it.i className="size-5 text-muted-foreground" /> {it.t}
-                  </Link>
+                  <button type="button" className={item} aria-expanded={cadOpen} aria-controls="menu-cadastros" onClick={() => setCadOpen((o) => !o)}>
+                    {cadOpen ? <MinusCircle className="size-5 text-highlight" /> : <it.i className="size-5 text-highlight" />} {it.t}
+                  </button>
+                  <div id="menu-cadastros" hidden={!cadOpen}>
                   {([["grupos", "Grupos de escolas"], ["categorias", "Categorias de produtos"], ["produtos", "Produto"], ["escolas", "Escola"], ["contratos", "Contrato"]] as const).map(([k, l]) => (
                     <Link key={k} to="/cadastros" search={{ aba: k }} className={`${item} py-2 pl-14 text-sm`}>{l}</Link>
                   ))}
+                  </div>
                 </>
               ) : it.t === "Estoque" ? (
                 <Link to="/estoque" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
@@ -101,7 +106,7 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
         <KeyRound className="size-5 text-muted-foreground" /> Alterar senha
       </button>
       <AlterarSenha open={pw} onOpenChange={setPw} />
-      <button type="button" className={`${item} text-destructive`} onClick={() => void signOutToLogin()}>
+      <button type="button" className="mt-2 flex w-full items-center gap-4 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-base font-bold text-destructive hover:bg-destructive/20" onClick={() => void signOutToLogin()}>
         <LogOut className="size-5" /> Sair
       </button>
     </nav>
