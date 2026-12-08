@@ -19,5 +19,7 @@
 - [x] Assinaturas: mensalidade, telefone, confirmar pagamento, +3 dias, cobrança WhatsApp, histórico e relatórios
 - [x] Aviso ao usuário 3 dias antes do vencimento
 - [x] Acesso direto a Vídeos de Treinamento no menu lateral, com aulas e gestão do Master
-- [ ] Downloads de APK no Manual e upload/gestão de versões pelo Master
-- [ ] Verificar upload, download e permissões; preparar atualização da VPS
+- [x] Downloads de APK no Manual e upload/gestão de versões pelo Master
+- [x] Verificar upload, download e permissões; preparar atualização da VPS
+- [x] Separar grupos de escolas e categorias de produtos nos cadastros e na seleção de entrega, preservando dados existentes
+- [x] Verificar cadastro e seleção com categorias independentes dos grupos escolares

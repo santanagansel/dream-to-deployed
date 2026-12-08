@@ -1,0 +1,3 @@
+# Feature rules
+- Android downloads use the private `downloads` bucket and database-enforced master-only publishing; prepare signed attachment links before clicks and never overwrite APK paths. Why: authenticated downloads remain reliable and old versions remain intact.
+- Product categories and school groups are independent; category filtering applies after school contract selection. Why: selecting a school group must never hide unrelated products or alter contract prices.

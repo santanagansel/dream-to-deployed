@@ -7,6 +7,7 @@ import { Contratos } from "@/components/contratos";
 
 const tabs = [
   { k: "grupos", t: "groups", l: "Grupos" },
+  { k: "categorias", t: "product_categories", l: "Categorias" },
   { k: "produtos", t: "products", l: "Produtos" },
   { k: "escolas", t: "schools", l: "Escolas" },
   { k: "contratos", t: "contracts", l: "Contratos" },
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/cadastros")({
   validateSearch: (s: Record<string, unknown>) => ({
     aba: tabs.some((t) => t.k === s["aba"]) ? (s["aba"] as string) : "grupos",
   }),
-  head: () => ({ meta: [{ title: "Cadastros — HortaNet" }, { name: "description", content: "Gerencie seus grupos, produtos e escolas no HortaNet." }, { property: "og:title", content: "Cadastros — HortaNet" }, { property: "og:description", content: "Seus grupos, produtos e escolas no HortaNet." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Cadastros — HortaNet" }, { name: "description", content: "Gerencie grupos de escolas, categorias de produtos e contratos no HortaNet." }, { property: "og:title", content: "Cadastros — HortaNet" }, { property: "og:description", content: "Seus grupos escolares, categorias, produtos, escolas e contratos no HortaNet." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: Cadastros,
 });
 
@@ -34,7 +35,7 @@ function Cadastros() {
   return (
     <AppShell company={profile.company || "HortaNet"} userName={profile.full_name || profile.email} isMaster={isMaster}>
       <h1 className="mb-3 text-2xl font-bold text-heading">Cadastros</h1>
-      <div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-card p-1 shadow-sm">
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-card p-1 shadow-sm sm:grid-cols-5">
         {tabs.map((t) => (
           <Link key={t.k} to="/cadastros" search={{ aba: t.k }}
             className={`rounded-lg py-2 text-center text-sm font-semibold ${t.k === cur.k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>

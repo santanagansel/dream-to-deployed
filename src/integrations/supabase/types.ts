@@ -379,8 +379,31 @@ export type Database = {
           },
         ]
       }
+      product_categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
+          category_id: string | null
           cost_price: number
           created_at: string
           group_id: string | null
@@ -393,6 +416,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          category_id?: string | null
           cost_price?: number
           created_at?: string
           group_id?: string | null
@@ -404,6 +428,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          category_id?: string | null
           cost_price?: number
           created_at?: string
           group_id?: string | null
@@ -415,6 +440,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "products_category_tenant_fkey"
+            columns: ["user_id", "category_id"]
+            isOneToOne: false
+            referencedRelation: "product_categories"
+            referencedColumns: ["user_id", "id"]
+          },
           {
             foreignKeyName: "products_group_id_fkey"
             columns: ["group_id"]

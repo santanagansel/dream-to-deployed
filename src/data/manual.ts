@@ -22,9 +22,10 @@ export const MANUAL: Secao[] = [
       "Toque em Salvar. Esses dados saem nos comprovantes, faturas, relatórios e fechamentos.",
     ] },
     { titulo: "Ordem recomendada dos cadastros", passos: [
-      "Grupo: crie os grupos (ex.: Frutas, Verduras, Legumes).",
-      "Produto: cadastre cada produto com grupo, unidade (KG, UN, MAÇO…), preço de venda e custo.",
-      "Escola: cadastre as escolas com nome, responsável e WhatsApp.",
+      "Grupos de escolas: crie os grupos Municipal, Estadual, Particular ou outros que usar.",
+      "Categorias de produtos: cadastre Frutas, Legumes, Verduras ou outras categorias.",
+      "Produto: cadastre cada produto com categoria, unidade (KG, UN, MAÇO…), preço de venda e custo.",
+      "Escola: cadastre as escolas com grupo escolar, nome e WhatsApp.",
       "Contrato: defina os produtos de cada escola com preço e quantidade contratada.",
     ] },
     { titulo: "Contratos por escola", passos: [
@@ -37,7 +38,8 @@ export const MANUAL: Secao[] = [
   { secao: "2. Entregas do dia a dia", topicos: [
     { titulo: "Fazer uma nova entrega", passos: [
       "No Painel toque em Nova Entrega (ou Menu → Nova Entrega).",
-      "Escolha a escola.",
+      "Escolha o grupo escolar, se quiser filtrar, e a escola. Os grupos não limitam os produtos.",
+      "Use a categoria para filtrar frutas, legumes ou outros produtos, mantendo os preços do contrato da escola.",
       "Informe a quantidade de cada produto e adicione ao carrinho.",
       "Confira o total e toque em Salvar e imprimir.",
       "O comprovante numerado abre na tela para imprimir ou enviar.",

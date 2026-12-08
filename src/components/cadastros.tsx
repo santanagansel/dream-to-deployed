@@ -7,15 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type Group = { id: string; name: string };
-type Field = { k: string; l: string; type?: "money" | "group" };
-type Table = "groups" | "products" | "schools";
+type Field = { k: string; l: string; type?: "money" | "group" | "category" };
+type Table = "groups" | "product_categories" | "products" | "schools";
 
 const cfg: Record<Table, { title: string; fields: Field[] }> = {
-  groups: { title: "Grupos", fields: [{ k: "name", l: "Nome do grupo" }] },
+  groups: { title: "Grupos de escolas", fields: [{ k: "name", l: "Nome do grupo (Municipal, Estadual, Particular…)" }] },
+  product_categories: { title: "Categorias de produtos", fields: [{ k: "name", l: "Nome da categoria (Frutas, Legumes…)" }] },
   products: {
     title: "Produtos",
     fields: [
-      { k: "name", l: "Nome do produto" }, { k: "group_id", l: "Grupo", type: "group" }, { k: "unit", l: "Unidade (KG, UN, CX, MAÇO)" },
+      { k: "name", l: "Nome do produto" }, { k: "category_id", l: "Categoria", type: "category" }, { k: "unit", l: "Unidade (KG, UN, CX, MAÇO)" },
       { k: "cost_price", l: "Valor de custo", type: "money" }, { k: "sale_price", l: "Valor de venda", type: "money" },
     ],
   },
@@ -35,18 +36,21 @@ export function Cadastro({ table }: { table: Table }) {
   const { title, fields } = cfg[table];
   const [rows, setRows] = useState<Row[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
+  const [categories, setCategories] = useState<Group[]>([]);
   const empty = Object.fromEntries(fields.map((f) => [f.k, ""]));
   const [form, setForm] = useState<Record<string, string>>(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [portal, setPortal] = useState<{ id: string; name: string } | null>(null);
 
   const load = useCallback(async () => {
-    const [{ data }, { data: g }] = await Promise.all([
+    const [{ data }, { data: g }, { data: c }] = await Promise.all([
       supabase.from(table).select("*").order("name"),
       supabase.from("groups").select("id,name").order("name"),
+      supabase.from("product_categories").select("id,name").order("name"),
     ]);
     setRows((data ?? []) as unknown as Row[]);
     setGroups(g ?? []);
+    setCategories(c ?? []);
   }, [table]);
   useEffect(() => { setForm(empty); setEditing(null); void load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -56,13 +60,13 @@ export function Cadastro({ table }: { table: Table }) {
     const payload: Record<string, string | number | null> = {};
     for (const f of fields) {
       const v = form[f.k] ?? "";
-      payload[f.k] = f.type === "money" ? Number(v.replace(",", ".")) || 0 : f.type === "group" ? v || null : f.k === "unit" ? v.trim().toUpperCase() || "KG" : v.trim();
+      payload[f.k] = f.type === "money" ? Number(v.replace(",", ".")) || 0 : f.type === "group" || f.type === "category" ? v || null : f.k === "unit" ? v.trim().toUpperCase() || "KG" : v.trim();
     }
     const q = editing
       ? supabase.from(table).update(payload as never).eq("id", editing)
       : supabase.from(table).insert(payload as never);
     const { error } = await q;
-    if (error) { toast.error("Não foi possível salvar."); return; }
+    if (error) { toast.error(table === "product_categories" && error.code === "23505" ? "Já existe uma categoria com esse nome." : "Não foi possível salvar."); return; }
     toast.success(editing ? "Alterado." : "Cadastrado.");
     setForm(empty); setEditing(null); void load();
   }
@@ -70,12 +74,12 @@ export function Cadastro({ table }: { table: Table }) {
   async function remove(id: string) {
     if (!confirm("Excluir este cadastro?")) return;
     const { error } = await supabase.from(table).delete().eq("id", id);
-    if (error) { toast.error("Não foi possível excluir."); return; }
+    if (error) { toast.error(table === "product_categories" && error.code === "23503" ? "Esta categoria está em uso. Altere a categoria dos produtos antes de excluí-la." : "Não foi possível excluir."); return; }
     toast.success("Excluído."); void load();
   }
 
   const show = (r: Row, f: Field) =>
-    f.type === "money" ? `${f.k === "cost_price" ? "Custo" : "Venda"} ${brl(r[f.k])}` : f.type === "group" ? groups.find((g) => g.id === r[f.k])?.name ?? "Sem grupo" : String(r[f.k] ?? "");
+    f.type === "money" ? `${f.k === "cost_price" ? "Custo" : "Venda"} ${brl(r[f.k])}` : f.type === "group" ? groups.find((g) => g.id === r[f.k])?.name ?? "Sem grupo" : f.type === "category" ? categories.find((c) => c.id === r[f.k])?.name ?? "Sem categoria" : String(r[f.k] ?? "");
 
   return (
     <div className="space-y-4">
@@ -84,11 +88,11 @@ export function Cadastro({ table }: { table: Table }) {
         {fields.map((f) => (
           <label key={f.k} className="grid gap-1 text-sm font-medium">
             {f.l}
-            {f.type === "group" ? (
-              <select className="h-10 rounded-md border bg-background px-3" value={form[f.k] ?? ""}
+            {f.type === "group" || f.type === "category" ? (
+              <select aria-label={f.l} className="h-10 rounded-md border bg-background px-3" value={form[f.k] ?? ""}
                 onChange={(e) => setForm({ ...form, [f.k]: e.target.value })}>
-                <option value="">Sem grupo</option>
-                {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                <option value="">{f.type === "category" ? "Sem categoria" : "Sem grupo"}</option>
+                {(f.type === "category" ? categories : groups).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
               </select>
             ) : (
               <Input value={form[f.k] ?? ""} inputMode={f.type === "money" ? "decimal" : undefined}

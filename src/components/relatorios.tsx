@@ -39,12 +39,12 @@ async function build(k: K, f: F): Promise<Table> {
     let r = q; if (f.start) r = r.gte(col, f.start); if (f.end) r = r.lte(col, f.end); return r;
   };
   if (k === "produtos") {
-    const { data } = await supabase.from("products").select("name, unit, cost_price, sale_price, stock, groups(name)").order("name");
+    const { data } = await supabase.from("products").select("name, unit, cost_price, sale_price, stock, product_categories(name)").order("name");
     const d = data ?? [];
     const margin = (p: (typeof d)[number]) => Number(p.sale_price) > 0 ? ((Number(p.sale_price) - Number(p.cost_price)) / Number(p.sale_price)) * 100 : 0;
     return { kpis: [{ label: "Produtos", value: String(d.length) }, { label: "Margem média", value: pct(d.length ? sum(d, margin) / d.length : 0) }],
-      head: ["Produto", "Grupo", "Un.", "Custo", "Venda", "Margem", "Estoque"], align: A("lcc" + "rrrr"),
-      rows: d.map((p) => [p.name, p.groups?.name ?? "—", p.unit, brl(p.cost_price), brl(p.sale_price), pct(margin(p)), q3(p.stock)]) };
+      head: ["Produto", "Categoria", "Un.", "Custo", "Venda", "Margem", "Estoque"], align: A("lcc" + "rrrr"),
+      rows: d.map((p) => [p.name, p.product_categories?.name ?? "—", p.unit, brl(p.cost_price), brl(p.sale_price), pct(margin(p)), q3(p.stock)]) };
   }
   if (k === "escolas") {
     const { data } = await supabase.from("schools").select("name, cnpj, city, whatsapp, groups(name)").order("name");
