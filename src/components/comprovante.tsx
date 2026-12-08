@@ -41,11 +41,11 @@ export function ComprovanteView({ r, brand, logoUrl }: { r: Receipt; brand: Bran
           <th className="py-1.5">PRODUTO</th><th className="text-right">QTD</th><th className="text-right">UNIT.</th><th className="text-right">TOTAL</th>
         </tr></thead>
         <tbody>{r.items.map((i, k) => (
-          <tr key={k} className="border-b-[0.5px] border-neutral-300 text-[10.5px]">
-            <td className="py-2 font-bold">{i.product_name}</td>
-            <td className="text-right">{formatReceiptQuantity(i.quantity)}<br />{i.unit ?? ""}</td>
-            <td className="text-right">{n2(i.unit_price)}</td>
-            <td className="text-right font-bold">{n2(i.quantity * i.unit_price)}</td>
+          <tr key={k} className="border-b border-dashed border-black text-[10.5px]">
+            <td className="py-1 pr-1 font-bold">{i.product_name}</td>
+            <td className="whitespace-nowrap text-right">{formatReceiptQuantity(i.quantity)}{i.unit ? ` ${i.unit}` : ""}</td>
+            <td className="whitespace-nowrap pl-1.5 text-right">{n2(i.unit_price)}</td>
+            <td className="whitespace-nowrap pl-1.5 text-right font-bold">{n2(i.quantity * i.unit_price)}</td>
           </tr>))}</tbody>
       </table>
       <div className="mt-1 border-t-2 border-black pt-2.5 text-right">

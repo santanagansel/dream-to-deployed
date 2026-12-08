@@ -23,3 +23,7 @@
 - [x] Verificar upload, download e permissões; preparar atualização da VPS
 - [x] Separar grupos de escolas e categorias de produtos nos cadastros e na seleção de entrega, preservando dados existentes
 - [x] Verificar cadastro e seleção com categorias independentes dos grupos escolares
+- [x] Comprovante térmico compacto: quantidade e unidade na mesma linha, divisória tracejada preta
+- [x] Atalho Lançar Despesa no painel, salvando como saída no caixa
+- [x] Instalar aplicativo em Ajuda & Manual, com botão e passos por aparelho
+- [x] Sair sempre volta ao login, inclusive no Portal da Escola e na tela de erro

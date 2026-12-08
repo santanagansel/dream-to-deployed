@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, CheckCheck, Plus, Printer, ArrowRight, Pencil, Truck, FileText, Wallet, Package, History } from "lucide-react";
+import { Clock, CheckCheck, Plus, Printer, ArrowRight, Pencil, Truck, FileText, Wallet, Package, History, ReceiptText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBrand } from "@/hooks/use-brand";
@@ -13,6 +13,7 @@ import { deliveryMessage, waLink } from "@/lib/whatsapp";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { todayISO } from "@/lib/access";
 import { dailyDeliverySummary } from "@/lib/dashboard";
+import { LancarDespesa } from "@/components/lancar-despesa";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -34,6 +35,7 @@ export function Dashboard() {
   const [dailyError, setDailyError] = useState(false);
   const [view, setView] = useState<{ r: Receipt; wa: string | null } | null>(null);
   const [editing, setEditing] = useState<HistoryDelivery | null>(null);
+  const [expense, setExpense] = useState(false);
   const { brand, logoUrl, loading: brandLoading } = useBrand();
   async function loadDaily() {
     const today = todayISO();
@@ -91,6 +93,9 @@ export function Dashboard() {
       <Button asChild variant="highlight" className="h-14 w-full rounded-2xl text-lg font-bold uppercase shadow-lg shadow-highlight/20 [&_svg]:size-6">
         <Link to="/entrega"><Plus /> Nova Entrega</Link>
       </Button>
+      <Button variant="outline" className="h-12 w-full rounded-2xl border-primary/40 text-base font-bold text-primary [&_svg]:size-5" onClick={() => setExpense(true)}>
+        <ReceiptText /> Lançar Despesa
+      </Button>
       <nav aria-label="Atalhos rápidos" className="grid grid-cols-4 gap-2">
         <Button asChild variant="ghost" className="h-20 min-w-0 flex-col gap-2 px-1 text-xs text-primary [&_svg]:size-6">
           <Link to="/financeiro" search={{ aba: "faturas" }}><FileText />Faturas</Link>
@@ -135,6 +140,7 @@ export function Dashboard() {
         void loadDaily();
         setEditing(null); openReceipt(updated);
       }} />}
+      {expense && <LancarDespesa onClose={() => setExpense(false)} />}
       {view && <ComprovanteModal r={view.r} brand={brand} logoUrl={logoUrl} waUrl={view.wa} onClose={() => setView(null)} />}
     </div>
   );

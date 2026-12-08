@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, CheckCircle2, Clock, FileText, LogOut, Package, Receipt as ReceiptIcon, Truck } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { signOutToLogin } from "@/lib/sign-out";
 import { useAuth } from "@/hooks/use-auth";
 import { getSchoolPortal } from "@/lib/school-portal.functions";
 import { filterInvoices, isPaid, portalSummary, type InvoiceFilter } from "@/lib/school-portal";
@@ -38,7 +38,10 @@ export function PortalEscola() {
   if (loading || !isSchool || q.isLoading) return <div className="p-10 text-muted-foreground">Carregando…</div>;
   if (!data || !sum) return (
     <div className="p-10 text-center"><p className="text-muted-foreground">{q.data && !q.data.ok ? q.data.error : "Não foi possível carregar o portal."}</p>
-      <Button className="mt-4" variant="outline" onClick={() => void q.refetch()}>Tentar novamente</Button></div>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <Button variant="outline" onClick={() => void q.refetch()}>Tentar novamente</Button>
+        <Button onClick={() => void signOutToLogin()}><LogOut /> Sair e voltar ao login</Button>
+      </div></div>
   );
   const { school, brand, logo } = data;
   const inMonth = (d: string | null) => month === "todos" || (d ?? "").slice(0, 7) === month;
@@ -88,7 +91,7 @@ export function PortalEscola() {
               <h1 className="truncate text-lg font-bold">{school.name}</h1>
             </div>
           </div>
-          <Button variant="secondary" size="sm" onClick={() => void supabase.auth.signOut()}><LogOut /> Sair</Button>
+          <Button variant="secondary" size="sm" onClick={() => void signOutToLogin()}><LogOut /> Sair</Button>
         </div>
       </header>
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-5">

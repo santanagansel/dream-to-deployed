@@ -4,7 +4,7 @@ import { Clock, Ban, CalendarX, AlertTriangle } from "lucide-react";
 import { todayISO } from "@/lib/access";
 import { dueWarning } from "@/lib/subscriptions";
 import { waLink } from "@/lib/whatsapp";
-import { supabase } from "@/integrations/supabase/client";
+import { signOutToLogin } from "@/lib/sign-out";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { Dashboard } from "@/components/dashboard";
@@ -53,7 +53,7 @@ function Painel() {
           <g.icon className="mx-auto size-10 text-primary" />
           <h1 className="mt-4 text-2xl font-semibold text-heading">{g.t}</h1>
           <p className="mt-2 text-muted-foreground">{g.d}</p>
-          <Button variant="outline" className="mt-6" onClick={() => void supabase.auth.signOut()}>Sair</Button>
+          <Button variant="outline" className="mt-6" onClick={() => void signOutToLogin()}>Sair</Button>
         </div>
       </div>
     );

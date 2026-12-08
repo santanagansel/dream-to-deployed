@@ -6,6 +6,7 @@ import {
   PlusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet, KeyRound, PlayCircle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutToLogin } from "@/lib/sign-out";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { BrandMark } from "@/components/brand";
 import { useBrand } from "@/hooks/use-brand";
@@ -100,7 +101,7 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
         <KeyRound className="size-5 text-muted-foreground" /> Alterar senha
       </button>
       <AlterarSenha open={pw} onOpenChange={setPw} />
-      <button type="button" className={`${item} text-destructive`} onClick={() => void supabase.auth.signOut()}>
+      <button type="button" className={`${item} text-destructive`} onClick={() => void signOutToLogin()}>
         <LogOut className="size-5" /> Sair
       </button>
     </nav>

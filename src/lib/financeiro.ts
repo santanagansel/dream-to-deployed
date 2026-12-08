@@ -103,3 +103,9 @@ export function monthClosing(before: Pick<CashEntry, "kind" | "amount">[], month
     entradasPorForma: group("entrada", "method"), saidasPorForma: group("saida", "method"), saidasPorCategoria: group("saida", "category"),
   };
 }
+
+/** Typed money ("45,90" or "45.90") as a positive value in reais; null when empty, zero or invalid. */
+export function parseAmount(text: string): number | null {
+  const n = Number(text.trim().replace(",", "."));
+  return text.trim() !== "" && Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+}

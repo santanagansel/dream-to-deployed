@@ -5,6 +5,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { MANUAL } from "@/data/manual";
 import { Aulas } from "@/components/aulas";
 import { AppDownloads } from "@/components/app-downloads";
+import { InstalarApp } from "@/components/instalar-app";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -24,6 +25,7 @@ export function Ajuda() {
         <h1 className="text-2xl font-bold text-primary">Ajuda & Manual</h1>
         <p className="text-sm text-muted-foreground">Guia completo do HortaNet, passo a passo.</p>
       </div>
+      <InstalarApp />
       <Tabs defaultValue="manual">
         <TabsList className="grid w-full grid-cols-3"><TabsTrigger value="manual">Manual</TabsTrigger><TabsTrigger value="aulas">Vídeos</TabsTrigger><TabsTrigger value="downloads">Downloads</TabsTrigger></TabsList>
         <TabsContent value="manual" className="space-y-5 pt-3">
