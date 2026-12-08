@@ -47,6 +47,10 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
   }, [isMaster]);
   return (
     <nav className="flex flex-col gap-1 p-4" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) onNavigate?.(); }}>
+      <div className="mb-4 flex items-center gap-3 border-b px-4 pb-4">
+        <BrandMark className="size-11 shrink-0" />
+        <span className="text-2xl font-bold text-heading">HortaNet</span>
+      </div>
       <Link to="/painel" className={`${item} bg-secondary font-semibold text-primary`}>
         <PieChart className="size-5" /> Dashboard
       </Link>
