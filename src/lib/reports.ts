@@ -13,6 +13,13 @@ export function groupSum<T>(rows: T[], key: (r: T) => string, value: (r: T) => n
   return [...m.values()].sort((a, b) => b.total - a.total || a.key.localeCompare(b.key));
 }
 
+/** Despesas analíticas: uma linha por lançamento em ordem de data, opcionalmente só de uma categoria. */
+export function expenseDetail<T extends { entry_date: string; category: string; amount: number }>(rows: T[], category = "") {
+  const list = rows.filter((r) => !category || r.category === category).sort((a, b) => a.entry_date.localeCompare(b.entry_date));
+  const total = r2(list.reduce((s, r) => s + Number(r.amount), 0));
+  return { list, total, average: list.length ? r2(total / list.length) : 0 };
+}
+
 /** Fechamento (lucro real): vendas entregues − custo dos produtos − despesas do caixa. */
 export function closing(input: { sales: number; cost: number; expenses: number }) {
   const gross = r2(input.sales - input.cost);

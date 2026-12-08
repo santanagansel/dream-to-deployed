@@ -30,3 +30,26 @@ describe("períodos rápidos e percentuais", () => {
     expect(sharePct(1, 3)).toBe(33.3);
   });
 });
+
+import { expenseDetail } from "@/lib/reports";
+describe("despesas analíticas", () => {
+  const rows = [
+    { entry_date: "2026-12-05", category: "Pedágio", amount: 12.5 },
+    { entry_date: "2026-12-02", category: "Combustível", amount: 150 },
+    { entry_date: "2026-12-04", category: "Combustível", amount: 80.1 },
+  ];
+  it("lista cada lançamento em ordem de data, com total e média", () => {
+    const d = expenseDetail(rows);
+    expect(d.list.map((r) => r.entry_date)).toEqual(["2026-12-02", "2026-12-04", "2026-12-05"]);
+    expect(d.total).toBe(242.6);
+    expect(d.average).toBe(80.87);
+  });
+  it("filtra uma categoria", () => {
+    const d = expenseDetail(rows, "Combustível");
+    expect(d.list).toHaveLength(2);
+    expect(d.total).toBe(230.1);
+  });
+  it("sem lançamentos não divide por zero", () => {
+    expect(expenseDetail([], "Pedágio")).toEqual({ list: [], total: 0, average: 0 });
+  });
+});

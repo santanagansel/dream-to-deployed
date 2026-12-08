@@ -3,7 +3,7 @@ import { ArrowLeft, BadgeDollarSign, Box, ChartLine, ClipboardList, FileDown, Fi
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { br, brl, deliveryBillingStatus } from "@/lib/financeiro";
-import { closing, consumedPct, groupSum, presetRange, sharePct, type Preset } from "@/lib/reports";
+import { closing, consumedPct, expenseDetail, groupSum, presetRange, sharePct, type Preset } from "@/lib/reports";
 import { deliveredByProduct } from "@/lib/contracts";
 import { deliverFile } from "@/lib/invoice-pdf";
 import { buildReportPdf, reportFileName, type Align, type ReportDoc } from "@/lib/report-pdf";
@@ -21,12 +21,12 @@ const REPORTS = [
   { k: "contratos", t: "Saldo de Contrato", i: ClipboardList },
   { k: "pagamentos", t: "Total Pago por Escola", i: BadgeDollarSign },
   { k: "estoque", t: "Movimentação de Estoque", i: Shuffle },
-  { k: "despesas", t: "Despesas por Categoria", i: Filter },
+  { k: "despesas", t: "Despesas", i: Filter },
   { k: "fechamento", t: "Fechamento (Lucro Real)", i: FileText },
 ] as const;
 type K = (typeof REPORTS)[number]["k"];
-type Table = Omit<ReportDoc, "title" | "filters">;
-type F = { start: string; end: string; school: string; status: string };
+type Table = Omit<ReportDoc, "title" | "filters"> & { cats?: string[] };
+type F = { start: string; end: string; school: string; status: string; mode: "sintetico" | "analitico"; category: string };
 const q3 = (n: number) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 3 });
 const pct = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 const sum = <T,>(a: T[], f: (x: T) => number) => a.reduce((s, x) => s + Number(f(x)), 0);
@@ -124,17 +124,25 @@ async function build(k: K, f: F): Promise<Table> {
       head: ["Data", "Produto", "Tipo", "Qtd", "Descrição", "Usuário"], align: A("clcrll"),
       rows: rows.map((m) => [new Date(m.created_at).toLocaleDateString("pt-BR"), m.product_name, m.kind === "entrada" ? "▲ Entrada" : "▼ Saída", `${m.kind === "entrada" ? "+" : "−"}${q3(m.quantity)} ${m.unit}`, m.description, m.created_by_name || "—"]) };
   }
-  const rows = (await range(supabase.from("cash_entries").select("category, amount").eq("kind", "saida"), "entry_date")).data ?? [];
+  const rows = (await range(supabase.from("cash_entries").select("entry_date, category, description, method, amount").eq("kind", "saida"), "entry_date")).data ?? [];
+  const cats = [...new Set(rows.map((r) => r.category))].sort((a, b) => a.localeCompare(b));
+  if (f.mode === "analitico") {
+    const d = expenseDetail(rows, f.category);
+    return { cats, kpis: [{ label: "Total de despesas", value: brl(d.total) }, { label: "Lançamentos", value: String(d.list.length) }, { label: "Média por lançamento", value: brl(d.average) }],
+      head: ["Data", "Categoria", "Descrição", "Forma", "Valor"], align: A("clllr"),
+      rows: d.list.map((r) => [br(r.entry_date), r.category, r.description || "—", r.method || "—", brl(r.amount)]),
+      foot: ["", "", `${d.list.length} lançamento(s)`, "", brl(d.total)] };
+  }
   const g = groupSum(rows, (r) => r.category, (r) => r.amount, () => 1);
   const total = sum(g, (x) => x.total);
-  return { kpis: [{ label: "Total de despesas", value: brl(total) }, { label: "Lançamentos", value: String(rows.length) }, { label: "Maior categoria", value: g[0]?.key ?? "—" }],
+  return { cats, kpis: [{ label: "Total de despesas", value: brl(total) }, { label: "Lançamentos", value: String(rows.length) }, { label: "Maior categoria", value: g[0]?.key ?? "—" }],
     head: ["Categoria", "Lançamentos", "Total", "Part."], align: A("lcrr"),
     rows: g.map((x) => [x.key, x.qty, brl(x.total), pct(sharePct(x.total, total))]), foot: ["Total", rows.length, brl(total), "100%"] };
 }
 
 export function Relatorios() {
   const [k, setK] = useState<K | null>(null);
-  const [f, setF] = useState<F>({ start: "", end: "", school: "", status: "" });
+  const [f, setF] = useState<F>({ start: "", end: "", school: "", status: "", mode: "sintetico", category: "" });
   const [schools, setSchools] = useState<{ id: string; name: string }[]>([]);
   const [table, setTable] = useState<Table | null>(null);
   const [busy, setBusy] = useState(false);
@@ -168,10 +176,14 @@ export function Relatorios() {
   const dates = k !== "produtos" && k !== "escolas" && k !== "contratos";
   const bySchool = k === "entregas" || k === "consumo" || k === "pagamentos" || k === "fechamento" || k === "contratos";
   const schoolName = schools.find((s) => s.id === f.school)?.name;
+  const analytic = k === "despesas" && f.mode === "analitico";
+  const title = k === "despesas" ? `Despesas — ${analytic ? "Analítico" : "Sintético por categoria"}` : cur.t;
+  const catOptions = [...new Set([...(table?.cats ?? []), ...(f.category ? [f.category] : [])])];
   const filters = [dates && (f.start || f.end ? `Período: ${br(f.start) || "início"} a ${br(f.end) || "hoje"}` : "Período: todo o histórico"),
     bySchool && `Escola: ${schoolName ?? (k === "contratos" ? "—" : "Todas")}`,
-    k === "entregas" && f.status && `Situação: ${({ pago: "Pagas", faturado: "Faturadas", aberto: "Em aberto" } as Record<string, string>)[f.status] ?? ""}`].filter(Boolean).join("   •   ") || "Cadastro completo";
-  const doc: ReportDoc | null = table && { ...table, title: cur.t, filters };
+    k === "entregas" && f.status && `Situação: ${({ pago: "Pagas", faturado: "Faturadas", aberto: "Em aberto" } as Record<string, string>)[f.status] ?? ""}`,
+    analytic && `Categoria: ${f.category || "Todas"}`].filter(Boolean).join("   •   ") || "Cadastro completo";
+  const doc: ReportDoc | null = table && { ...table, title, filters };
   const pdf = async () => {
     if (!doc) return; setBusy(true);
     try { await deliverFile(await buildReportPdf(doc, brand, logoUrl), reportFileName(doc)); }
@@ -200,6 +212,15 @@ export function Relatorios() {
           {k === "entregas" && <div><Label>Situação</Label>
             <select aria-label="Situação" className={sel} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
               <option value="">Todas</option><option value="aberto">Em aberto</option><option value="faturado">Faturadas</option><option value="pago">Pagas</option></select></div>}
+          {k === "despesas" && <div className="col-span-2"><Label>Tipo de relatório</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {(["sintetico", "analitico"] as const).map((m) => (
+                <Button key={m} type="button" className="h-12" aria-pressed={f.mode === m} variant={f.mode === m ? "default" : "outline"} onClick={() => setF({ ...f, mode: m })}>{m === "sintetico" ? "Sintético" : "Analítico"}</Button>))}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{analytic ? "Lista todos os lançamentos, um por linha." : "Soma as despesas por categoria."}</p></div>}
+          {analytic && <div className="col-span-2"><Label>Categoria</Label>
+            <select aria-label="Categoria" className={sel} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
+              <option value="">Todas</option>{catOptions.map((c) => <option key={c}>{c}</option>)}</select></div>}
         </div>
       )}
       <div className="grid grid-cols-2 gap-2 print:hidden">
@@ -218,7 +239,7 @@ export function Relatorios() {
           </div>
           <p className="text-right text-[10px] text-invoice-muted">Emitido em<br />{new Date().toLocaleDateString("pt-BR")}</p>
         </div>
-        <h2 className="mt-3 text-lg font-black uppercase text-invoice-primary">{cur.t}</h2>
+        <h2 className="mt-3 text-lg font-black uppercase text-invoice-primary">{title}</h2>
         <p className="text-xs text-invoice-muted">{filters}</p>
         {!table ? <p className="py-6 text-invoice-muted">Carregando…</p> : empty ? (
           <p className="py-6 text-center text-invoice-muted">{k === "contratos" && !f.school ? "Selecione uma escola para ver o saldo do contrato." : "Nada encontrado."}</p>

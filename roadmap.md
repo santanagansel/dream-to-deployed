@@ -27,3 +27,5 @@
 - [x] Atalho Lançar Despesa no painel, salvando como saída no caixa
 - [x] Instalar aplicativo em Ajuda & Manual, com botão e passos por aparelho
 - [x] Sair sempre volta ao login, inclusive no Portal da Escola e na tela de erro
+- [x] Nova Entrega sem o campo Categoria (categoria fica para cadastros e relatórios)
+- [x] Relatório de Despesas com tipo Sintético ou Analítico e filtro de categoria

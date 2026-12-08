@@ -39,7 +39,6 @@ export const MANUAL: Secao[] = [
     { titulo: "Fazer uma nova entrega", passos: [
       "No Painel toque em Nova Entrega (ou Menu → Nova Entrega).",
       "Escolha o grupo escolar, se quiser filtrar, e a escola. Os grupos não limitam os produtos.",
-      "Use a categoria para filtrar frutas, legumes ou outros produtos, mantendo os preços do contrato da escola.",
       "Informe a quantidade de cada produto e adicione ao carrinho.",
       "Confira o total e toque em Salvar e imprimir.",
       "O comprovante numerado abre na tela para imprimir ou enviar.",
@@ -112,6 +111,7 @@ export const MANUAL: Secao[] = [
     { titulo: "Relatórios", passos: [
       "Menu → Relatórios e escolha o tipo (entregas por escola, produtos, saldo de contrato, fechamento etc.).",
       "Use os atalhos Hoje, Semana, Mês ou Mês anterior, ou escolha as datas.",
+      "Em Despesas, escolha Sintético (total por categoria) ou Analítico (todos os lançamentos, um por linha, com filtro de categoria).",
       "Toque em Gerar PDF ou Imprimir para o documento A4 com sua logo.",
     ] },
   ] },

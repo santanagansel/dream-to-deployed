@@ -8,20 +8,17 @@ import { todayISO } from "@/lib/access";
 import { useBrand } from "@/hooks/use-brand";
 import { deliveryMessage, waLink } from "@/lib/whatsapp";
 import { ComprovanteModal, type Receipt } from "@/components/comprovante";
-import { deliveredByProduct, exceedsContract, remainingQty, type ContractLine } from "@/lib/contracts";
-import { productsByCategory } from "@/lib/product-categories";
+import { deliveredByProduct, exceedsContract, productsForSchool, remainingQty, type ContractLine } from "@/lib/contracts";
 
 type G = { id: string; name: string };
 type S = G & { group_id: string | null; whatsapp?: string; cnpj?: string; city?: string };
-type P = G & { category_id: string | null; sale_price: number; cost_price: number; unit: string };
+type P = G & { sale_price: number; cost_price: number; unit: string };
 type Item = { product_id: string; product_name: string; quantity: number; unit_price: number; unit: string };
 const brl = (n: number) => `R$ ${n.toFixed(2).replace(".", ",")}`;
 const sel = "h-12 w-full rounded-xl border bg-background px-3";
 
 export function NovaEntrega() {
   const [groups, setGroups] = useState<G[]>([]);
-  const [categories, setCategories] = useState<G[]>([]);
-  const [categoryId, setCategoryId] = useState("");
   const [schools, setSchools] = useState<S[]>([]);
   const [products, setProducts] = useState<P[]>([]);
   const [date, setDate] = useState(todayISO());
@@ -41,13 +38,12 @@ export function NovaEntrega() {
     void Promise.all([
       supabase.from("groups").select("id,name").order("name"),
       supabase.from("schools").select("id,name,group_id,whatsapp,cnpj,city").order("name"),
-      supabase.from("products").select("id,name,category_id,sale_price,cost_price,unit").order("name"),
-      supabase.from("product_categories").select("id,name").order("name"),
-    ]).then(([g, s, p, c]) => { setGroups(g.data ?? []); setSchools(s.data ?? []); setProducts(p.data ?? []); setCategories(c.data ?? []); });
+      supabase.from("products").select("id,name,sale_price,cost_price,unit").order("name"),
+    ]).then(([g, s, p]) => { setGroups(g.data ?? []); setSchools(s.data ?? []); setProducts(p.data ?? []); });
   }, []);
 
   useEffect(() => {
-    setProductId(""); setCategoryId(""); setItems([]);
+    setProductId(""); setItems([]);
     if (!schoolId) { setContract([]); setDelivered({}); return; }
     void Promise.all([
       supabase.from("school_products").select("product_id,price,contracted_qty").eq("school_id", schoolId),
@@ -59,7 +55,7 @@ export function NovaEntrega() {
   }, [schoolId]);
 
   const fSchools = schools.filter((s) => !groupId || s.group_id === groupId);
-  const fProducts = productsByCategory(products, contract, categoryId);
+  const fProducts = productsForSchool(products, contract);
   const inCart = (id: string) => items.filter((i) => i.product_id === id).reduce((a, i) => a + i.quantity, 0);
   const balance = (id: string) => remainingQty(fProducts.find((p) => p.id === id)?.contracted ?? null, delivered[id] ?? 0, inCart(id));
   const chosen = fProducts.find((p) => p.id === productId);
@@ -116,10 +112,6 @@ export function NovaEntrega() {
           </select></label>
       </section>
       <section className="grid gap-3 rounded-3xl border bg-card p-5 print:hidden">
-        <label className="grid gap-1 text-sm font-semibold text-muted-foreground">Categoria
-          <select aria-label="Categoria" className={sel} value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setProductId(""); }}>
-            <option value="">Todas as categorias</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select></label>
         <label className="grid gap-1 text-sm font-semibold text-muted-foreground">Produto
           <select aria-label="Produto" className={sel} value={productId} onChange={(e) => setProductId(e.target.value)}>
             <option value="">Selecione</option>
