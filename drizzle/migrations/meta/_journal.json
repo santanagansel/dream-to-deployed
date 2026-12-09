@@ -141,6 +141,13 @@
       "when": 1796766440003,
       "tag": "0019_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796819235718,
+      "tag": "0020_app_links",
+      "breakpoints": true
     }
   ]
 }

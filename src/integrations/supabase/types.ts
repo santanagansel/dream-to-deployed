@@ -79,6 +79,37 @@ export type Database = {
         }
         Relationships: []
       }
+      app_links: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          id: string
+          title: string
+          url: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          title: string
+          url: string
+          version?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          title?: string
+          url?: string
+          version?: string
+        }
+        Relationships: []
+      }
       brand_settings: {
         Row: {
           address: string

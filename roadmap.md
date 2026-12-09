@@ -34,3 +34,4 @@
 - [x] Abas da Ajuda em laranja terracota, maiores e com ícones
 - [x] Relatórios: filtro de grupo em Escolas, de categoria em Produtos, e botão Voltar aos relatórios
 - [x] Atalhos do painel sem Estoque, relatórios de Lucro por Produto e por Escola, exportar relatórios para Excel, mural de comunicados do master
+- [x] Downloads de aplicativos por link do Google Drive, sem envio de arquivo

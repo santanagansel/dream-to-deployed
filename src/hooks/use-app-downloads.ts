@@ -5,7 +5,7 @@ export function useAppDownloads() {
   return useQuery({
     queryKey: ["app-downloads"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("app_downloads").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("app_links").select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
