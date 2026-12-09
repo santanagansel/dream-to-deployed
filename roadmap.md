@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Apresentar Portal da Escola no site com prévia ilustrativa e acesso pela mesma tela de login
 - [x] Cadastro, login, aprovação pelo master e vencimento
 - [x] Dashboard, menu, cadastros, Nova Entrega, Histórico
 - [x] Cupom térmico 80mm igual ao sistema original (print.html) + unidade nos produtos + logo embutida

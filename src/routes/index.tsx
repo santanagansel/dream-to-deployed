@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { waLink } from "@/lib/whatsapp";
 import { SiteGallery } from "@/components/site-gallery";
+import { SiteSchoolPortal } from "@/components/site-school-portal";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -67,6 +68,7 @@ function Home() {
           </div>
         </section>
         <SiteGallery />
+        <SiteSchoolPortal />
         <section className="bg-secondary">
           <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
             <h2 className="text-3xl font-bold text-heading">Uma rotina mais organizada.</h2>
