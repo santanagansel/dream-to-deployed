@@ -35,3 +35,5 @@
 - [x] Relatórios: filtro de grupo em Escolas, de categoria em Produtos, e botão Voltar aos relatórios
 - [x] Atalhos do painel sem Estoque, relatórios de Lucro por Produto e por Escola, exportar relatórios para Excel, mural de comunicados do master
 - [x] Downloads de aplicativos por link do Google Drive, sem envio de arquivo
+- [x] Comprovante enviado ao WhatsApp como imagem igual ao impresso
+- [x] Manual em PDF com as telas do sistema, baixado pela Ajuda

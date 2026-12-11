@@ -1,5 +1,9 @@
 import { useMemo, useState } from "react";
-import { Search, MessageCircle, BookOpen, PlayCircle, Download } from "lucide-react";
+import { Search, MessageCircle, BookOpen, PlayCircle, Download, FileDown } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { buildManualPdf } from "@/lib/manual-pdf";
+import { deliverFile } from "@/lib/invoice-pdf";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MANUAL } from "@/data/manual";
@@ -13,6 +17,12 @@ const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 
 export function Ajuda() {
   const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const baixarManual = async () => {
+    setBusy(true);
+    try { await deliverFile(await buildManualPdf(), "Manual-HortaNet.pdf"); } catch { toast.error("Não foi possível gerar o manual em PDF."); }
+    setBusy(false);
+  };
   const secoes = useMemo(() => {
     const t = norm(q.trim());
     if (!t) return MANUAL;
@@ -34,6 +44,9 @@ export function Ajuda() {
           <TabsTrigger value="downloads" className={tab}><Download className="size-4 shrink-0" /> Downloads</TabsTrigger>
         </TabsList>
         <TabsContent value="manual" className="space-y-5 pt-3">
+      <Button variant="highlight" className="h-12 w-full rounded-xl text-base font-bold" disabled={busy} onClick={() => void baixarManual()}>
+        <FileDown /> {busy ? "Gerando manual…" : "Baixar manual em PDF"}
+      </Button>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
         <Input aria-label="Buscar no manual" className="h-12 pl-10" placeholder="Buscar: fatura, impressora, contrato…" value={q} onChange={(e) => setQ(e.target.value)} />

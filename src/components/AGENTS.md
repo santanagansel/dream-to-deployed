@@ -8,3 +8,4 @@
 - Lucro por Produto / por Escola use `profitBy`/`profitLine` in src/lib/reports.ts (tested): sales = stored subtotals, cost = quantity × current product cost, same basis as Fechamento. Why: profit reports must agree with the closing.
 - Report Excel export goes through `buildReportXlsx` (src/lib/report-xlsx.ts, tested `xlsxCell`), fed by the same `ReportDoc` as screen and PDF; right-aligned columns become real numbers. Why: one data source for every output.
 - Comunicados: `public.announcements` (master writes, authenticated reads active); banner `Comunicados` in Painel, management in the Master tab; dismissal is per device. Why: master broadcasts, users only read.
+- Manual PDF: `buildManualPdf` (src/lib/manual-pdf.ts) renders `MANUAL` (src/data/manual.ts) with each topic's `tela` screenshot from real files in `public/manual/` (tested to exist); button in Ajuda. Why: one manual text for screen and PDF, and images must load on the self-hosted server.
