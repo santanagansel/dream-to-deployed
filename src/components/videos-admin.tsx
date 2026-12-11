@@ -8,12 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { VideoPlayer } from "@/components/aulas";
-import { groupVideos, VIDEO_CATEGORIES, videoEmbed, type TutorialVideo } from "@/lib/videos";
+import { groupVideos, VIDEO_CATEGORIES, videoEmbed, videoOrientation, type TutorialVideo, type VideoOrientation } from "@/lib/videos";
 import { deliverFile } from "@/lib/invoice-pdf";
 import { buildApresentacaoPdf } from "@/lib/apresentacao-pdf";
 
-type Form = Omit<TutorialVideo, "id"> & { id?: string };
-const empty: Form = { title: "", description: "", category: VIDEO_CATEGORIES[0], url: "", duration: "", sort_order: 0, active: true };
+type Form = Omit<TutorialVideo, "id" | "orientation"> & { id?: string; orientation: VideoOrientation };
+const empty: Form = { title: "", description: "", category: VIDEO_CATEGORIES[0], url: "", duration: "", sort_order: 0, active: true, orientation: "horizontal" };
 
 export function VideosAdmin() {
   const [list, setList] = useState<TutorialVideo[]>([]);
@@ -69,11 +69,15 @@ export function VideosAdmin() {
           {vids.map((v) => (
             <div key={v.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t py-2 first:border-t-0">
               <div className="min-w-0">
-                <p className="truncate font-medium">{v.sort_order}. {v.title} {!v.active && <Badge variant="secondary">Oculto</Badge>}</p>
+                <p className="truncate font-medium">
+                  {v.sort_order}. {v.title}{" "}
+                  {videoOrientation(v.orientation) === "vertical" && <Badge variant="outline">Vertical</Badge>}{" "}
+                  {!v.active && <Badge variant="secondary">Oculto</Badge>}
+                </p>
                 <p className="truncate text-xs text-muted-foreground">{v.duration} {v.url}</p>
               </div>
               <div className="flex shrink-0 gap-1">
-                <Button size="icon" variant="ghost" aria-label="Editar vídeo" onClick={() => setForm(v)}><Pencil /></Button>
+                <Button size="icon" variant="ghost" aria-label="Editar vídeo" onClick={() => setForm({ ...v, orientation: videoOrientation(v.orientation) })}><Pencil /></Button>
                 <Button size="icon" variant="ghost" aria-label="Excluir vídeo" onClick={() => remove(v)}><Trash2 className="text-destructive" /></Button>
               </div>
             </div>
@@ -87,7 +91,12 @@ export function VideosAdmin() {
             <div className="space-y-3">
               <div><Label htmlFor="v-title">Título</Label><Input id="v-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
               <div><Label htmlFor="v-url">Link do vídeo</Label><Input id="v-url" placeholder="https://youtu.be/..." value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} /></div>
-              {videoEmbed(form.url) && <VideoPlayer url={form.url} title={form.title} />}
+              <div><Label htmlFor="v-ori">Formato do vídeo</Label>
+                <select id="v-ori" className="h-10 w-full rounded-md border bg-background px-3" value={form.orientation} onChange={(e) => setForm({ ...form, orientation: videoOrientation(e.target.value) })}>
+                  <option value="horizontal">Horizontal (16:9 — Computador)</option>
+                  <option value="vertical">Vertical (9:16 — Celular)</option>
+                </select></div>
+              {videoEmbed(form.url) && <VideoPlayer url={form.url} title={form.title} orientation={form.orientation} />}
               <div><Label htmlFor="v-cat">Módulo</Label>
                 <select id="v-cat" className="h-10 w-full rounded-md border bg-background px-3" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                   {VIDEO_CATEGORIES.map((c) => <option key={c}>{c}</option>)}

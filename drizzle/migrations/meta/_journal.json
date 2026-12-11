@@ -148,6 +148,13 @@
       "when": 1796819235718,
       "tag": "0020_app_links",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797008680343,
+      "tag": "0021_tutorial_videos_orientation",
+      "breakpoints": true
     }
   ]
 }

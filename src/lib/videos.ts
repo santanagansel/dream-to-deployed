@@ -1,17 +1,20 @@
 export const VIDEO_CATEGORIES = ["Primeiros Passos", "Cadastros", "Entregas", "Histórico", "Estoque", "Financeiro", "Relatórios", "Portal da Escola", "Equipe"] as const;
+export type VideoOrientation = "horizontal" | "vertical";
 
 export type TutorialVideo = {
   id: string; title: string; description: string; category: string; url: string;
-  duration: string; sort_order: number; active: boolean;
+  duration: string; sort_order: number; active: boolean; orientation?: VideoOrientation;
 };
+
+export const videoOrientation = (o?: string | null): VideoOrientation => (o === "vertical" ? "vertical" : "horizontal");
 
 /** Converte links do YouTube, Vimeo ou arquivo direto em endereço de player. */
 export function videoEmbed(url: string): { kind: "youtube" | "vimeo" | "file"; src: string; thumb: string | null } | null {
   const u = url.trim();
   const yt = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   if (yt) return { kind: "youtube", src: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0`, thumb: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` };
-  const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vm) return { kind: "vimeo", src: `https://player.vimeo.com/video/${vm[1]}`, thumb: null };
+  const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-f0-9]+))?/i);
+  if (vm) return { kind: "vimeo", src: `https://player.vimeo.com/video/${vm[1]}${vm[2] ? `?h=${vm[2]}` : ""}`, thumb: null };
   if (/^https?:\/\/.+\.(mp4|webm|ogg)(\?.*)?$/i.test(u)) return { kind: "file", src: u, thumb: null };
   return null;
 }

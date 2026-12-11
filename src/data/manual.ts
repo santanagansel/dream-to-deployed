@@ -74,9 +74,9 @@ export const MANUAL: Secao[] = [
     ], dica: "No Android, instale o aplicativo/serviço de impressão da sua impressora para que ela apareça na lista." },
     { titulo: "Enviar cópia pelo WhatsApp", tela: "whatsapp", passos: [
       "Ative o WhatsApp em Minha Marca e cadastre o número da escola.",
-      "No comprovante, toque em WhatsApp: o sistema gera a imagem do comprovante, igual ao impresso.",
-      "No celular, escolha o WhatsApp na janela de compartilhar e selecione a conversa da escola.",
-      "No computador, a imagem é baixada e a conversa da escola abre: anexe a imagem e envie.",
+      "No comprovante, toque em WhatsApp: o sistema abre direto a conversa oficial da escola cadastrada.",
+      "A mensagem já vai preenchida com os produtos entregues, o total e o link do Portal da Escola.",
+      "Confira e toque em enviar para a escola acompanhar o comprovante detalhado e o saldo do contrato.",
     ] },
     { titulo: "Histórico: consultar, reimprimir e excluir", tela: "historico", passos: [
       "Menu → Histórico. Filtre por período e escola.",

@@ -818,6 +818,7 @@ export type Database = {
           description: string
           duration: string
           id: string
+          orientation: string
           sort_order: number
           title: string
           url: string
@@ -830,6 +831,7 @@ export type Database = {
           description?: string
           duration?: string
           id?: string
+          orientation?: string
           sort_order?: number
           title: string
           url: string
@@ -841,6 +843,7 @@ export type Database = {
           description?: string
           duration?: string
           id?: string
+          orientation?: string
           sort_order?: number
           title?: string
           url?: string

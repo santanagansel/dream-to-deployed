@@ -2,13 +2,16 @@ import { useEffect, useState } from "react";
 import { PlayCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { groupVideos, videoEmbed, type TutorialVideo } from "@/lib/videos";
+import { groupVideos, videoEmbed, videoOrientation, type TutorialVideo, type VideoOrientation } from "@/lib/videos";
 
-export function VideoPlayer({ url, title }: { url: string; title: string }) {
+export function VideoPlayer({ url, title, orientation = "horizontal" }: { url: string; title: string; orientation?: VideoOrientation }) {
   const e = videoEmbed(url);
   if (!e) return <p className="text-sm text-destructive">Link de vídeo inválido.</p>;
+  const box = videoOrientation(orientation) === "vertical"
+    ? "mx-auto aspect-[9/16] h-[70dvh] max-h-[640px] max-w-full overflow-hidden rounded-xl bg-black"
+    : "aspect-video w-full overflow-hidden rounded-xl bg-black";
   return (
-    <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+    <div className={box}>
       {e.kind === "file"
         ? <video src={e.src} controls className="size-full" />
         : <iframe src={e.src} title={title} className="size-full" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />}
@@ -53,9 +56,9 @@ export function Aulas({ standalone = false }: { standalone?: boolean }) {
         </div>
       ))}
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className={videoOrientation(open?.orientation) === "vertical" ? "max-w-md" : "max-w-3xl"}>
           <DialogHeader><DialogTitle>{open?.title}</DialogTitle></DialogHeader>
-          {open && <VideoPlayer url={open.url} title={open.title} />}
+          {open && <VideoPlayer url={open.url} title={open.title} orientation={videoOrientation(open.orientation)} />}
           {open?.description && <p className="text-sm text-muted-foreground">{open.description}</p>}
         </DialogContent>
       </Dialog>

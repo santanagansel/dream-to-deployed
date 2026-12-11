@@ -9,15 +9,22 @@ import { SiteSchoolPortal } from "@/components/site-school-portal";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "HortaNet — Gestão de hortifrúti e entregas escolares" },
-    { name: "description", content: "Contratos por escola, entregas, comprovantes, faturas em PDF, estoque e financeiro. Conheça o HortaNet e simplifique sua rotina." },
-    { property: "og:title", content: "HortaNet — Do plantio à entrega, tudo sob controle" },
-    { property: "og:description", content: "Gestão de hortifrúti e entregas escolares, no celular ou computador. Conheça os recursos do HortaNet." },
+    { title: "HortaNet — Gestão para Agricultura Familiar e entregas no PNAE" },
+    { name: "description", content: "Sistema para produtores da Agricultura Familiar, cooperativas e fornecedores do PNAE. Contratos por escola, entregas, comprovantes, faturas em PDF e financeiro." },
+    { property: "og:title", content: "HortaNet — Gestão para Agricultura Familiar e PNAE" },
+    { property: "og:description", content: "Organize contratos de merenda escolar, entregas do PNAE, comprovantes, faturas em PDF e Portal da Escola em um só lugar." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Home,
 });
+
+const applications = [
+  { title: "Chamadas públicas do PNAE", text: "Acompanhe o contrato de cada escola municipal ou estadual e o saldo exato de cada produto para entregar no prazo, sem ultrapassar nem deixar cotas sobrando." },
+  { title: "Produtores da Agricultura Familiar", text: "Registre as entregas no celular direto na roça ou no caminhão, imprima o comprovante para assinatura e envie o resumo no WhatsApp oficial da escola." },
+  { title: "Cooperativas e associações", text: "Centralize produtos, preços por contrato escolar, equipe de entregadores, estoque e fechamento financeiro mensal em um único sistema." },
+  { title: "Prestação de contas sem papelada", text: "Gere faturas A4 consolidadas em PDF para secretarias e nutricionistas e libere o Portal da Escola para conferência de entregas e saldos." },
+];
 
 const resources = [
   { icon: ClipboardList, title: "Contratos por escola", text: "Produtos, preços e quantidades próprios para cada escola, com acompanhamento do saldo contratado." },
@@ -45,10 +52,10 @@ function Home() {
           <img src="/hortanet-hortifruti.jpg" alt="Hortifrúti fresco organizado para distribuição" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" />
           <div className="site-hero-shade absolute inset-0 -z-10" />
           <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 py-14 sm:px-8 sm:py-20">
-            <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-site-on-hero"><Leaf className="size-4" /> Gestão de hortifrúti e entregas escolares</p>
+            <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-site-on-hero"><Leaf className="size-4" /> Agricultura Familiar · Entregas no PNAE</p>
             <h1 className="text-5xl font-bold leading-tight text-site-on-hero sm:text-7xl">HortaNet</h1>
-            <p className="mt-5 max-w-xl text-2xl font-medium leading-snug text-site-on-hero sm:text-4xl">Do plantio à entrega,<br className="hidden sm:block" /> tudo sob controle.</p>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-site-on-hero/90 sm:text-lg">Contratos, entregas e financeiro em um só lugar. Mais organização para quem produz e abastece escolas, menos complicação na rotina.</p>
+            <p className="mt-5 max-w-xl text-2xl font-medium leading-snug text-site-on-hero sm:text-4xl">Do plantio à entrega na escola,<br className="hidden sm:block" /> tudo sob controle.</p>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-site-on-hero/90 sm:text-lg">Feito sob medida para produtores da Agricultura Familiar, cooperativas e associações que fornecem hortifrúti para a merenda escolar e chamadas públicas do PNAE.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="highlight" className="h-12 px-6 text-base"><Link to={destination}>{session ? "Abrir meu painel" : "Acessar sistema"}<ArrowRight /></Link></Button>
               {contact && <Button asChild variant="outline" className="h-12 border-site-on-hero/50 bg-transparent px-6 text-base text-site-on-hero hover:bg-site-on-hero/10 hover:text-site-on-hero"><a href={contact} target="_blank" rel="noopener noreferrer"><MessageCircle />Falar no WhatsApp</a></Button>}
@@ -57,7 +64,17 @@ function Home() {
         </section>
         <section className="border-b border-border bg-card">
           <div className="mx-auto grid max-w-6xl gap-4 px-5 py-6 text-sm font-medium sm:grid-cols-3 sm:px-8">
-            {["Produtos e preços por escola", "Comprovantes e faturas em PDF", "No celular e no computador"].map(item => <p key={item} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" />{item}</p>)}
+            {["Feito para Agricultura Familiar e PNAE", "Controle de cotas e contratos por escola", "Comprovantes, faturas e Portal da Escola"].map(item => <p key={item} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" />{item}</p>)}
+          </div>
+        </section>
+        <section className="bg-secondary">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+            <p className="text-sm font-semibold uppercase text-highlight">Para que serve e onde aplicar</p>
+            <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight text-heading sm:text-4xl">Pensado para quem abastece a merenda escolar pelo PNAE.</h2>
+            <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">O HortaNet organiza a rotina de quem produz e entrega alimentos na rede pública de ensino, reduzindo erros nas entregas e facilitando a prestação de contas.</p>
+            <div className="mt-9 grid gap-8 sm:grid-cols-2">
+              {applications.map(({ title, text }) => <article key={title} className="border-t border-border pt-5"><h3 className="text-lg font-semibold text-heading">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
+            </div>
           </div>
         </section>
         <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">

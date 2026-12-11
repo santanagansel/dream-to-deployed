@@ -36,7 +36,7 @@ use the editor.
 - Every business-data table has an owner `user_id uuid not null default auth.uid()` with RLS `user_id = public.tenant_id()` (owner id, or the owner of a team member) for all operations, default `public.tenant_id()`. Why: each tenant sees only its own data; team members share the owner's.
 - Email confirmation is off (auto-confirm); access is granted only by master approval. Why: the user chose master approval as the only gate.
 - Each user's brand (company data + logo) lives in `public.brand_settings` (one row per user_id) and private bucket `logos` under `<user_id>/`; read via `src/hooks/use-brand.ts` and printed on delivery receipts. Why: per-tenant branding on prints.
-- WhatsApp copy of a delivery is the receipt image (`src/lib/receipt-image.ts`, tested): share the file, else download + the school's `wa.me` chat; only when brand `whatsapp_enabled`. Why: the school must see the printed layout; no Business API.
+- WhatsApp delivery copy is a direct `wa.me` text (`src/lib/whatsapp.ts`, tested) to the school's number with Portal link when `whatsapp_enabled`. Why: avoids wrong recipient.
 - Delivery history filtering and deletion live in `src/lib/delivery-history.ts`; delete only the parent delivery under owner RLS and rely on the existing FK cascade for its items. Why: one atomic deletion avoids orphan items and partial removals.
 - Financeiro: `invoices` group deliveries via `deliveries.invoice_id`; `cash_entries` hold entradas/saídas. Multi-row changes go through SECURITY INVOKER RPCs (`create_invoice`, `pay_invoice`, `unpay_invoice`, `delete_cash_entry`) so they stay atomic under owner RLS; totals/consolidation in `src/lib/financeiro.ts` (tested). Why: mirrors the original server.js transactions.
 - Minha Equipe: `team_members(member_id, owner_id)`; members are created/removed only by `src/lib/team.functions.ts` (admin client, caller must not be a member). Members inherit the owner's access via RPC `tenant_access`. Never trust user metadata for team links. Why: prevents joining another tenant at signup.
@@ -59,4 +59,4 @@ use the editor.
 
 - Subscriptions: `profiles.monthly_fee/phone`, master-only `subscription_payments`; payment + renewal via RPC `register_subscription_payment`; bonus/renew/warning/summary rules in `src/lib/subscriptions.ts` (tested). Why: one atomic renewal and one rule for master screen and user warning.
 - Portal da Escola: `school_accounts` logins managed only by `src/lib/school-portal.functions.ts`; portal data via admin `getSchoolPortal` scoped to the caller's school (no costs). Why: schools see only their own data without opening tenant RLS.
-- Videos: `tutorial_videos` (master writes), `videos.ts` links; `/aulas` reuses Aulas/VideosAdmin. Why: shared UI and external hosting spare VPS.
+- Videos: `tutorial_videos` (`orientation` horizontal/vertical, master writes), `videos.ts`; `/aulas` reuses Aulas/VideosAdmin (16:9 or 9:16). Why: phone videos and shared UI.

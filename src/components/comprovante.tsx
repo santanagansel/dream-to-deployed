@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { MessageCircle, Printer, X } from "lucide-react";
 import type { BrandData } from "@/hooks/use-brand";
-import { chatOnly, couponPng, downloadBlob, receiptFileName, sendReceiptImage } from "@/lib/receipt-image";
 
 export type Receipt = {
   order_number: number | null; label?: string; date: string; school: string; school_cnpj: string; school_city: string;
@@ -70,25 +68,11 @@ export function ComprovanteModal({ r, brand, logoUrl, waUrl, onClose, autoPrint 
     if (autoPrint) setTimeout(() => window.print(), 600);
     return () => document.body.classList.remove("printing-receipt");
   }, [autoPrint]);
-  const [sending, setSending] = useState(false);
-  async function sendImage() {
-    const el = document.getElementById("coupon");
-    if (!el || !waUrl) return;
-    setSending(true);
-    try {
-      const how = await sendReceiptImage(await couponPng(el), receiptFileName(r.order_number), navigator, downloadBlob);
-      if (how === "downloaded") {
-        toast.success("Imagem do comprovante baixada. Anexe-a na conversa do WhatsApp.", { duration: 8000 });
-        window.open(chatOnly(waUrl), "_blank", "noopener");
-      }
-    } catch { toast.error("Não foi possível gerar a imagem do comprovante."); }
-    setSending(false);
-  }
   return createPortal(
     <div id="receipt-root" className="fixed inset-0 z-50 overflow-y-auto bg-muted print:static print:bg-white">
       <div className="sticky top-0 flex flex-wrap justify-center gap-3 bg-card p-3 shadow-sm print:hidden">
         <button type="button" onClick={() => window.print()} className="flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground"><Printer className="size-5" /> IMPRIMIR</button>
-        {waUrl && <button type="button" disabled={sending} onClick={() => void sendImage()} className="flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 font-bold text-white disabled:opacity-60"><MessageCircle className="size-5" /> {sending ? "GERANDO…" : "WHATSAPP"}</button>}
+        {waUrl && <a href={waUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 font-bold text-white"><MessageCircle className="size-5" /> WHATSAPP</a>}
         <button type="button" onClick={onClose} className="flex items-center gap-2 rounded-xl bg-neutral-500 px-5 py-3 font-bold text-white"><X className="size-5" /> FECHAR</button>
       </div>
       <div className="p-4 print:p-0"><ComprovanteView r={r} brand={brand} logoUrl={logoUrl} /></div>
