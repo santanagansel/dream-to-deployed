@@ -155,6 +155,13 @@
       "when": 1797008680343,
       "tag": "0021_tutorial_videos_orientation",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797890077382,
+      "tag": "0022_invoice_fiscal_note",
+      "breakpoints": true
     }
   ]
 }

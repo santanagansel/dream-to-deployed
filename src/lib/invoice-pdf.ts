@@ -3,6 +3,7 @@ import type { BrandData } from "@/hooks/use-brand";
 export type InvoiceDoc = {
   number: number; date: string; period_start: string | null; period_end: string | null;
   school: string; school_cnpj: string; school_address: string; school_city: string;
+  fiscal_note_number?: string | null;
   items: { product_name: string; quantity: number; unit_price: number; unit?: string }[];
 };
 
@@ -50,6 +51,11 @@ export async function buildInvoicePdf(d: InvoiceDoc, brand: BrandData, logoUrl: 
   pdf.setFontSize(11).setTextColor(...c.ink).text(`Nº ${number}`, right, 37, { align: "right" });
   pdf.setFont("helvetica", "normal").setFontSize(9).setTextColor(...c.muted).text(`Emissão: ${brDate(d.date)}`, right, 43, { align: "right" });
   let y = 53;
+  if (d.fiscal_note_number) {
+    const lines: string[] = pdf.splitTextToSize(`Nota Fiscal: ${d.fiscal_note_number}`, width);
+    pdf.setFontSize(10).setTextColor(...c.ink).text(lines, M, y);
+    y += lines.length * 5 + 4;
+  }
   if (d.period_start) {
     pdf.setFontSize(9).text(`Período de fornecimento: ${brDate(d.period_start)} a ${brDate(d.period_end)}`, M, y);
     y += 9;

@@ -137,7 +137,8 @@ export function PortalEscola() {
             </div>
             {invs.length === 0 && <Empty text="Nenhuma fatura neste filtro." />}
             {invs.map((v) => (
-              <button key={v.id} type="button" onClick={() => setInvoice({ number: v.number, date: v.issue_date, period_start: v.period_start, period_end: v.period_end, ...base, school_address: school.address, items: consolidateItems(v.items) })}
+              <section key={v.id} className="overflow-hidden rounded-xl bg-card shadow-sm">
+              <button type="button" onClick={() => setInvoice({ number: v.number, date: v.issue_date, period_start: v.period_start, period_end: v.period_end, fiscal_note_number: v.fiscal_note_number, ...base, school_address: school.address, items: consolidateItems(v.items) })}
                 className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card p-3 text-left shadow-sm transition hover:ring-2 hover:ring-primary/30">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><FileText className="size-5" /></span>
                 <span className="min-w-0">
@@ -148,9 +149,21 @@ export function PortalEscola() {
                   <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${isPaid(v) ? "bg-primary/15 text-primary" : "bg-highlight/15 text-highlight"}`}>
                     {isPaid(v) ? `Paga em ${brDate(v.paid_at)}` : "Aguardando pagamento"}
                   </span>
+                  {isPaid(v) && v.fiscal_note_number && <span className="mt-1 block text-sm font-semibold text-primary wrap-anywhere">Nota Fiscal: {v.fiscal_note_number}</span>}
                 </span>
                 <span className="shrink-0 text-right"><span className="block font-bold">{money(v.total)}</span><span className="text-xs text-primary">Ver PDF</span></span>
               </button>
+              <details className="border-t px-3 py-2">
+                <summary className="cursor-pointer text-sm font-semibold text-primary">Comprovantes vinculados ({v.deliveries.length})</summary>
+                <p className="my-2 text-xs text-muted-foreground">O comprovante mostra a entrega completa. Uma entrega pode ter produtos em mais de uma fatura.</p>
+                {v.deliveries.length === 0 && <p className="text-sm text-muted-foreground">Nenhum comprovante vinculado.</p>}
+                {v.deliveries.map((d) => <button key={d.id} type="button" onClick={() => setReceipt({ ...base, order_number: d.order_number, date: d.date, items: d.items })}
+                  className="my-2 grid w-full grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-lg border p-3 text-left">
+                  <span className="min-w-0"><span className="block font-semibold">Pedido #{String(d.order_number).padStart(5, "0")}</span><span className="block text-xs text-muted-foreground">{brDate(d.date)} · {d.items.length} produtos · Entrega: {money(d.total)}</span></span>
+                  <span className="self-center text-xs font-semibold text-primary">Ver comprovante</span>
+                </button>)}
+              </details>
+              </section>
             ))}
           </TabsContent>
           <TabsContent value="contrato" className="mt-4 space-y-3">

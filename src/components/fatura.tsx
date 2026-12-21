@@ -50,6 +50,7 @@ export function FaturaModal({ d, brand, logoUrl, onClose }: { d: InvoiceDoc; bra
             </div>
           </header>
           {d.period_start && <p className="mb-6 text-xs text-invoice-muted">Período de fornecimento: {brDate(d.period_start)} a {brDate(d.period_end)}</p>}
+          {d.fiscal_note_number && <p className="mb-6 text-sm font-bold text-invoice-primary wrap-anywhere">Nota Fiscal: {d.fiscal_note_number}</p>}
           <div className="invoice-parties mb-6 grid grid-cols-1 gap-5 border-b border-invoice-line pb-6 sm:grid-cols-2">
             <Party title="Emitente" name={brand.company_name || "HortaNet"} lines={[brand.cnpj && `CNPJ: ${brand.cnpj}`, brand.address, brand.city, brand.company_email, brand.phone]} />
             <Party title="Destinatário" name={d.school} lines={[d.school_cnpj && `CNPJ: ${d.school_cnpj}`, d.school_address, d.school_city]} />

@@ -384,6 +384,7 @@ export type Database = {
       invoices: {
         Row: {
           created_at: string
+          fiscal_note_number: string | null
           id: string
           invoice_number: number
           issue_date: string
@@ -400,6 +401,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          fiscal_note_number?: string | null
           id?: string
           invoice_number?: number
           issue_date?: string
@@ -415,6 +417,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          fiscal_note_number?: string | null
           id?: string
           invoice_number?: number
           issue_date?: string
@@ -915,6 +918,15 @@ export type Database = {
       }
       pay_invoice: {
         Args: { _invoice_id: string; _method: string; _paid_at: string }
+        Returns: undefined
+      }
+      pay_invoice_with_note: {
+        Args: {
+          _fiscal_note_number: string
+          _invoice_id: string
+          _method: string
+          _paid_at: string
+        }
         Returns: undefined
       }
       register_subscription_payment: {

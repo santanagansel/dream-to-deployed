@@ -23,7 +23,7 @@ type School = { id: string; name: string };
 type Invoice = {
   id: string; invoice_number: number; school_id: string | null; school_name: string; issue_date: string;
   period_start: string | null; period_end: string | null; total: number; status: string;
-  paid_at: string | null; payment_method: string | null;
+  paid_at: string | null; payment_method: string | null; fiscal_note_number: string | null;
   schools: { cnpj: string; city: string; address: string } | null;
 };
 
@@ -202,7 +202,7 @@ function EditInvoice({ inv, onClose, onSaved }: { inv: Invoice; onClose: () => v
 function useInvoices(status: string, school: string) {
   const [rows, setRows] = useState<Invoice[] | null>(null);
   const load = useCallback(async () => {
-    let q = supabase.from("invoices").select("id, invoice_number, school_id, school_name, issue_date, period_start, period_end, total, status, paid_at, payment_method, schools(cnpj, city, address)")
+    let q = supabase.from("invoices").select("id, invoice_number, school_id, school_name, issue_date, period_start, period_end, total, status, paid_at, payment_method, fiscal_note_number, schools(cnpj, city, address)")
       .order("invoice_number", { ascending: false });
     if (status) q = q.eq("status", status);
     if (school) q = q.eq("school_id", school);
@@ -221,7 +221,7 @@ function usePrintInvoice() {
     const { data, error } = await supabase.from("delivery_items").select("product_name, quantity, unit_price, unit").eq("invoice_id", inv.id);
     if (error) { toast.error("Não foi possível abrir a fatura."); return; }
     setR({
-      number: inv.invoice_number, date: inv.issue_date, period_start: inv.period_start, period_end: inv.period_end,
+      number: inv.invoice_number, date: inv.issue_date, period_start: inv.period_start, period_end: inv.period_end, fiscal_note_number: inv.fiscal_note_number,
       school: inv.school_name, school_cnpj: inv.schools?.cnpj ?? "", school_city: inv.schools?.city ?? "", school_address: inv.schools?.address ?? "",
       items: consolidateItems((data ?? []).map((i) => ({ product_name: i.product_name, quantity: Number(i.quantity), unit_price: Number(i.unit_price), unit: i.unit }))),
     });
@@ -240,6 +240,7 @@ function InvoiceCard({ inv, children }: { inv: Invoice; children: ReactNode }) {
           <p className="text-sm text-muted-foreground">Fatura {invNo(inv.invoice_number)} · {br(inv.issue_date)}</p>
           {inv.period_start && <p className="text-xs text-muted-foreground">Período {br(inv.period_start)} a {br(inv.period_end)}</p>}
           {paid && <p className="text-xs text-primary">Pago em {br(inv.paid_at)} · {inv.payment_method}</p>}
+          {paid && inv.fiscal_note_number && <p className="text-sm font-semibold text-primary wrap-anywhere">Nota Fiscal: {inv.fiscal_note_number}</p>}
         </div>
         <div className="text-right">
           <p className="text-lg font-black">{brl(inv.total)}</p>
@@ -258,14 +259,18 @@ export function Faturas() {
   const [paying, setPaying] = useState<Invoice | null>(null);
   const [payDate, setPayDate] = useState(today());
   const [method, setMethod] = useState("Dinheiro");
+  const [fiscalNote, setFiscalNote] = useState("");
+  const [payBusy, setPayBusy] = useState(false);
   const [removing, setRemoving] = useState<Invoice | null>(null);
   const [editing, setEditing] = useState<Invoice | null>(null);
 
   async function pay() {
-    if (!paying) return;
-    const { error } = await supabase.rpc("pay_invoice", { _invoice_id: paying.id, _paid_at: payDate, _method: method });
-    if (error) toast.error("Não foi possível registrar o recebimento.");
-    else toast.success("Recebimento confirmado e lançado no caixa!");
+    if (!paying || payBusy) return;
+    setPayBusy(true);
+    const { error } = await supabase.rpc("pay_invoice_with_note", { _invoice_id: paying.id, _paid_at: payDate, _method: method, _fiscal_note_number: fiscalNote.trim() });
+    setPayBusy(false);
+    if (error) { toast.error("Não foi possível registrar o recebimento. Confira os dados e tente novamente."); return; }
+    toast.success("Recebimento confirmado e lançado no caixa!");
     setPaying(null); void load();
   }
   async function remove() {
@@ -293,7 +298,7 @@ export function Faturas() {
       {rows?.map((inv) => (
         <InvoiceCard key={inv.id} inv={inv}>
           <Button variant="outline" size="sm" onClick={() => void print.open(inv)}><Printer className="size-4" /> Imprimir</Button>
-          {inv.status === "pendente" && <Button size="sm" onClick={() => { setPaying(inv); setPayDate(today()); setMethod("Dinheiro"); }}><CheckCircle2 className="size-4" /> Receber</Button>}
+          {inv.status === "pendente" && <Button size="sm" onClick={() => { setPaying(inv); setPayDate(today()); setMethod("Dinheiro"); setFiscalNote(""); }}><CheckCircle2 className="size-4" /> Receber</Button>}
           {inv.status === "pendente" && <Button variant="outline" size="sm" onClick={() => setEditing(inv)}><Pencil className="size-4" /> Editar</Button>}
           {canDeleteInvoice(inv.status) && <Button variant="outline" size="sm" className="text-destructive" onClick={() => setRemoving(inv)}><Trash2 className="size-4" /> Excluir</Button>}
         </InvoiceCard>
@@ -303,10 +308,11 @@ export function Faturas() {
           <DialogHeader><DialogTitle>Receber fatura {paying && invNo(paying.invoice_number)}</DialogTitle></DialogHeader>
           <p className="text-2xl font-black text-heading">{paying && brl(paying.total)}</p>
           <div><Label>Data do pagamento</Label><Input aria-label="Data do pagamento" type="date" className="h-12" value={payDate} onChange={(e) => setPayDate(e.target.value)} /></div>
+          <div><Label htmlFor="fiscal-note">Número da Nota Fiscal</Label><Input id="fiscal-note" className="h-12" maxLength={80} placeholder="Ex.: NF-e 003.120" value={fiscalNote} onChange={(e) => setFiscalNote(e.target.value)} /><p className="mt-1 text-xs text-muted-foreground">Opcional. A nota será vinculada a esta fatura e exibida para a escola.</p></div>
           <div><Label>Forma de pagamento</Label>
             <select aria-label="Forma de pagamento" className={sel} value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
           </div>
-          <DialogFooter><Button className="h-12 w-full font-bold uppercase" disabled={!payDate} onClick={() => void pay()}>Confirmar recebimento</Button></DialogFooter>
+          <DialogFooter><Button className="h-12 w-full font-bold uppercase" disabled={!payDate || payBusy} onClick={() => void pay()}>{payBusy ? "Registrando…" : "Confirmar recebimento"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Confirm open={!!removing} title="Excluir fatura?" action="Excluir"

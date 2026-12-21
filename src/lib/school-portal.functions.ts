@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { invoiceDeliveries } from "@/lib/school-portal";
 
 /** Owner (tenant) of the caller: a team member acts for their owner. School accounts own nothing. */
 async function tenantOf(userId: string, schoolId?: string) {
@@ -96,11 +97,12 @@ export const getSchoolPortal = createServerFn({ method: "GET" })
       admin.from("brand_settings").select("company_name,slogan,cnpj,company_email,phone,courier_phone,courier_email,address,city,logo_path").eq("user_id", owner).maybeSingle(),
       admin.from("deliveries").select("id,order_number,delivery_date,total,delivery_items(product_id,product_name,quantity,unit_price,unit,invoice_id)")
         .eq("school_id", sid).eq("user_id", owner).order("delivery_date", { ascending: false }).order("order_number", { ascending: false }),
-      admin.from("invoices").select("id,invoice_number,issue_date,period_start,period_end,total,status,paid_at")
+      admin.from("invoices").select("id,invoice_number,issue_date,period_start,period_end,total,status,paid_at,fiscal_note_number")
         .eq("school_id", sid).eq("user_id", owner).order("invoice_number", { ascending: false }),
       admin.from("school_products").select("product_id,contracted_qty,price,products(name,unit)").eq("school_id", sid).eq("user_id", owner),
     ]);
     if (school.error || !school.data) return { ok: false as const, error: "Escola não encontrada." };
+    if (deliveries.error || invoices.error || contract.error) return { ok: false as const, error: "Não foi possível carregar os dados da escola. Tente novamente." };
     let logo: string | null = null;
     if (brand.data?.logo_path) {
       const { data: blob } = await admin.storage.from("logos").download(brand.data.logo_path);
@@ -125,7 +127,9 @@ export const getSchoolPortal = createServerFn({ method: "GET" })
       deliveries: dels.map((d) => ({ ...d, items: d.items.map(({ product_id: _p, invoice_id: _i, ...rest }) => rest) })),
       invoices: (invoices.data ?? []).map((v) => ({
         id: v.id, number: num(v.invoice_number), issue_date: v.issue_date, period_start: v.period_start, period_end: v.period_end,
-        total: num(v.total), status: v.status, paid_at: v.paid_at,
+        total: num(v.total), status: v.status, paid_at: v.paid_at, fiscal_note_number: v.fiscal_note_number,
+        deliveries: invoiceDeliveries(dels, v.id).map((d) => ({ id: d.id, order_number: d.order_number, date: d.date, total: d.total,
+          items: d.items.map(({ product_id: _p, invoice_id: _i, ...rest }) => rest) })),
         items: items.filter((i) => i.invoice_id === v.id).map(({ product_name, quantity, unit_price, unit }) => ({ product_name, quantity, unit_price, unit })),
       })),
       contract: (contract.data ?? []).map((c) => {

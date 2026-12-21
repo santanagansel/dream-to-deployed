@@ -40,3 +40,6 @@
 - [x] Vídeos de treinamento com opção Vertical (9:16) e Horizontal (16:9) no cadastro e player
 - [x] Site institucional destacando Agricultura Familiar, PNAE e onde aplicar o HortaNet
 - [x] WhatsApp de entrega em texto direto para o número oficial da escola com link do Portal da Escola
+
+- [x] Vincular nota fiscal ao recebimento, Caixa e documento da fatura
+- [x] Mostrar comprovantes vinculados às faturas no Portal da Escola e verificar os fluxos
