@@ -43,3 +43,4 @@
 
 - [x] Vincular nota fiscal ao recebimento, Caixa e documento da fatura
 - [x] Mostrar comprovantes vinculados às faturas no Portal da Escola e verificar os fluxos
+- [x] Abrir os relatórios da escola para conferência antes de imprimir ou compartilhar, e verificar no celular e computador

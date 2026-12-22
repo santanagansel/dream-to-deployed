@@ -220,6 +220,12 @@
   #report-doc tr { break-inside: avoid; }
 }
 @page relatorio { size: A4; margin: 12mm; }
+@media print {
+  body.printing-school-report > * { display: none !important; }
+  body.printing-school-report #school-report-root { display: block !important; position: static !important; transform: none !important; }
+  body.printing-school-report > #school-report-root { display: block !important; }
+  body.printing-school-report { background: var(--color-invoice-paper); }
+}
 #report-doc tbody tr:nth-child(even) { background: var(--color-invoice-soft); }
 
 .hortanet-site { letter-spacing: 0; }

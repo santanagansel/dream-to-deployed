@@ -8,9 +8,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { getSchoolPortal } from "@/lib/school-portal.functions";
 import { filterInvoices, isPaid, portalSummary, type InvoiceFilter } from "@/lib/school-portal";
 import { consolidateItems, monthLabel, shiftMonth } from "@/lib/financeiro";
-import { buildReportPdf, reportFileName, type ReportDoc } from "@/lib/report-pdf";
-import { toast } from "sonner";
-import { brDate, deliverFile, money, type InvoiceDoc } from "@/lib/invoice-pdf";
+import type { ReportDoc } from "@/lib/report-pdf";
+import { brDate, money, type InvoiceDoc } from "@/lib/invoice-pdf";
+import { SchoolReport } from "@/components/school-report";
 import { ComprovanteModal, formatReceiptQuantity, type Receipt } from "@/components/comprovante";
 import { FaturaModal } from "@/components/fatura";
 import { BrandLogo } from "@/components/brand";
@@ -31,7 +31,7 @@ export function PortalEscola() {
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [invoice, setInvoice] = useState<InvoiceDoc | null>(null);
   const [month, setMonth] = useState(() => new Date().toLocaleDateString("sv-SE").slice(0, 7));
-  const [pdfBusy, setPdfBusy] = useState(false);
+  const [report, setReport] = useState<ReportDoc | null>(null);
   const data = q.data?.ok ? q.data : null;
   const sum = useMemo(() => data ? portalSummary(data.deliveries, data.invoices) : null, [data]);
 
@@ -49,21 +49,15 @@ export function PortalEscola() {
   const invs = filterInvoices(data.invoices, filter).filter((v) => inMonth(v.issue_date));
   const period = month === "todos" ? "Todos os meses" : monthLabel(month);
   const delTotal = Math.round(dels.reduce((a, d) => a + d.total, 0) * 100) / 100;
-  async function pdf(doc: ReportDoc) {
-    setPdfBusy(true);
-    try { await deliverFile(await buildReportPdf(doc, data!.brand, data!.logo), reportFileName(doc)); }
-    catch { toast.error("Não foi possível gerar o PDF."); }
-    finally { setPdfBusy(false); }
-  }
   const who = `Escola: ${data.school.name}${data.school.cnpj ? ` • CNPJ ${data.school.cnpj}` : ""}${data.school.city ? ` • ${data.school.city}` : ""}`;
-  const deliveriesPdf = () => pdf({
+  const deliveriesPdf = () => setReport({
     title: "Relatório de Entregas", filters: `${who}\nPeríodo: ${period}`,
     kpis: [{ label: "Entregas", value: String(dels.length) }, { label: "Valor entregue", value: money(delTotal) }],
     head: ["Data", "Pedido", "Itens", "Valor"], align: ["left", "left", "right", "right"],
     rows: dels.map((d) => [brDate(d.date), `#${String(d.order_number).padStart(5, "0")}`, d.items.length, money(d.total)]),
     foot: ["", "Total", "", money(delTotal)],
   });
-  const contractPdf = () => pdf({
+  const contractPdf = () => setReport({
     title: "Saldo de Contrato", filters: who, kpis: [],
     head: ["Produto", "Contratado", "Entregue", "Saldo"], align: ["left", "right", "right", "right"],
     rows: data.contract.map((c) => [c.product_name, `${formatReceiptQuantity(c.contracted)} ${c.unit}`, `${formatReceiptQuantity(c.delivered)} ${c.unit}`, `${formatReceiptQuantity(c.remaining)} ${c.unit}`]),
@@ -111,7 +105,7 @@ export function PortalEscola() {
             {monthBar}
             {dels.length > 0 && <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
               <p className="min-w-0 text-sm text-muted-foreground">{dels.length} {dels.length === 1 ? "entrega" : "entregas"} · {money(delTotal)}</p>
-              <Button size="sm" variant="highlight" disabled={pdfBusy} onClick={() => void deliveriesPdf()}><FileText /> {pdfBusy ? "Gerando…" : "Relatório (PDF)"}</Button>
+              <Button size="sm" variant="highlight" onClick={deliveriesPdf}><FileText /> Relatório (PDF)</Button>
             </div>}
             {dels.length === 0 && <Empty text="Nenhuma entrega neste período." />}
             {dels.map((d) => (
@@ -167,7 +161,7 @@ export function PortalEscola() {
             ))}
           </TabsContent>
           <TabsContent value="contrato" className="mt-4 space-y-3">
-            {data.contract.length > 0 && <div className="flex justify-end"><Button size="sm" variant="highlight" disabled={pdfBusy} onClick={() => void contractPdf()}><FileText /> {pdfBusy ? "Gerando…" : "Imprimir / PDF"}</Button></div>}
+            {data.contract.length > 0 && <div className="flex justify-end"><Button size="sm" variant="highlight" onClick={contractPdf}><FileText /> Imprimir / PDF</Button></div>}
             {data.contract.length === 0 ? <Empty text="Nenhum contrato cadastrado para esta escola." /> : (
               <div className="overflow-x-auto rounded-xl bg-card shadow-sm">
                 <table className="w-full text-sm">
@@ -189,6 +183,7 @@ export function PortalEscola() {
       </main>
       {receipt && <ComprovanteModal r={receipt} brand={brand} logoUrl={logo} waUrl={null} onClose={() => setReceipt(null)} />}
       {invoice && <FaturaModal d={invoice} brand={brand} logoUrl={logo} onClose={() => setInvoice(null)} />}
+      {report && <SchoolReport doc={report} brand={brand} logoUrl={logo} onClose={() => setReport(null)} />}
     </div>
   );
 }
