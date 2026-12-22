@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node --input-type=module -e \"import fs from 'node:fs';const s='dist/client',d='.output/public';if(fs.existsSync(s)&&fs.existsSync(d))for(const f of fs.readdirSync(s))if(f==='sw.js'||/^workbox-.*\\.js$/.test(f))fs.copyFileSync(s+'/'+f,d+'/'+f)\"",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
