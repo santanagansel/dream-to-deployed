@@ -49,3 +49,6 @@
 - [x] Integrar contas em recebimentos, Caixa e Despesas; estorno unificado
 - [x] Verificar regras e telas no computador e celular com usuário temporário
 - [ ] Atualizar a VPS com as migrações 0023 e 0024, recompilar e reiniciar (aguarda execução pelo proprietário)
+- [x] Criar Movimentação de Contas e Resumo de Saldos por Conta com período, conta, impressão, PDF e Excel
+- [x] Verificar saldos, transferências e os relatórios no computador e celular com dados simulados, e conferir PDF/Excel/impressão
+- [ ] Atualizar a VPS para disponibilizar os dois relatórios (aguarda execução pelo proprietário; sem nova migração)

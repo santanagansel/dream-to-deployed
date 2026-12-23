@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BadgeDollarSign, Box, ChartLine, CircleDollarSign, ClipboardList, FileDown, FileSpreadsheet, FileText, Filter, Printer, School, Shuffle, TrendingUp, Truck } from "lucide-react";
 import { toast } from "sonner";
+import { getRouteApi } from "@tanstack/react-router";
+import { loadAccountReport } from "@/lib/account-reports";
+import type { Account } from "@/lib/accounts";
 import { supabase } from "@/integrations/supabase/client";
 import { br, brl, deliveryBillingStatus } from "@/lib/financeiro";
 import { closing, consumedPct, expenseDetail, filterByLabel, groupSum, labelOptions, presetRange, profitBy, profitLine, sharePct, type Preset } from "@/lib/reports";
@@ -14,7 +17,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+const route = getRouteApi("/relatorios");
 const REPORTS = [
+  { k: "contas_movimentacao", t: "Movimentação de Contas", i: Shuffle },
+  { k: "contas_saldos", t: "Resumo de Saldos por Conta", i: CircleDollarSign },
   { k: "produtos", t: "Produtos Cadastrados", i: Box },
   { k: "escolas", t: "Escolas Cadastradas", i: School },
   { k: "entregas", t: "Entregas por Escola", i: Truck },
@@ -28,8 +34,8 @@ const REPORTS = [
   { k: "fechamento", t: "Fechamento (Lucro Real)", i: FileText },
 ] as const;
 type K = (typeof REPORTS)[number]["k"];
-type Table = Omit<ReportDoc, "title" | "filters"> & { cats?: string[] };
-type F = { start: string; end: string; school: string; status: string; mode: "sintetico" | "analitico"; category: string };
+type Table = Omit<ReportDoc, "title" | "filters"> & { cats?: string[]; accounts?: Account[] };
+type F = { start: string; end: string; school: string; status: string; mode: "sintetico" | "analitico"; category: string; account: string };
 const q3 = (n: number) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 3 });
 const pct = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 const sum = <T,>(a: T[], f: (x: T) => number) => a.reduce((s, x) => s + Number(f(x)), 0);
@@ -38,6 +44,7 @@ const A = (s: string) => [...s].map((c) => (c === "r" ? "right" : c === "c" ? "c
 const PRESETS: [Preset, string][] = [["hoje", "Hoje"], ["semana", "Esta semana"], ["mes", "Este mês"], ["anterior", "Mês anterior"]];
 
 async function build(k: K, f: F): Promise<Table> {
+  if (k === "contas_movimentacao" || k === "contas_saldos") return loadAccountReport(k === "contas_movimentacao" ? "movimentacao" : "saldos", f.start, f.end, f.account);
   const range = <T extends { gte: (c: string, v: string) => T; lte: (c: string, v: string) => T }>(q: T, col: string) => {
     let r = q; if (f.start) r = r.gte(col, f.start); if (f.end) r = r.lte(col, f.end); return r;
   };
@@ -158,18 +165,23 @@ async function build(k: K, f: F): Promise<Table> {
 }
 
 export function Relatorios() {
-  const [k, setK] = useState<K | null>(null);
-  const [f, setF] = useState<F>({ start: "", end: "", school: "", status: "", mode: "sintetico", category: "" });
+  const search = route.useSearch(); const navigate = route.useNavigate();
+  const k = REPORTS.find((r) => r.k === search.relatorio)?.k ?? null;
+  const f = useMemo<F>(() => ({ start: search.inicio ?? "", end: search.fim ?? "", school: search.escola ?? "", status: search.situacao ?? "", mode: search.modo === "analitico" ? "analitico" : "sintetico", category: search.categoria ?? "", account: search.conta ?? "" }), [search]);
+  const setK = (value: K | null) => void navigate({ search: (prev) => ({ ...prev, relatorio: value ?? undefined, ...((value === "contas_movimentacao" || value === "contas_saldos") && !prev.inicio && !prev.fim ? { inicio: presetRange("mes").start, fim: presetRange("mes").end } : {}) }) });
+  const setF = (value: F) => void navigate({ search: (prev) => ({ ...prev, inicio: value.start || undefined, fim: value.end || undefined, escola: value.school || undefined, situacao: value.status || undefined, modo: value.mode, categoria: value.category || undefined, conta: value.account || undefined }) });
+  const [loadError, setLoadError] = useState("");
+  const [retry, setRetry] = useState(0);
   const [schools, setSchools] = useState<{ id: string; name: string }[]>([]);
   const [table, setTable] = useState<Table | null>(null);
   const [busy, setBusy] = useState(false);
   const { brand, logoUrl } = useBrand();
   useEffect(() => { void supabase.from("schools").select("id, name").order("name").then(({ data }) => setSchools(data ?? [])); }, []);
   useEffect(() => {
-    if (!k) return; let alive = true; setTable(null);
-    void build(k, f).then((t) => { if (alive) setTable(t); }).catch(() => { if (alive) toast.error("Não foi possível carregar o relatório."); });
+    if (!k) return; let alive = true; setTable(null); setLoadError("");
+    void build(k, f).then((t) => { if (alive) setTable(t); }).catch((error: unknown) => { if (alive) { const message = error instanceof Error ? error.message : "Não foi possível carregar o relatório."; setLoadError(message); toast.error(message); } });
     return () => { alive = false; };
-  }, [k, f]);
+  }, [k, f, retry]);
   useEffect(() => {
     const on = () => document.body.classList.add("printing-report"), off = () => document.body.classList.remove("printing-report");
     addEventListener("beforeprint", on); addEventListener("afterprint", off);
@@ -190,6 +202,7 @@ export function Relatorios() {
       </div>
     </div>
   );
+  const byAccount = k === "contas_movimentacao" || k === "contas_saldos";
   const dates = k !== "produtos" && k !== "escolas" && k !== "contratos";
   const bySchool = k === "entregas" || k === "consumo" || k === "pagamentos" || k === "fechamento" || k === "contratos" || k === "lucro_produto" || k === "lucro_escola";
   const schoolName = schools.find((s) => s.id === f.school)?.name;
@@ -201,6 +214,7 @@ export function Relatorios() {
   const filters = [dates && (f.start || f.end ? `Período: ${br(f.start) || "início"} a ${br(f.end) || "hoje"}` : "Período: todo o histórico"),
     bySchool && `Escola: ${schoolName ?? (k === "contratos" ? "—" : "Todas")}`,
     k === "entregas" && f.status && `Situação: ${({ pago: "Pagas", faturado: "Faturadas", aberto: "Em aberto" } as Record<string, string>)[f.status] ?? ""}`,
+    byAccount && `Conta: ${table?.accounts?.find((a) => a.id === f.account)?.name ?? (f.account ? "Selecionada" : "Todas")}`,
     pick && `${pick}: ${f.category || pickAll}`].filter(Boolean).join("   •   ") || "Cadastro completo";
   const doc: ReportDoc | null = table && { ...table, title, filters };
   const pdf = async () => {
@@ -213,12 +227,12 @@ export function Relatorios() {
     try { await deliverFile(await buildReportXlsx(doc, brand.company_name || "HortaNet"), xlsxFileName(doc)); }
     catch { toast.error("Não foi possível gerar a planilha."); } finally { setBusy(false); }
   };
-  const empty = !!table && table.rows.length === 0;
+  const empty = !!table && table.rows.length === 0 && !(byAccount && table.accounts?.length);
   const al = (i: number) => (doc?.align[i] === "right" ? "text-right" : doc?.align[i] === "center" ? "text-center" : "text-left");
   return (
     <div className="space-y-4">
       <div className="space-y-3 print:hidden">
-        <Button variant="outline" className="h-12 w-full justify-start gap-2 border-primary/40 text-base font-semibold text-primary sm:w-auto" onClick={() => { setK(null); setF({ ...f, category: "" }); }}><ArrowLeft className="size-5" /> Voltar aos relatórios</Button>
+        <Button variant="outline" className="h-12 w-full justify-start gap-2 border-primary/40 text-base font-semibold text-primary sm:w-auto" onClick={() => { setK(null); setF({ ...f, category: "", account: "" }); }}><ArrowLeft className="size-5" /> Voltar aos relatórios</Button>
         <h1 className="text-xl font-bold text-heading">{cur.t}</h1>
       </div>
       {(dates || bySchool || pick) && (
@@ -230,6 +244,12 @@ export function Relatorios() {
             </div>
             <div><Label>Início</Label><Input aria-label="Início" type="date" className="h-12" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></div>
             <div><Label>Fim</Label><Input aria-label="Fim" type="date" className="h-12" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} /></div></>}
+          {byAccount && <div className="col-span-2"><Label>Conta</Label>
+            <select aria-label="Conta" className={sel} value={f.account} onChange={(e) => setF({ ...f, account: e.target.value })}>
+              <option value="">Todas as contas</option>{table?.accounts?.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+            <p className="mt-2 text-xs text-muted-foreground">Transferências ficam separadas de receitas e despesas. Lançamentos antigos sem conta vinculada não entram nestes relatórios. Contas iniciadas no período incluem seu saldo inicial.</p>
+          </div>}
           {bySchool && <div className={k === "entregas" ? "" : "col-span-2"}><Label>Escola</Label>
             <select aria-label="Escola" className={sel} value={f.school} onChange={(e) => setF({ ...f, school: e.target.value })}>
               <option value="">{k === "contratos" ? "Selecione a escola" : "Todas"}</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
@@ -266,7 +286,7 @@ export function Relatorios() {
         </div>
         <h2 className="mt-3 text-lg font-black uppercase text-invoice-primary">{title}</h2>
         <p className="text-xs text-invoice-muted">{filters}</p>
-        {!table ? <p className="py-6 text-invoice-muted">Carregando…</p> : empty ? (
+        {loadError ? <div role="alert" className="py-6"><p>{loadError}</p><Button variant="outline" className="mt-3" onClick={() => setRetry((n) => n + 1)}>Tentar novamente</Button></div> : !table ? <p className="py-6 text-invoice-muted">Carregando…</p> : empty ? (
           <p className="py-6 text-center text-invoice-muted">{k === "contratos" && !f.school ? "Selecione uma escola para ver o saldo do contrato." : "Nada encontrado."}</p>
         ) : (<>
           {table.kpis.length > 0 && <div className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -276,6 +296,7 @@ export function Relatorios() {
                 <p className="truncate font-black text-invoice-primary">{x.value}</p>
               </div>))}
           </div>}
+          {byAccount && !table.rows.length && <p className="my-4 text-sm text-invoice-muted">Nenhuma movimentação no período. Os saldos estão no resumo acima.</p>}
           <div className="overflow-x-auto">
             <table className="w-full text-sm tabular-nums print:text-[10px]">
               <thead><tr className="bg-invoice-primary text-[10px] uppercase text-invoice-paper">{table.head.map((h, i) => <th key={h} className={`whitespace-nowrap p-2 ${al(i)}`}>{h}</th>)}</tr></thead>
