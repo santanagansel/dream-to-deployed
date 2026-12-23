@@ -1,3 +1,5 @@
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { AccountSelect, useAccounts } from "@/components/contas";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, FileText, MinusCircle, Pencil, PlusCircle, Printer, RotateCcw, Trash2 } from "lucide-react";
@@ -253,6 +255,8 @@ function InvoiceCard({ inv, children }: { inv: Invoice; children: ReactNode }) {
 }
 
 export function Faturas() {
+  const { accounts, defaultId, failed, ready } = useAccounts();
+  const [accountId, setAccountId] = useState("");
   const [status, setStatus] = useState("");
   const { rows, load } = useInvoices(status, "");
   const print = usePrintInvoice();
@@ -266,8 +270,9 @@ export function Faturas() {
 
   async function pay() {
     if (!paying || payBusy) return;
+    if (!accountId || failed) { toast.error("Escolha uma conta para receber a fatura."); return; }
     setPayBusy(true);
-    const { error } = await supabase.rpc("pay_invoice_with_note", { _invoice_id: paying.id, _paid_at: payDate, _method: method, _fiscal_note_number: fiscalNote.trim() });
+    const { error } = await supabase.rpc("pay_invoice_in_account", { _invoice_id: paying.id, _paid_at: payDate, _method: method, _fiscal_note_number: fiscalNote.trim(), _account_id: accountId });
     setPayBusy(false);
     if (error) { toast.error("Não foi possível registrar o recebimento. Confira os dados e tente novamente."); return; }
     toast.success("Recebimento confirmado e lançado no caixa!");
@@ -298,7 +303,7 @@ export function Faturas() {
       {rows?.map((inv) => (
         <InvoiceCard key={inv.id} inv={inv}>
           <Button variant="outline" size="sm" onClick={() => void print.open(inv)}><Printer className="size-4" /> Imprimir</Button>
-          {inv.status === "pendente" && <Button size="sm" onClick={() => { setPaying(inv); setPayDate(today()); setMethod("Dinheiro"); setFiscalNote(""); }}><CheckCircle2 className="size-4" /> Receber</Button>}
+          {inv.status === "pendente" && <Button size="sm" disabled={!ready || failed} onClick={() => { setPaying(inv); setAccountId(defaultId); setPayDate(today()); setMethod("Dinheiro"); setFiscalNote(""); }}><CheckCircle2 className="size-4" /> Receber</Button>}
           {inv.status === "pendente" && <Button variant="outline" size="sm" onClick={() => setEditing(inv)}><Pencil className="size-4" /> Editar</Button>}
           {canDeleteInvoice(inv.status) && <Button variant="outline" size="sm" className="text-destructive" onClick={() => setRemoving(inv)}><Trash2 className="size-4" /> Excluir</Button>}
         </InvoiceCard>
@@ -312,7 +317,8 @@ export function Faturas() {
           <div><Label>Forma de pagamento</Label>
             <select aria-label="Forma de pagamento" className={sel} value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
           </div>
-          <DialogFooter><Button className="h-12 w-full font-bold uppercase" disabled={!payDate || payBusy} onClick={() => void pay()}>{payBusy ? "Registrando…" : "Confirmar recebimento"}</Button></DialogFooter>
+          <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />
+          <DialogFooter><Button className="h-12 w-full font-bold uppercase" disabled={!payDate || !accountId || failed || payBusy} onClick={() => void pay()}>{payBusy ? "Registrando…" : "Confirmar recebimento"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Confirm open={!!removing} title="Excluir fatura?" action="Excluir"
@@ -368,6 +374,11 @@ export function Recebimentos() {
 
 /* ---------------- Controle de Caixa ---------------- */
 export function Caixa() {
+  const { accounts, defaultId, failed, ready } = useAccounts();
+  const [accountId, setAccountId] = useState("");
+  const accountSearch = getRouteApi("/financeiro").useSearch();
+  const accountNavigate = getRouteApi("/financeiro").useNavigate();
+  const filterAccount = accountSearch.conta ?? "";
   const currentMonth = today().slice(0, 7);
   const [month, setMonth] = useState(currentMonth);
   const [rows, setRows] = useState<CashEntry[] | null>(null);
@@ -381,15 +392,18 @@ export function Caixa() {
   const { cats } = useExpenseCategories();
 
   const load = useCallback(async () => {
-    let q = supabase.from("cash_entries").select("id, kind, amount, entry_date, method, category, description, invoice_id")
+    let q = supabase.from("cash_entries").select("id, kind, amount, entry_date, method, category, description, invoice_id, account_id")
       .order("entry_date", { ascending: false }).order("created_at", { ascending: false });
     const { start, end } = monthBounds(month);
     q = q.gte("entry_date", start).lte("entry_date", end);
-    const [cur, prev] = await Promise.all([q, supabase.from("cash_entries").select("kind, amount").lt("entry_date", start)]);
+    let prevQuery = supabase.from("cash_entries").select("kind, amount").lt("entry_date", start);
+    if (filterAccount === "unassigned") { q = q.is("account_id", null); prevQuery = prevQuery.is("account_id", null); }
+    else if (filterAccount) { q = q.eq("account_id", filterAccount); prevQuery = prevQuery.eq("account_id", filterAccount); }
+    const [cur, prev] = await Promise.all([q, prevQuery]);
     if (cur.error || prev.error) toast.error("Não foi possível carregar o caixa.");
     setRows((cur.data ?? []) as CashEntry[]);
     setBefore((prev.data ?? []) as Pick<CashEntry, "kind" | "amount">[]);
-  }, [month]);
+  }, [month, filterAccount]);
   useEffect(() => { setRows(null); void load(); }, [load]);
   const c = useMemo(() => monthClosing(before, rows ?? []), [before, rows]);
   const sections = [["Entradas por forma", c.entradasPorForma], ["Saídas por forma", c.saidasPorForma], ["Despesas por categoria", c.saidasPorCategoria]] as const;
@@ -405,11 +419,11 @@ export function Caixa() {
 
   async function exportPdf() {
     const doc: ReportDoc = {
-      title: "Fechamento de Caixa", filters: `Mês de referência: ${monthLabel(month)}`,
+      title: "Fechamento de Caixa", filters: `Mês de referência: ${monthLabel(month)} · Conta: ${filterAccount === "unassigned" ? "Sem conta vinculada" : accounts.find((a) => a.id === filterAccount)?.name ?? "Todas"} · Sem saldo inicial e transferências`,
       kpis: [{ label: "Saldo anterior", value: brl(c.anterior) }, { label: "(+) Entradas", value: brl(c.entradas) }, { label: "(−) Saídas", value: brl(c.saidas) }, { label: "(=) Saldo final", value: brl(c.final) }],
       head: ["Seção", "Descrição", "Valor"], align: ["left", "left", "right"],
       rows: sections.flatMap(([title, list]) => list.length ? list.map((i) => [title, i.name, brl(i.total)]) : [[title, "Nenhum lançamento", "—"]]),
-      foot: ["", "Saldo final em caixa", brl(c.final)],
+      foot: ["", "Saldo de lançamentos", brl(c.final)],
     };
     setPdfBusy(true);
     try { await deliverFile(await buildReportPdf(doc, brand, logoUrl), reportFileName(doc)); }
@@ -419,10 +433,11 @@ export function Caixa() {
 
   async function save() {
     if (!form) return;
+    if (!accountId || failed) { toast.error("Escolha uma conta."); return; }
     const amount = Number(form.amount.replace(",", "."));
     if (!(amount > 0)) { toast.error("Informe um valor maior que zero."); return; }
     const { error } = await supabase.from("cash_entries").insert({
-      kind: form.kind, amount, entry_date: form.date, method: form.method,
+      account_id: accountId, kind: form.kind, amount, entry_date: form.date, method: form.method,
       category: form.category.trim() || (form.kind === "entrada" ? "Vendas" : "Despesas"), description: form.description.trim(),
     });
     if (error) { toast.error("Não foi possível salvar o lançamento."); return; }
@@ -436,14 +451,15 @@ export function Caixa() {
     else toast.success(removing.invoice_id ? "Lançamento excluído. A fatura voltou para pendente." : "Lançamento excluído.");
     setRemoving(null); void load();
   }
-  const openForm = (kind: "entrada" | "saida") => setForm({ kind, amount: "", date: today(), method: "Dinheiro", category: kind === "entrada" ? "Vendas" : (cats?.[0]?.name ?? "Outros"), description: "" });
+  const openForm = (kind: "entrada" | "saida") => { setAccountId(defaultId); setForm({ kind, amount: "", date: today(), method: "Dinheiro", category: kind === "entrada" ? "Vendas" : (cats?.[0]?.name ?? "Outros"), description: "" }); };
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
-        <Button className="h-12 font-bold uppercase" onClick={() => openForm("entrada")}><PlusCircle className="size-5" /> Nova entrada</Button>
-        <Button variant="destructive" className="h-12 font-bold uppercase" onClick={() => openForm("saida")}><MinusCircle className="size-5" /> Nova saída</Button>
+        <Button className="h-12 font-bold uppercase" disabled={!ready || failed} onClick={() => openForm("entrada")}><PlusCircle className="size-5" /> Nova entrada</Button>
+        <Button variant="destructive" className="h-12 font-bold uppercase" disabled={!ready || failed} onClick={() => openForm("saida")}><MinusCircle className="size-5" /> Nova saída</Button>
       </div>
+      <div className={`${card} space-y-2`}><Label>Filtrar conta</Label><select aria-label="Filtrar conta" className={sel} value={filterAccount} onChange={(e) => void accountNavigate({ search: (prev) => ({ ...prev, conta: e.target.value }) })}><option value="">Todas</option><option value="unassigned">Sem conta vinculada (antigos)</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select><p className="text-xs text-muted-foreground">Este fechamento mostra entradas e despesas. Saldo inicial e transferências estão no extrato de Contas.</p><Link to="/financeiro" search={{ aba: "contas" }} className="text-sm font-bold text-primary underline">Contas e transferências</Link></div>
       <div className={`${card} grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2`}>
         <Button variant="outline" size="icon" className="size-12" aria-label="Mês anterior" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft className="size-5" /></Button>
         <div className="min-w-0 text-center">
@@ -456,7 +472,7 @@ export function Caixa() {
         <div className={`${card} border-b-4 border-b-muted-foreground p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">Saldo anterior</p><p data-testid="saldo-anterior" className="font-black">{brl(c.anterior)}</p></div>
         <div className={`${card} border-b-4 border-b-primary p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">(+) Entradas do mês</p><p className="font-black text-primary">{brl(c.entradas)}</p></div>
         <div className={`${card} border-b-4 border-b-destructive p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">(−) Saídas do mês</p><p className="font-black text-destructive">{brl(c.saidas)}</p></div>
-        <div className={`${card} border-b-4 border-b-heading p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">(=) Saldo em caixa</p><p data-testid="saldo" className="font-black text-heading">{brl(c.final)}</p></div>
+        <div className={`${card} border-b-4 border-b-heading p-3`}><p className="text-[10px] font-bold uppercase text-muted-foreground">(=) Saldo de lançamentos</p><p data-testid="saldo" className="font-black text-heading">{brl(c.final)}</p></div>
       </div>
       <Button variant="outline" className="h-12 w-full font-bold uppercase" onClick={() => setShowClosing(true)}><FileText className="size-5" /> Fechamento do mês</Button>
       {rows?.length === 0 && <p className={`${card} text-center text-muted-foreground`}>Nenhum lançamento neste mês.</p>}
@@ -464,7 +480,7 @@ export function Caixa() {
         <div key={r.id} className={`${card} grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3`}>
           <div className="min-w-0">
             <p className="truncate font-semibold">{r.description || r.category}</p>
-            <p className="text-xs text-muted-foreground">{br(r.entry_date)} · {r.method} · {r.category}</p>
+            <p className="text-xs text-muted-foreground">{br(r.entry_date)} · {r.method} · {r.category} · {accounts.find((a) => a.id === r.account_id)?.name ?? "Sem conta vinculada"}</p>
           </div>
           <b className={r.kind === "entrada" ? "text-primary" : "text-destructive"}>{r.kind === "entrada" ? "+" : "−"} {brl(r.amount)}</b>
           <button type="button" aria-label="Excluir lançamento" className="text-destructive" onClick={() => setRemoving(r)}><Trash2 className="size-5" /></button>
@@ -478,6 +494,8 @@ export function Caixa() {
               {brand.cnpj && <p className="text-[9.5px]">CNPJ: {brand.cnpj}</p>}
               <p className="mt-1 text-[12px]">FECHAMENTO DE CAIXA</p>
               <p>{monthLabel(month).toUpperCase()}</p>
+              <p>{filterAccount === "unassigned" ? "Sem conta vinculada" : accounts.find((a) => a.id === filterAccount)?.name ?? "Todas as contas"}</p>
+              <p>Sem saldo inicial e transferências</p>
             </div>
             {([["Saldo anterior", c.anterior], ["(+) Entradas", c.entradas], ["(-) Saídas", c.saidas]] as const).map(([k, v]) => (
               <p key={k} className="flex justify-between font-bold"><span>{k}</span><span>{brl(v)}</span></p>
@@ -499,6 +517,7 @@ export function Caixa() {
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Fechamento · {monthLabel(month)}</DialogTitle></DialogHeader>
           <div id="fechamento-caixa" className="space-y-4 text-sm">
+            <p>{filterAccount === "unassigned" ? "Sem conta vinculada" : accounts.find((a) => a.id === filterAccount)?.name ?? "Todas as contas"} · Sem saldo inicial e transferências</p>
             <div className="space-y-1">
               {([["Saldo anterior", c.anterior], ["(+) Entradas", c.entradas], ["(−) Saídas", c.saidas]] as const).map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-3"><span>{k}</span><b>{brl(v)}</b></div>
@@ -534,6 +553,7 @@ export function Caixa() {
               <div><Label>Categoria</Label>{form.kind === "saida" ? (
                 <select aria-label="Categoria" className={sel} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{cats?.map((c) => <option key={c.id}>{c.name}</option>)}</select>
               ) : <Input aria-label="Categoria" className="h-12" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />}</div>
+              <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />
               <div><Label>Descrição</Label><Input aria-label="Descrição" className="h-12" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
             </div>
           )}

@@ -162,6 +162,20 @@
       "when": 1797890077382,
       "tag": "0022_invoice_fiscal_note",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798018092883,
+      "tag": "0023_financial_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798018218021,
+      "tag": "0024_financial_account_indexes",
+      "breakpoints": true
     }
   ]
 }

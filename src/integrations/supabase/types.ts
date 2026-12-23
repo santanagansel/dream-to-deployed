@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_transfers: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string
+          destination_id: string
+          id: string
+          source_id: string
+          transfer_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string
+          destination_id: string
+          id?: string
+          source_id: string
+          transfer_date: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string
+          destination_id?: string
+          id?: string
+          source_id?: string
+          transfer_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_transfers_destination_id_user_id_fkey"
+            columns: ["destination_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "account_transfers_source_id_user_id_fkey"
+            columns: ["source_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           active: boolean
@@ -164,6 +213,7 @@ export type Database = {
       }
       cash_entries: {
         Row: {
+          account_id: string | null
           amount: number
           category: string
           created_at: string
@@ -177,6 +227,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_id?: string | null
           amount: number
           category?: string
           created_at?: string
@@ -189,6 +240,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          account_id?: string | null
           amount?: number
           category?: string
           created_at?: string
@@ -201,6 +253,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "cash_account_owner"
+            columns: ["account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "cash_entries_invoice_id_fkey"
             columns: ["invoice_id"]
@@ -355,6 +414,43 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      financial_accounts: {
+        Row: {
+          bank: string
+          created_at: string
+          id: string
+          is_default: boolean
+          kind: string
+          name: string
+          opening_balance: number
+          opening_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          kind: string
+          name: string
+          opening_balance?: number
+          opening_date?: string
+          user_id?: string
+        }
+        Update: {
+          bank?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          kind?: string
+          name?: string
+          opening_balance?: number
+          opening_date?: string
           user_id?: string
         }
         Relationships: []
@@ -877,6 +973,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_balances: {
+        Args: { _until: string }
+        Returns: {
+          balance: number
+          id: string
+        }[]
+      }
+      account_month_totals: {
+        Args: { _account_id: string; _end: string; _start: string }
+        Returns: {
+          entradas: number
+          saidas: number
+          transfer_in: number
+          transfer_out: number
+        }[]
+      }
+      account_statement: {
+        Args: {
+          _account_id: string
+          _end: string
+          _offset?: number
+          _start: string
+        }
+        Returns: {
+          amount: number
+          description: string
+          entry_date: string
+          id: string
+          kind: string
+          transfer: boolean
+        }[]
+      }
       create_invoice: {
         Args: {
           _delivery_ids: string[]
@@ -920,6 +1048,16 @@ export type Database = {
         Args: { _invoice_id: string; _method: string; _paid_at: string }
         Returns: undefined
       }
+      pay_invoice_in_account: {
+        Args: {
+          _account_id: string
+          _fiscal_note_number: string
+          _invoice_id: string
+          _method: string
+          _paid_at: string
+        }
+        Returns: undefined
+      }
       pay_invoice_with_note: {
         Args: {
           _fiscal_note_number: string
@@ -942,6 +1080,18 @@ export type Database = {
       remove_invoice_items: {
         Args: { _invoice_id: string; _item_ids: string[] }
         Returns: undefined
+      }
+      save_financial_account: {
+        Args: {
+          _bank: string
+          _id: string
+          _is_default: boolean
+          _kind: string
+          _name: string
+          _opening_balance: number
+          _opening_date: string
+        }
+        Returns: string
       }
       tenant_access: {
         Args: Record<PropertyKey, never>

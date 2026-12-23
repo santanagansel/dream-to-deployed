@@ -1,3 +1,4 @@
+import { AccountSelect, useAccounts } from "@/components/contas";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MinusCircle, Pencil, Tags, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -80,6 +81,9 @@ function Categorias({ open, onClose, cats, reload }: { open: boolean; onClose: (
 }
 
 export function Despesas() {
+  const { accounts, defaultId, failed, ready } = useAccounts();
+  const [accountId, setAccountId] = useState("");
+  const [saving, setSaving] = useState(false);
   const { cats, reload } = useExpenseCategories();
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -101,11 +105,14 @@ export function Despesas() {
   const total = useMemo(() => (rows ?? []).reduce((s, r) => s + Number(r.amount), 0), [rows]);
 
   async function save() {
-    if (!form) return;
+    if (!form || saving) return;
+    if (!accountId || failed) { toast.error("Escolha uma conta."); return; }
     const amount = Number(form.amount.replace(",", "."));
     if (!(amount > 0)) { toast.error("Informe um valor maior que zero."); return; }
     if (!form.category) { toast.error("Escolha a categoria."); return; }
-    const { error } = await supabase.from("cash_entries").insert({ kind: "saida", amount, entry_date: form.date, method: form.method, category: form.category, description: form.description.trim() });
+    setSaving(true);
+    const { error } = await supabase.from("cash_entries").insert({ account_id: accountId, kind: "saida", amount, entry_date: form.date, method: form.method, category: form.category, description: form.description.trim() });
+    setSaving(false);
     if (error) { toast.error("Não foi possível salvar a despesa."); return; }
     toast.success("Despesa lançada!"); setForm(null); void load();
   }
@@ -118,7 +125,7 @@ export function Despesas() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="destructive" className="h-12 font-bold uppercase" onClick={() => setForm({ amount: "", date: today(), method: "Dinheiro", category: cats?.[0]?.name ?? "", description: "" })}>
+        <Button variant="destructive" className="h-12 font-bold uppercase" disabled={!ready || failed} onClick={() => { setAccountId(defaultId); setForm({ amount: "", date: today(), method: "Dinheiro", category: cats?.[0]?.name ?? "", description: "" }); }}>
           <MinusCircle className="size-5" /> Nova despesa
         </Button>
         <Button variant="outline" className="h-12 font-bold uppercase" onClick={() => setManage(true)}><Tags className="size-5" /> Categorias</Button>
@@ -162,10 +169,11 @@ export function Despesas() {
               <div><Label>Forma</Label>
                 <select aria-label="Forma" className={sel} value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
               </div>
+              <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />
               <div><Label>Descrição</Label><Input aria-label="Descrição" className="h-12" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
             </div>
           )}
-          <DialogFooter><Button variant="destructive" className="h-12 w-full font-bold uppercase" onClick={() => void save()}>Salvar despesa</Button></DialogFooter>
+          <DialogFooter><Button variant="destructive" className="h-12 w-full font-bold uppercase" disabled={saving || failed || !accountId} onClick={() => void save()}>Salvar despesa</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Categorias open={manage} onClose={() => setManage(false)} cats={cats ?? []} reload={reload} />

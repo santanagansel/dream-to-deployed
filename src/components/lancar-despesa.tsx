@@ -1,3 +1,4 @@
+import { AccountSelect, useAccounts } from "@/components/contas";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,9 @@ const sel = "h-12 w-full rounded-xl border bg-background px-3";
 /** Quick expense from the dashboard: saved as a saída in Controle de Caixa. */
 export function LancarDespesa({ onClose }: { onClose: () => void }) {
   const { cats } = useExpenseCategories();
+  const { accounts, defaultId, failed, ready } = useAccounts();
+  const [accountId, setAccountId] = useState("");
+  useEffect(() => { if (ready && !accountId) setAccountId(defaultId); }, [ready, defaultId, accountId]);
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
   const [method, setMethod] = useState("Dinheiro");
@@ -27,12 +31,14 @@ export function LancarDespesa({ onClose }: { onClose: () => void }) {
   }, [cats, category]);
 
   async function save() {
+    if (saving) return;
+    if (!accountId || failed) { toast.error("Escolha uma conta."); return; }
     const value = parseAmount(amount);
     if (value === null) { toast.error("Informe um valor maior que zero."); return; }
     if (!date) { toast.error("Informe a data."); return; }
     setSaving(true);
     const { error } = await supabase.from("cash_entries").insert({
-      kind: "saida", amount: value, entry_date: date, method, category: category || "Despesas", description: description.trim(),
+      account_id: accountId, kind: "saida", amount: value, entry_date: date, method, category: category || "Despesas", description: description.trim(),
     });
     setSaving(false);
     if (error) { toast.error("Não foi possível salvar a despesa."); return; }
@@ -57,11 +63,12 @@ export function LancarDespesa({ onClose }: { onClose: () => void }) {
             </select></div>
           <div><Label htmlFor="d-forma">Forma de pagamento</Label>
             <select id="d-forma" className={sel} value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select></div>
+          <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />
           <div><Label htmlFor="d-desc">Descrição (opcional)</Label>
             <Input id="d-desc" className="h-12" placeholder="Ex.: Posto da BR, pneu furado" value={description} onChange={(e) => setDescription(e.target.value)} /></div>
           <div><Label htmlFor="d-data">Data</Label>
             <Input id="d-data" type="date" className="h-12" value={date} onChange={(e) => setDate(e.target.value)} /></div>
-          <DialogFooter><Button type="submit" className="h-12 w-full font-bold uppercase" disabled={saving || !cats}>Salvar despesa</Button></DialogFooter>
+          <DialogFooter><Button type="submit" className="h-12 w-full font-bold uppercase" disabled={saving || !cats || !ready || failed || !accountId}>Salvar despesa</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -1,4 +1,4 @@
-export type CashEntry = { id: string; kind: "entrada" | "saida" | string; amount: number; entry_date: string; method: string; category: string; description: string; invoice_id: string | null };
+export type CashEntry = { account_id?: string | null; id: string; kind: "entrada" | "saida" | string; amount: number; entry_date: string; method: string; category: string; description: string; invoice_id: string | null };
 export type InvoiceItem = { product_name: string; quantity: number; unit_price: number; unit?: string };
 
 export const brl = (n: number) => `R$ ${Number(n).toFixed(2).replace(".", ",")}`;
