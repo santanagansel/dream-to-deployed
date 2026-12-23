@@ -488,6 +488,9 @@ export type Database = {
           payment_method: string | null
           period_end: string | null
           period_start: string | null
+          retention_amount: number
+          retention_mode: string | null
+          retention_value: number | null
           school_id: string | null
           school_name: string
           status: string
@@ -505,6 +508,9 @@ export type Database = {
           payment_method?: string | null
           period_end?: string | null
           period_start?: string | null
+          retention_amount?: number
+          retention_mode?: string | null
+          retention_value?: number | null
           school_id?: string | null
           school_name?: string
           status?: string
@@ -521,6 +527,9 @@ export type Database = {
           payment_method?: string | null
           period_end?: string | null
           period_start?: string | null
+          retention_amount?: number
+          retention_mode?: string | null
+          retention_value?: number | null
           school_id?: string | null
           school_name?: string
           status?: string
@@ -1064,6 +1073,18 @@ export type Database = {
           _invoice_id: string
           _method: string
           _paid_at: string
+        }
+        Returns: undefined
+      }
+      pay_invoice_with_retention: {
+        Args: {
+          _account_id: string
+          _fiscal_note_number: string
+          _invoice_id: string
+          _method: string
+          _paid_at: string
+          _retention_mode: string
+          _retention_value: number
         }
         Returns: undefined
       }

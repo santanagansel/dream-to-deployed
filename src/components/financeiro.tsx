@@ -1,5 +1,6 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { AccountSelect, useAccounts } from "@/components/contas";
+import { invoiceRetention, type RetentionMode } from "@/lib/invoice-retention";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, FileText, MinusCircle, Pencil, PlusCircle, Printer, RotateCcw, Trash2 } from "lucide-react";
@@ -26,6 +27,7 @@ type Invoice = {
   id: string; invoice_number: number; school_id: string | null; school_name: string; issue_date: string;
   period_start: string | null; period_end: string | null; total: number; status: string;
   paid_at: string | null; payment_method: string | null; fiscal_note_number: string | null;
+  retention_amount: number;
   schools: { cnpj: string; city: string; address: string } | null;
 };
 
@@ -204,7 +206,7 @@ function EditInvoice({ inv, onClose, onSaved }: { inv: Invoice; onClose: () => v
 function useInvoices(status: string, school: string) {
   const [rows, setRows] = useState<Invoice[] | null>(null);
   const load = useCallback(async () => {
-    let q = supabase.from("invoices").select("id, invoice_number, school_id, school_name, issue_date, period_start, period_end, total, status, paid_at, payment_method, fiscal_note_number, schools(cnpj, city, address)")
+    let q = supabase.from("invoices").select("id, invoice_number, school_id, school_name, issue_date, period_start, period_end, total, status, paid_at, payment_method, fiscal_note_number, retention_amount, schools(cnpj, city, address)")
       .order("invoice_number", { ascending: false });
     if (status) q = q.eq("status", status);
     if (school) q = q.eq("school_id", school);
@@ -243,6 +245,7 @@ function InvoiceCard({ inv, children }: { inv: Invoice; children: ReactNode }) {
           {inv.period_start && <p className="text-xs text-muted-foreground">Período {br(inv.period_start)} a {br(inv.period_end)}</p>}
           {paid && <p className="text-xs text-primary">Pago em {br(inv.paid_at)} · {inv.payment_method}</p>}
           {paid && inv.fiscal_note_number && <p className="text-sm font-semibold text-primary wrap-anywhere">Nota Fiscal: {inv.fiscal_note_number}</p>}
+          {paid && Number(inv.retention_amount) > 0 && <p className="text-sm">Impostos: {brl(inv.retention_amount)} · Líquido: {brl(Number(inv.total) - Number(inv.retention_amount))}</p>}
         </div>
         <div className="text-right">
           <p className="text-lg font-black">{brl(inv.total)}</p>
@@ -264,6 +267,9 @@ export function Faturas() {
   const [payDate, setPayDate] = useState(today());
   const [method, setMethod] = useState("Dinheiro");
   const [fiscalNote, setFiscalNote] = useState("");
+  const [retentionMode, setRetentionMode] = useState<RetentionMode>("percent");
+  const [retentionInput, setRetentionInput] = useState("");
+  const retention = invoiceRetention(Number(paying?.total ?? 0), retentionMode, retentionInput);
   const [payBusy, setPayBusy] = useState(false);
   const [removing, setRemoving] = useState<Invoice | null>(null);
   const [editing, setEditing] = useState<Invoice | null>(null);
@@ -271,8 +277,9 @@ export function Faturas() {
   async function pay() {
     if (!paying || payBusy) return;
     if (!accountId || failed) { toast.error("Escolha uma conta para receber a fatura."); return; }
+    if (retention.error) { toast.error(retention.error); return; }
     setPayBusy(true);
-    const { error } = await supabase.rpc("pay_invoice_in_account", { _invoice_id: paying.id, _paid_at: payDate, _method: method, _fiscal_note_number: fiscalNote.trim(), _account_id: accountId });
+    const { error } = await supabase.rpc("pay_invoice_with_retention", { _invoice_id: paying.id, _paid_at: payDate, _method: method, _fiscal_note_number: fiscalNote.trim(), _account_id: accountId, _retention_mode: retentionMode, _retention_value: retention.value });
     setPayBusy(false);
     if (error) { toast.error("Não foi possível registrar o recebimento. Confira os dados e tente novamente."); return; }
     toast.success("Recebimento confirmado e lançado no caixa!");
@@ -303,13 +310,13 @@ export function Faturas() {
       {rows?.map((inv) => (
         <InvoiceCard key={inv.id} inv={inv}>
           <Button variant="outline" size="sm" onClick={() => void print.open(inv)}><Printer className="size-4" /> Imprimir</Button>
-          {inv.status === "pendente" && <Button size="sm" disabled={!ready || failed} onClick={() => { setPaying(inv); setAccountId(defaultId); setPayDate(today()); setMethod("Dinheiro"); setFiscalNote(""); }}><CheckCircle2 className="size-4" /> Receber</Button>}
+          {inv.status === "pendente" && <Button size="sm" disabled={!ready || failed} onClick={() => { setPaying(inv); setAccountId(defaultId); setPayDate(today()); setMethod("Dinheiro"); setFiscalNote(""); setRetentionMode("percent"); setRetentionInput(""); }}><CheckCircle2 className="size-4" /> Receber</Button>}
           {inv.status === "pendente" && <Button variant="outline" size="sm" onClick={() => setEditing(inv)}><Pencil className="size-4" /> Editar</Button>}
           {canDeleteInvoice(inv.status) && <Button variant="outline" size="sm" className="text-destructive" onClick={() => setRemoving(inv)}><Trash2 className="size-4" /> Excluir</Button>}
         </InvoiceCard>
       ))}
       <Dialog open={!!paying} onOpenChange={(o) => { if (!o) setPaying(null); }}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>Receber fatura {paying && invNo(paying.invoice_number)}</DialogTitle></DialogHeader>
           <p className="text-2xl font-black text-heading">{paying && brl(paying.total)}</p>
           <div><Label>Data do pagamento</Label><Input aria-label="Data do pagamento" type="date" className="h-12" value={payDate} onChange={(e) => setPayDate(e.target.value)} /></div>
@@ -318,7 +325,17 @@ export function Faturas() {
             <select aria-label="Forma de pagamento" className={sel} value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
           </div>
           <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />
-          <DialogFooter><Button className="h-12 w-full font-bold uppercase" disabled={!payDate || !accountId || failed || payBusy} onClick={() => void pay()}>{payBusy ? "Registrando…" : "Confirmar recebimento"}</Button></DialogFooter>
+          <div className="space-y-2 rounded-xl border p-3">
+            <p className="font-semibold">Retenção de imposto (opcional)</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label htmlFor="retention-mode">Informar em</Label><select id="retention-mode" className={sel} value={retentionMode} onChange={(e) => { setRetentionMode(e.target.value === "amount" ? "amount" : "percent"); setRetentionInput(""); }}><option value="percent">Percentual (%)</option><option value="amount">Valor (R$)</option></select></div>
+              <div><Label htmlFor="retention-input">{retentionMode === "percent" ? "Percentual (%)" : "Valor (R$)"}</Label><Input id="retention-input" inputMode="decimal" className="h-12" placeholder="0" value={retentionInput} onChange={(e) => setRetentionInput(e.target.value)} /></div>
+            </div>
+            <p className="text-xs text-muted-foreground">Categoria fixa: <b>Impostos</b>. A despesa será lançada na mesma conta e data do recebimento.</p>
+            {retention.error && <p role="alert" className="text-sm text-destructive">{retention.error}</p>}
+            <div className="space-y-1 border-t pt-2 text-sm"><p>Valor da fatura: {brl(paying?.total ?? 0)}</p><p>Imposto retido: {brl(retention.amount)}</p><p className="font-bold text-primary">Líquido na conta: {brl(retention.net)}</p></div>
+          </div>
+          <DialogFooter><Button className="h-12 w-full font-bold uppercase" disabled={!payDate || !accountId || failed || payBusy || !!retention.error} onClick={() => void pay()}>{payBusy ? "Registrando…" : "Confirmar recebimento"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Confirm open={!!removing} title="Excluir fatura?" action="Excluir"
@@ -365,7 +382,7 @@ export function Recebimentos() {
         </InvoiceCard>
       ))}
       <Confirm open={!!undoing} title="Desfazer recebimento?" action="Desfazer"
-        text="A fatura volta para pendente e a entrada correspondente sai do caixa."
+        text="A fatura volta para pendente. A entrada e o imposto retido são removidos juntos do caixa e da conta."
         onCancel={() => setUndoing(null)} onConfirm={() => void undo()} />
       {print.modal}
     </div>
@@ -561,7 +578,7 @@ export function Caixa() {
         </DialogContent>
       </Dialog>
       <Confirm open={!!removing} title="Excluir lançamento?" action="Excluir"
-        text={removing?.invoice_id ? "Esse lançamento veio do pagamento de uma fatura. Ao excluir, a fatura volta para pendente." : "Esse lançamento será removido do caixa."}
+        text={removing?.invoice_id ? "Esse lançamento está vinculado a uma fatura. Ao excluir, a entrada e o imposto retido são removidos juntos e a fatura volta para pendente." : "Esse lançamento será removido do caixa."}
         onCancel={() => setRemoving(null)} onConfirm={() => void remove()} />
     </div>
   );
