@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BadgeDollarSign, Box, ChartLine, CircleDollarSign, ClipboardList, FileDown, FileSpreadsheet, FileText, Filter, Printer, School, Shuffle, TrendingUp, Truck } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, BadgeDollarSign, Box, ChartLine, ChevronRight, CircleDollarSign, ClipboardList, FileDown, FileSpreadsheet, FileText, Filter, PackageSearch, Printer, School, TrendingUp, Truck, University, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { getRouteApi } from "@tanstack/react-router";
 import { loadAccountReport } from "@/lib/account-reports";
@@ -16,22 +16,29 @@ import { BrandMark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const route = getRouteApi("/relatorios");
+const GROUPS = [
+  { k: "financeiro", t: "Financeiro", title: "Financeiro e Contas", description: "Acompanhe suas contas, recebimentos e despesas." },
+  { k: "entregas", t: "Entregas", title: "Entregas e Estoque", description: "Confira entregas, produtos, contratos e movimentações de estoque." },
+  { k: "resultados", t: "Resultados", title: "Resultados e Lucro", description: "Veja a rentabilidade por produto, por escola e o fechamento do período." },
+  { k: "cadastros", t: "Cadastros", title: "Cadastros", description: "Consulte os produtos e as escolas cadastrados no sistema." },
+] as const;
 const REPORTS = [
-  { k: "contas_movimentacao", t: "Movimentação de Contas", i: Shuffle },
-  { k: "contas_saldos", t: "Resumo de Saldos por Conta", i: CircleDollarSign },
-  { k: "produtos", t: "Produtos Cadastrados", i: Box },
-  { k: "escolas", t: "Escolas Cadastradas", i: School },
-  { k: "entregas", t: "Entregas por Escola", i: Truck },
-  { k: "consumo", t: "Consumo de Produtos", i: ChartLine },
-  { k: "contratos", t: "Saldo de Contrato", i: ClipboardList },
-  { k: "pagamentos", t: "Total Pago por Escola", i: BadgeDollarSign },
-  { k: "estoque", t: "Movimentação de Estoque", i: Shuffle },
-  { k: "despesas", t: "Despesas", i: Filter },
-  { k: "lucro_produto", t: "Lucro por Produto", i: TrendingUp },
-  { k: "lucro_escola", t: "Lucro por Escola", i: CircleDollarSign },
-  { k: "fechamento", t: "Fechamento (Lucro Real)", i: FileText },
+  { k: "contas_movimentacao", t: "Movimentação de Contas", i: ArrowLeftRight, g: "financeiro", d: "Entradas, saídas e transferências no período." },
+  { k: "contas_saldos", t: "Resumo de Saldos por Conta", i: Wallet, g: "financeiro", d: "Saldos dos bancos e do dinheiro em mãos." },
+  { k: "produtos", t: "Produtos Cadastrados", i: Box, g: "cadastros", d: "Produtos, categorias, preços e estoque." },
+  { k: "escolas", t: "Escolas Cadastradas", i: School, g: "cadastros", d: "Escolas, grupos e dados de contato." },
+  { k: "entregas", t: "Entregas por Escola", i: Truck, g: "entregas", d: "Pedidos entregues e situação de faturamento." },
+  { k: "consumo", t: "Consumo de Produtos", i: ChartLine, g: "entregas", d: "Quantidades e valores dos produtos entregues." },
+  { k: "contratos", t: "Saldo de Contrato", i: ClipboardList, g: "entregas", d: "Contratado, entregue e saldo de cada produto." },
+  { k: "pagamentos", t: "Total Pago por Escola", i: BadgeDollarSign, g: "financeiro", d: "Recebimentos e faturas pagas por escola." },
+  { k: "estoque", t: "Movimentação de Estoque", i: PackageSearch, g: "entregas", d: "Entradas e saídas de mercadoria." },
+  { k: "despesas", t: "Despesas", i: Filter, g: "financeiro", d: "Despesas por categoria ou lançamento a lançamento." },
+  { k: "lucro_produto", t: "Lucro por Produto", i: TrendingUp, g: "resultados", d: "Vendas, custos e margem de cada produto." },
+  { k: "lucro_escola", t: "Lucro por Escola", i: University, g: "resultados", d: "Faturamento, custos e lucro por escola." },
+  { k: "fechamento", t: "Fechamento (Lucro Real)", i: FileText, g: "resultados", d: "Resultado após custos dos produtos e despesas." },
 ] as const;
 type K = (typeof REPORTS)[number]["k"];
 type Table = Omit<ReportDoc, "title" | "filters"> & { cats?: string[]; accounts?: Account[] };
@@ -167,6 +174,7 @@ async function build(k: K, f: F): Promise<Table> {
 export function Relatorios() {
   const search = route.useSearch(); const navigate = route.useNavigate();
   const k = REPORTS.find((r) => r.k === search.relatorio)?.k ?? null;
+  const group = REPORTS.find((r) => r.k === k)?.g ?? GROUPS.find((g) => g.k === search.grupo)?.k ?? "financeiro";
   const f = useMemo<F>(() => ({ start: search.inicio ?? "", end: search.fim ?? "", school: search.escola ?? "", status: search.situacao ?? "", mode: search.modo === "analitico" ? "analitico" : "sintetico", category: search.categoria ?? "", account: search.conta ?? "" }), [search]);
   const setK = (value: K | null) => void navigate({ search: (prev) => ({ ...prev, relatorio: value ?? undefined, ...((value === "contas_movimentacao" || value === "contas_saldos") && !prev.inicio && !prev.fim ? { inicio: presetRange("mes").start, fim: presetRange("mes").end } : {}) }) });
   const setF = (value: F) => void navigate({ search: (prev) => ({ ...prev, inicio: value.start || undefined, fim: value.end || undefined, escola: value.school || undefined, situacao: value.status || undefined, modo: value.mode, categoria: value.category || undefined, conta: value.account || undefined }) });
@@ -191,15 +199,30 @@ export function Relatorios() {
 
   if (!cur) return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-heading">Relatórios</h1>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {REPORTS.map((r) => (
-          <button key={r.k} type="button" onClick={() => setK(r.k)} className="flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-center shadow-sm hover:bg-secondary">
-            <span className="grid size-12 place-items-center rounded-full bg-secondary text-primary"><r.i className="size-6" /></span>
-            <b className="text-sm">{r.t}</b>
-          </button>
-        ))}
+      <div>
+        <h1 className="text-2xl font-bold text-heading">Relatórios</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Escolha uma área e abra o relatório que deseja consultar.</p>
       </div>
+      <Tabs value={group} onValueChange={(value) => void navigate({ search: (prev) => ({ ...prev, grupo: value }) })}>
+        <TabsList aria-label="Áreas dos relatórios" className="grid h-auto w-full grid-cols-4 gap-1 rounded-xl p-1.5">
+          {GROUPS.map((g) => <TabsTrigger key={g.k} value={g.k} className="min-w-0 px-1 py-3 text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">{g.t}</TabsTrigger>)}
+        </TabsList>
+        {GROUPS.map((g) => <TabsContent key={g.k} value={g.k} className="mt-5 space-y-4">
+          <div>
+            <h2 className="text-lg font-bold text-heading">{g.title}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{g.description}</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {REPORTS.filter((r) => r.g === g.k).map((r) => (
+              <button key={r.k} type="button" onClick={() => setK(r.k)} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="grid size-11 place-items-center rounded-xl bg-secondary text-primary"><r.i aria-hidden="true" className="size-5" /></span>
+                <span className="min-w-0"><b className="block text-sm text-heading">{r.t}</b><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{r.d}</span></span>
+                <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
+              </button>
+            ))}
+          </div>
+        </TabsContent>)}
+      </Tabs>
     </div>
   );
   const byAccount = k === "contas_movimentacao" || k === "contas_saldos";
@@ -232,7 +255,7 @@ export function Relatorios() {
   return (
     <div className="space-y-4">
       <div className="space-y-3 print:hidden">
-        <Button variant="outline" className="h-12 w-full justify-start gap-2 border-primary/40 text-base font-semibold text-primary sm:w-auto" onClick={() => { setK(null); setF({ ...f, category: "", account: "" }); }}><ArrowLeft className="size-5" /> Voltar aos relatórios</Button>
+        <Button variant="outline" className="h-12 w-full justify-start gap-2 border-primary/40 text-base font-semibold text-primary sm:w-auto" onClick={() => void navigate({ search: (prev) => ({ ...prev, relatorio: undefined, grupo: group, categoria: undefined, conta: undefined }) })}><ArrowLeft className="size-5" /> Voltar aos relatórios</Button>
         <h1 className="text-xl font-bold text-heading">{cur.t}</h1>
       </div>
       {(dates || bySchool || pick) && (

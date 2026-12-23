@@ -3,9 +3,9 @@ import { ProtectedPage } from "@/components/protected-page";
 import { Relatorios } from "@/components/relatorios";
 
 export const Route = createFileRoute("/relatorios")({
-  validateSearch: (s: Record<string, unknown>): { relatorio?: string | undefined; inicio?: string | undefined; fim?: string | undefined; escola?: string | undefined; situacao?: string | undefined; modo?: string | undefined; categoria?: string | undefined; conta?: string | undefined } => {
+  validateSearch: (s: Record<string, unknown>): { grupo?: string | undefined; relatorio?: string | undefined; inicio?: string | undefined; fim?: string | undefined; escola?: string | undefined; situacao?: string | undefined; modo?: string | undefined; categoria?: string | undefined; conta?: string | undefined } => {
     const text = (key: string) => typeof s[key] === "string" ? s[key] : undefined;
-    return { relatorio: text("relatorio"), inicio: text("inicio"), fim: text("fim"), escola: text("escola"), situacao: text("situacao"), modo: text("modo"), categoria: text("categoria"), conta: text("conta") };
+    return { grupo: text("grupo"), relatorio: text("relatorio"), inicio: text("inicio"), fim: text("fim"), escola: text("escola"), situacao: text("situacao"), modo: text("modo"), categoria: text("categoria"), conta: text("conta") };
   },
   head: () => ({ meta: [
     { title: "Relatórios — HortaNet" },

@@ -52,3 +52,6 @@
 - [x] Criar Movimentação de Contas e Resumo de Saldos por Conta com período, conta, impressão, PDF e Excel
 - [x] Verificar saldos, transferências e os relatórios no computador e celular com dados simulados, e conferir PDF/Excel/impressão
 - [ ] Atualizar a VPS para disponibilizar os dois relatórios (aguarda execução pelo proprietário; sem nova migração)
+
+- [x] Organizar Relatórios em quatro abas com descrições e ícones distintos
+- [x] Verificar troca de abas e retorno dos relatórios no computador e celular
