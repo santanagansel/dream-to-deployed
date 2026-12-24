@@ -40,7 +40,7 @@ describe.skipIf(!token)("retenção — recebimento e estorno reais", () => {
     expect((await pay(id)).error).not.toBeNull(); expect((await entries(id)).data).toHaveLength(2);
     expect((await client.rpc("unpay_invoice", { _invoice_id: id })).error).toBeNull();
     expect((await entries(id)).data).toEqual([]); expect((await read(id)).data).toMatchObject({ status: "pendente", retention_amount: 0, retention_mode: null, retention_value: null, fiscal_note_number: null });
-  });
+  }, 20_000);
   it("valor em reais e exclusão do imposto no Caixa estornam os dois lançamentos", async () => {
     const id = await newInvoice(); expect((await pay(id, "amount", 10)).error).toBeNull();
     const expense = (await entries(id)).data!.find((e) => e.kind === "saida")!;

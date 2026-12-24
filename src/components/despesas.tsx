@@ -13,7 +13,7 @@ const sel = "h-12 w-full rounded-xl border bg-background px-3";
 const card = "rounded-2xl bg-card p-4 shadow-sm";
 const METHODS = ["Dinheiro", "PIX", "Transferência", "Boleto", "Cartão"];
 type Cat = { id: string; name: string };
-type Expense = { id: string; amount: number; entry_date: string; method: string; category: string; description: string };
+type Expense = { id: string; invoice_id: string | null; amount: number; entry_date: string; method: string; category: string; description: string };
 
 /** Loads the tenant's expense categories, seeding the suggested list the first time. */
 export function useExpenseCategories() {
@@ -92,7 +92,7 @@ export function Despesas() {
   const [manage, setManage] = useState(false);
   const [form, setForm] = useState<null | { amount: string; date: string; method: string; category: string; description: string }>(null);
   const load = useCallback(async () => {
-    let q = supabase.from("cash_entries").select("id, amount, entry_date, method, category, description").eq("kind", "saida")
+    let q = supabase.from("cash_entries").select("id, invoice_id, amount, entry_date, method, category, description").eq("kind", "saida")
       .order("entry_date", { ascending: false }).order("created_at", { ascending: false });
     if (start) q = q.gte("entry_date", start);
     if (end) q = q.lte("entry_date", end);
@@ -117,7 +117,7 @@ export function Despesas() {
     toast.success("Despesa lançada!"); setForm(null); void load();
   }
   async function remove(r: Expense) {
-    if (!confirm("Excluir esta despesa? Ela também sai do Controle de Caixa.")) return;
+    if (!confirm(r.invoice_id ? "Este imposto está vinculado a uma fatura. Excluir desfaz o recebimento e remove entrada e imposto juntos do caixa e da conta. Continuar?" : "Excluir esta despesa? Ela também sai do Controle de Caixa.")) return;
     const { error } = await supabase.rpc("delete_cash_entry", { _entry_id: r.id });
     if (error) toast.error("Não foi possível excluir."); else { toast.success("Despesa excluída."); void load(); }
   }

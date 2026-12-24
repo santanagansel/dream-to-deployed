@@ -56,6 +56,6 @@
 - [x] Organizar Relatórios em quatro abas com descrições e ícones distintos
 - [x] Verificar troca de abas e retorno dos relatórios no computador e celular
 
-- [ ] Adicionar retenção em percentual ou valor ao recebimento, com Impostos fixo e estorno conjunto
-- [ ] Verificar cálculo, lançamentos e estorno da retenção
+- [x] Adicionar retenção em percentual ou valor ao recebimento, com Impostos fixo e estorno conjunto
+- [x] Verificar cálculo, lançamentos e estorno da retenção
 - [ ] Atualizar VPS para disponibilizar a retenção (aguarda execução pelo proprietário)
