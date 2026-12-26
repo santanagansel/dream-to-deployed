@@ -183,6 +183,13 @@
       "when": 1798021264540,
       "tag": "0025_invoice_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798307865727,
+      "tag": "0026_central_produtor",
+      "breakpoints": true
     }
   ]
 }

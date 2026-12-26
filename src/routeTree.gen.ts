@@ -24,6 +24,9 @@ import { Route as MinhaMarcaRouteImport } from './routes/minha-marca'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PortalEscolaRouteImport } from './routes/portal-escola'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
+import { Route as ApiPublicCentralV1CategoriasRouteImport } from './routes/api/public/central/v1/categorias'
+import { Route as ApiPublicCentralV1ItensIndexRouteImport } from './routes/api/public/central/v1/itens.index'
+import { Route as ApiPublicCentralV1ItensIdRouteImport } from './routes/api/public/central/v1/itens.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,6 +103,24 @@ const RelatoriosRoute = RelatoriosRouteImport.update({
   path: '/relatorios',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCentralV1CategoriasRoute =
+  ApiPublicCentralV1CategoriasRouteImport.update({
+    id: '/api/public/central/v1/categorias',
+    path: '/api/public/central/v1/categorias',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicCentralV1ItensIndexRoute =
+  ApiPublicCentralV1ItensIndexRouteImport.update({
+    id: '/api/public/central/v1/itens/',
+    path: '/api/public/central/v1/itens/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicCentralV1ItensIdRoute =
+  ApiPublicCentralV1ItensIdRouteImport.update({
+    id: '/api/public/central/v1/itens/$id',
+    path: '/api/public/central/v1/itens/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +138,9 @@ export interface FileRoutesByFullPath {
   '/painel': typeof PainelRoute
   '/portal-escola': typeof PortalEscolaRoute
   '/relatorios': typeof RelatoriosRoute
+  '/api/public/central/v1/categorias': typeof ApiPublicCentralV1CategoriasRoute
+  '/api/public/central/v1/itens/$id': typeof ApiPublicCentralV1ItensIdRoute
+  '/api/public/central/v1/itens/': typeof ApiPublicCentralV1ItensIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +158,9 @@ export interface FileRoutesByTo {
   '/painel': typeof PainelRoute
   '/portal-escola': typeof PortalEscolaRoute
   '/relatorios': typeof RelatoriosRoute
+  '/api/public/central/v1/categorias': typeof ApiPublicCentralV1CategoriasRoute
+  '/api/public/central/v1/itens/$id': typeof ApiPublicCentralV1ItensIdRoute
+  '/api/public/central/v1/itens': typeof ApiPublicCentralV1ItensIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -152,6 +179,9 @@ export interface FileRoutesById {
   '/painel': typeof PainelRoute
   '/portal-escola': typeof PortalEscolaRoute
   '/relatorios': typeof RelatoriosRoute
+  '/api/public/central/v1/categorias': typeof ApiPublicCentralV1CategoriasRoute
+  '/api/public/central/v1/itens/$id': typeof ApiPublicCentralV1ItensIdRoute
+  '/api/public/central/v1/itens/': typeof ApiPublicCentralV1ItensIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -171,6 +201,9 @@ export interface FileRouteTypes {
     | '/painel'
     | '/portal-escola'
     | '/relatorios'
+    | '/api/public/central/v1/categorias'
+    | '/api/public/central/v1/itens/$id'
+    | '/api/public/central/v1/itens/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,6 +221,9 @@ export interface FileRouteTypes {
     | '/painel'
     | '/portal-escola'
     | '/relatorios'
+    | '/api/public/central/v1/categorias'
+    | '/api/public/central/v1/itens/$id'
+    | '/api/public/central/v1/itens'
   id:
     | '__root__'
     | '/'
@@ -205,6 +241,9 @@ export interface FileRouteTypes {
     | '/painel'
     | '/portal-escola'
     | '/relatorios'
+    | '/api/public/central/v1/categorias'
+    | '/api/public/central/v1/itens/$id'
+    | '/api/public/central/v1/itens/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -223,6 +262,9 @@ export interface RootRouteChildren {
   PainelRoute: typeof PainelRoute
   PortalEscolaRoute: typeof PortalEscolaRoute
   RelatoriosRoute: typeof RelatoriosRoute
+  ApiPublicCentralV1CategoriasRoute: typeof ApiPublicCentralV1CategoriasRoute
+  ApiPublicCentralV1ItensIdRoute: typeof ApiPublicCentralV1ItensIdRoute
+  ApiPublicCentralV1ItensIndexRoute: typeof ApiPublicCentralV1ItensIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -332,6 +374,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RelatoriosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/central/v1/categorias': {
+      id: '/api/public/central/v1/categorias'
+      path: '/api/public/central/v1/categorias'
+      fullPath: '/api/public/central/v1/categorias'
+      preLoaderRoute: typeof ApiPublicCentralV1CategoriasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/central/v1/itens/': {
+      id: '/api/public/central/v1/itens/'
+      path: '/api/public/central/v1/itens'
+      fullPath: '/api/public/central/v1/itens/'
+      preLoaderRoute: typeof ApiPublicCentralV1ItensIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/central/v1/itens/$id': {
+      id: '/api/public/central/v1/itens/$id'
+      path: '/api/public/central/v1/itens/$id'
+      fullPath: '/api/public/central/v1/itens/$id'
+      preLoaderRoute: typeof ApiPublicCentralV1ItensIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -351,6 +414,9 @@ const rootRouteChildren: RootRouteChildren = {
   PainelRoute: PainelRoute,
   PortalEscolaRoute: PortalEscolaRoute,
   RelatoriosRoute: RelatoriosRoute,
+  ApiPublicCentralV1CategoriasRoute: ApiPublicCentralV1CategoriasRoute,
+  ApiPublicCentralV1ItensIdRoute: ApiPublicCentralV1ItensIdRoute,
+  ApiPublicCentralV1ItensIndexRoute: ApiPublicCentralV1ItensIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

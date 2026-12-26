@@ -269,6 +269,143 @@ export type Database = {
           },
         ]
       }
+      central_api_calls: {
+        Row: {
+          created_at: string
+          id: number
+          key_id: string
+          method: string
+          path: string
+          status: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          key_id: string
+          method: string
+          path: string
+          status: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          key_id?: string
+          method?: string
+          path?: string
+          status?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "central_api_calls_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "central_api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      central_api_keys: {
+        Row: {
+          created_at: string
+          id: string
+          key_hash: string
+          key_prefix: string
+          label: string
+          last_used_at: string | null
+          revoked_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          key_hash: string
+          key_prefix: string
+          label: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          label?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+        }
+        Relationships: []
+      }
+      central_items: {
+        Row: {
+          category: string
+          checked_at: string
+          city: string
+          created_at: string
+          created_by: string
+          deadline: string | null
+          external_id: string | null
+          featured: boolean
+          id: string
+          published_at: string | null
+          slug: string
+          source_name: string
+          source_published_on: string | null
+          source_url: string
+          state: string
+          status: string
+          summary: string
+          title: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          checked_at?: string
+          city?: string
+          created_at?: string
+          created_by?: string
+          deadline?: string | null
+          external_id?: string | null
+          featured?: boolean
+          id?: string
+          published_at?: string | null
+          slug: string
+          source_name: string
+          source_published_on?: string | null
+          source_url: string
+          state?: string
+          status?: string
+          summary: string
+          title: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Update: {
+          category?: string
+          checked_at?: string
+          city?: string
+          created_at?: string
+          created_by?: string
+          deadline?: string | null
+          external_id?: string | null
+          featured?: boolean
+          id?: string
+          published_at?: string | null
+          slug?: string
+          source_name?: string
+          source_published_on?: string | null
+          source_url?: string
+          state?: string
+          status?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       deliveries: {
         Row: {
           created_at: string
