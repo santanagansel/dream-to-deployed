@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   PieChart, Truck, History, FileText, ReceiptText, HandCoins, Calculator, FileBarChart,
-  PlusCircle, MinusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, UserCog, CreditCard, Wallet, KeyRound, PlayCircle,
+  PlusCircle, MinusCircle, Palette, Boxes, Users, HelpCircle, LogOut, Menu, ShieldCheck, Wallet, KeyRound, PlayCircle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutToLogin } from "@/lib/sign-out";
@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { BrandMark } from "@/components/brand";
 import { useBrand } from "@/hooks/use-brand";
 import { AlterarSenha } from "@/components/alterar-senha";
+import { ADMIN_TABS } from "@/lib/admin-menu";
 
 const groups = [
   { label: "Operacional", items: [{ t: "Nova Entrega", i: Truck }, { t: "Histórico", i: History }, { t: "Estoque", i: Boxes }] },
@@ -40,11 +41,18 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
   const inCadastros = useRouterState({ select: (s) => s.location.pathname === "/cadastros" });
   const [cadOpen, setCadOpen] = useState(inCadastros);
   useEffect(() => { if (inCadastros) setCadOpen(true); }, [inCadastros]);
+  const inAdmin = useRouterState({ select: (s) => s.location.pathname === "/master" });
+  const [adminOpen, setAdminOpen] = useState(inAdmin);
+  const [drafts, setDrafts] = useState(0);
+  useEffect(() => { if (inAdmin) setAdminOpen(true); }, [inAdmin]);
   useEffect(() => {
     if (!isMaster) return;
     void supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending")
       .then(({ count }) => setPending(count ?? 0));
+    void supabase.from("central_items").select("id", { count: "exact", head: true }).eq("status", "rascunho")
+      .then(({ count }) => setDrafts(count ?? 0));
   }, [isMaster]);
+  const badge = (n: number) => n > 0 && <span className="rounded-full bg-destructive px-2 text-sm font-bold text-white">{n}</span>;
   return (
     <nav className="flex flex-col gap-1 p-4" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) onNavigate?.(); }}>
       <div className="mb-4 flex items-center gap-3 border-b px-4 pb-4">
@@ -59,15 +67,6 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
           <p className="px-4 pb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{g.label}</p>
           {g.items.map((it) => (
             <div key={it.t}>
-              {g.label === "Gestão" && it.t === "Ajuda & Manual" && isMaster && (
-                <>
-                  <Link to="/master" className={item}>
-                    <UserCog className="size-5 text-muted-foreground" /> Acessos
-                    {pending > 0 && <span className="rounded-full bg-destructive px-2 text-sm font-bold text-white">{pending}</span>}
-                  </Link>
-                  <Link to="/master" className={item}><CreditCard className="size-5 text-muted-foreground" /> Assinaturas</Link>
-                </>
-              )}
               {it.t === "Nova Entrega" ? (
                 <Link to="/entrega" className={item}><it.i className="size-5 text-muted-foreground" /> {it.t}</Link>
               ) : it.t === "Histórico" ? (
@@ -106,6 +105,22 @@ function Nav({ isMaster, onNavigate }: { isMaster: boolean; onNavigate?: () => v
           ))}
         </div>
       ))}
+      {isMaster && (
+        <div className="mt-4">
+          <p className="px-4 pb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Somente master</p>
+          <button type="button" className={item} aria-expanded={adminOpen} aria-controls="menu-administracao" onClick={() => setAdminOpen((o) => !o)}>
+            {adminOpen ? <MinusCircle className="size-5 text-highlight" /> : <ShieldCheck className="size-5 text-highlight" />} Administração
+            {!adminOpen && badge(pending + drafts)}
+          </button>
+          <div id="menu-administracao" hidden={!adminOpen}>
+            {ADMIN_TABS.map(([k, l]) => (
+              <Link key={k} to="/master" search={{ aba: k }} className={`${item} py-2 pl-14 text-sm`} activeProps={{ className: "bg-secondary text-primary" }}>
+                {l}{k === "clientes" ? badge(pending) : k === "central" ? badge(drafts) : null}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
       <button type="button" className={`${item} mt-2`} onClick={() => setPw(true)}>
         <KeyRound className="size-5 text-muted-foreground" /> Alterar senha
       </button>

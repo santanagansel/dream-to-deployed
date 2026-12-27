@@ -15,6 +15,8 @@ import { Brand } from "@/components/brand";
 import { VideosAdmin } from "@/components/videos-admin";
 import { DownloadsAdmin } from "@/components/downloads-admin";
 import { ComunicadosAdmin } from "@/components/comunicados";
+import { CentralAdmin } from "@/components/central-admin";
+import { ADMIN_TABS, isAdminTab, type AdminTab } from "@/lib/admin-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,12 +27,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { resetUserPassword } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/master")({
+  validateSearch: (s: Record<string, unknown>): { aba?: AdminTab } => (isAdminTab(s["aba"]) ? { aba: s["aba"] } : {}),
   head: () => ({
     meta: [
-      { title: "Assinaturas — Hortanet" },
-      { name: "description", content: "Acessos, mensalidades e cobrança dos clientes." },
-      { property: "og:title", content: "Assinaturas — Hortanet" },
-      { property: "og:description", content: "Acessos, mensalidades e cobrança dos clientes." },
+      { title: "Administração — HortaNet" },
+      { name: "description", content: "Área do master: acessos, assinaturas, Central do Produtor, vídeos, downloads e comunicados." },
+      { property: "og:title", content: "Administração — HortaNet" },
+      { property: "og:description", content: "Área do master: acessos, assinaturas, Central do Produtor, vídeos, downloads e comunicados." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
@@ -59,6 +62,7 @@ const filtersByGroup: Record<Group, [SubStatus | "all", string][]> = {
 function Master() {
   const { session, isMaster, loading } = useAuth();
   const navigate = useNavigate();
+  const aba = Route.useSearch().aba ?? "clientes";
   const { brand, logoUrl } = useBrand();
   const [rows, setRows] = useState<Profile[]>([]);
   const [pays, setPays] = useState<Pay[]>([]);
@@ -183,20 +187,23 @@ function Master() {
         <Button asChild variant="ghost"><Link to="/painel">Voltar ao painel</Link></Button>
       </header>
       <main className="mx-auto max-w-5xl p-4 sm:p-6">
-        <h1 className="text-2xl font-bold">Assinaturas e cobrança</h1>
-        <p className="text-muted-foreground">Autorize cadastros, registre pagamentos e acompanhe quem está em dia.</p>
+        <h1 className="text-2xl font-bold">Administração</h1>
+        <p className="text-muted-foreground">Área exclusiva do master: acessos, assinaturas e o conteúdo que você publica.</p>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {(aba === "clientes" || aba === "relatorios") && <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[["Em dia", counts.active ?? 0, "text-primary"], ["Vencendo (3 dias)", counts.due_soon ?? 0, "text-highlight"], ["Vencidos", counts.expired ?? 0, "text-destructive"], ["Previsão mensal", brl(summary.previsto), "text-heading"]].map(([t, v, c]) => (
             <div key={String(t)} className="rounded-xl border bg-card p-3">
               <p className="text-xs font-semibold uppercase text-muted-foreground">{t}</p>
               <p className={`mt-1 text-xl font-bold ${c}`}>{v}</p>
             </div>
           ))}
-        </div>
+        </div>}
 
-        <Tabs defaultValue="clientes" className="mt-6">
-          <TabsList className="grid h-auto w-full grid-cols-3 sm:w-auto sm:grid-cols-5"><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="relatorios">Relatórios</TabsTrigger><TabsTrigger value="videos">Vídeos</TabsTrigger><TabsTrigger value="downloads">Downloads</TabsTrigger><TabsTrigger value="comunicados">Comunicados</TabsTrigger></TabsList>
+        <Tabs value={aba} onValueChange={(v) => { if (isAdminTab(v)) void navigate({ to: "/master", search: { aba: v }, resetScroll: false }); }} className="mt-6">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3">
+            {ADMIN_TABS.map(([k, l]) => <TabsTrigger key={k} value={k} className="h-auto whitespace-normal py-2">{l}</TabsTrigger>)}
+          </TabsList>
+          <TabsContent value="central"><CentralAdmin /></TabsContent>
           <TabsContent value="comunicados"><ComunicadosAdmin /></TabsContent>
           <TabsContent value="videos"><VideosAdmin /></TabsContent>
           <TabsContent value="downloads"><DownloadsAdmin /></TabsContent>

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AjudaRouteImport } from './routes/ajuda'
 import { Route as AulasRouteImport } from './routes/aulas'
 import { Route as CadastrosRouteImport } from './routes/cadastros'
+import { Route as CentralDoProdutorRouteImport } from './routes/central-do-produtor'
 import { Route as EntregaRouteImport } from './routes/entrega'
 import { Route as EquipeRouteImport } from './routes/equipe'
 import { Route as EstoqueRouteImport } from './routes/estoque'
@@ -46,6 +47,11 @@ const AulasRoute = AulasRouteImport.update({
 const CadastrosRoute = CadastrosRouteImport.update({
   id: '/cadastros',
   path: '/cadastros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CentralDoProdutorRoute = CentralDoProdutorRouteImport.update({
+  id: '/central-do-produtor',
+  path: '/central-do-produtor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EntregaRoute = EntregaRouteImport.update({
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/ajuda': typeof AjudaRoute
   '/aulas': typeof AulasRoute
   '/cadastros': typeof CadastrosRoute
+  '/central-do-produtor': typeof CentralDoProdutorRoute
   '/entrega': typeof EntregaRoute
   '/equipe': typeof EquipeRoute
   '/estoque': typeof EstoqueRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/ajuda': typeof AjudaRoute
   '/aulas': typeof AulasRoute
   '/cadastros': typeof CadastrosRoute
+  '/central-do-produtor': typeof CentralDoProdutorRoute
   '/entrega': typeof EntregaRoute
   '/equipe': typeof EquipeRoute
   '/estoque': typeof EstoqueRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/ajuda': typeof AjudaRoute
   '/aulas': typeof AulasRoute
   '/cadastros': typeof CadastrosRoute
+  '/central-do-produtor': typeof CentralDoProdutorRoute
   '/entrega': typeof EntregaRoute
   '/equipe': typeof EquipeRoute
   '/estoque': typeof EstoqueRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/ajuda'
     | '/aulas'
     | '/cadastros'
+    | '/central-do-produtor'
     | '/entrega'
     | '/equipe'
     | '/estoque'
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/ajuda'
     | '/aulas'
     | '/cadastros'
+    | '/central-do-produtor'
     | '/entrega'
     | '/equipe'
     | '/estoque'
@@ -230,6 +241,7 @@ export interface FileRouteTypes {
     | '/ajuda'
     | '/aulas'
     | '/cadastros'
+    | '/central-do-produtor'
     | '/entrega'
     | '/equipe'
     | '/estoque'
@@ -251,6 +263,7 @@ export interface RootRouteChildren {
   AjudaRoute: typeof AjudaRoute
   AulasRoute: typeof AulasRoute
   CadastrosRoute: typeof CadastrosRoute
+  CentralDoProdutorRoute: typeof CentralDoProdutorRoute
   EntregaRoute: typeof EntregaRoute
   EquipeRoute: typeof EquipeRoute
   EstoqueRoute: typeof EstoqueRoute
@@ -295,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/cadastros'
       fullPath: '/cadastros'
       preLoaderRoute: typeof CadastrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/central-do-produtor': {
+      id: '/central-do-produtor'
+      path: '/central-do-produtor'
+      fullPath: '/central-do-produtor'
+      preLoaderRoute: typeof CentralDoProdutorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/entrega': {
@@ -403,6 +423,7 @@ const rootRouteChildren: RootRouteChildren = {
   AjudaRoute: AjudaRoute,
   AulasRoute: AulasRoute,
   CadastrosRoute: CadastrosRoute,
+  CentralDoProdutorRoute: CentralDoProdutorRoute,
   EntregaRoute: EntregaRoute,
   EquipeRoute: EquipeRoute,
   EstoqueRoute: EstoqueRoute,

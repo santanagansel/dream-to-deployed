@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ClipboardList, Truck, FileText, Package, ChartNoAxesCombined, Smartphone, MessageCircle, Check, Leaf } from "lucide-react";
+import { ArrowRight, ClipboardList, Truck, FileText, Package, ChartNoAxesCombined, Smartphone, MessageCircle, Check, Leaf, Sprout } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -67,6 +67,16 @@ function Home() {
             {["Feito para Agricultura Familiar e PNAE", "Controle de cotas e contratos por escola", "Comprovantes, faturas e Portal da Escola"].map(item => <p key={item} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" />{item}</p>)}
           </div>
         </section>
+        <section className="border-b border-border">
+          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-5 px-5 py-10 sm:flex-row sm:items-center sm:px-8">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-sm font-semibold uppercase text-highlight"><Sprout className="size-4" />Central do Produtor</p>
+              <h2 className="mt-2 text-2xl font-bold leading-tight text-heading sm:text-3xl">Editais, crédito e prazos da Agricultura Familiar.</h2>
+              <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">Chamadas públicas do PNAE, programas, cursos e datas importantes em Mato Grosso, reunidos em um só lugar e sempre com o link da fonte oficial. Acesso livre, sem cadastro.</p>
+            </div>
+            <Button asChild variant="outline" className="h-12 shrink-0 px-6 text-base"><Link to="/central-do-produtor">Ver informações<ArrowRight /></Link></Button>
+          </div>
+        </section>
         <section className="bg-secondary">
           <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
             <p className="text-sm font-semibold uppercase text-highlight">Para que serve e onde aplicar</p>
@@ -106,7 +116,7 @@ function Home() {
         </section>
       </main>
       <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><div className="flex flex-col items-start gap-1"><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button><Button asChild variant="link" className="h-auto justify-start px-0 text-xs"><a href="https://antigo.hortanet.com.br" target="_blank" rel="noopener noreferrer">Acessar sistema antigo<ArrowRight /></a></Button></div></div>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><div className="flex flex-col items-start gap-1"><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button><Button asChild variant="link" className="justify-start px-0"><Link to="/central-do-produtor">Central do Produtor<ArrowRight /></Link></Button><Button asChild variant="link" className="h-auto justify-start px-0 text-xs"><a href="https://antigo.hortanet.com.br" target="_blank" rel="noopener noreferrer">Acessar sistema antigo<ArrowRight /></a></Button></div></div>
       </footer>
     </div>
   );

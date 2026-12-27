@@ -166,3 +166,42 @@ export const toApiItem = (r: CentralRow) => ({
   conferido_em: r.checked_at, status: r.status, destaque: r.featured, criado_por: r.created_by, external_id: r.external_id,
   criado_em: r.created_at, atualizado_em: r.updated_at, publicado_em: r.published_at,
 });
+
+/** Texto que o master copia e entrega ao assistente de IA: endereços, campos e regras da entrada. */
+export function aiInstructions(origin: string) {
+  const base = `${origin}/api/public/central/v1`;
+  return [
+    "CENTRAL DO PRODUTOR (HortaNet) — instruções de envio",
+    "",
+    `Endereço base: ${base}`,
+    "Autenticação: cabeçalho  Authorization: Bearer <CHAVE>",
+    "Formato: JSON (Content-Type: application/json). Limite: 60 chamadas por minuto.",
+    "",
+    "Endereços:",
+    "- GET  /categorias            lista as categorias aceitas",
+    "- GET  /itens?status=rascunho lista os itens (filtros opcionais: status, categoria, uf)",
+    "- POST /itens                 envia um item novo (sempre entra como rascunho)",
+    "- GET  /itens/{id}            consulta um item",
+    "- PATCH /itens/{id}           corrige um rascunho (itens publicados não podem ser alterados)",
+    "",
+    "Campos do item:",
+    "- titulo (obrigatório, 3 a 160 caracteres)",
+    `- categoria (obrigatório): ${CENTRAL_CATEGORIES.map(([s]) => s).join(", ")}`,
+    "- resumo (obrigatório, até 240 caracteres, linguagem simples)",
+    "- fonte_nome (obrigatório): órgão ou entidade que publicou",
+    "- fonte_url (obrigatório): link https que abre direto o edital ou aviso oficial",
+    "- municipio (opcional; vazio = vale para todo o estado)",
+    "- uf (opcional, padrão MT)",
+    "- prazo_final (opcional): AAAA-MM-DD ou data e hora ISO",
+    "- data_publicacao_fonte (opcional): AAAA-MM-DD",
+    "- conferido_em (opcional): data e hora ISO em que a fonte foi conferida",
+    "- destaque (opcional): true ou false",
+    "- external_id (recomendado): identificador único do item; reenviar o mesmo external_id não duplica",
+    "",
+    "Regras:",
+    "- Esta chave nunca publica. Todo envio fica aguardando a aprovação do administrador.",
+    "- Sem link da fonte oficial o item é recusado (erro 422 com o campo que falhou).",
+    "- Mesmo título com a mesma fonte devolve erro 409 (duplicado) com o item existente.",
+    "- Não invente dados: envie somente o que estiver escrito na fonte oficial.",
+  ].join("\n");
+}
