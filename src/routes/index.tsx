@@ -44,7 +44,10 @@ function Home() {
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
           <Link to="/" aria-label="HortaNet — início"><Brand /></Link>
-          <Button asChild variant="highlight" className="h-10 px-4"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button>
+          <nav aria-label="Menu principal" className="flex shrink-0 items-center gap-1 sm:gap-3">
+            <Button asChild variant="ghost" className="h-10 px-2 font-semibold text-heading sm:px-4"><Link to="/central-do-produtor" aria-label="Central do Produtor"><Sprout className="hidden sm:block" />Central<span className="hidden sm:inline">do Produtor</span></Link></Button>
+            <Button asChild variant="highlight" className="h-10 px-3 sm:px-4"><Link to={destination} aria-label={session ? "Meu painel" : "Entrar no sistema"}>{session ? "Meu painel" : <>Entrar<span className="hidden sm:inline">no sistema</span></>}<ArrowRight className="hidden sm:block" /></Link></Button>
+          </nav>
         </div>
       </header>
       <main>

@@ -66,3 +66,4 @@
 - [x] Verificar a Central, a entrada da IA e o menu no computador e celular
 - [ ] Disponibilizar a Central na VPS (migração 0026 e atualização do sistema; aguarda execução pelo proprietário)
 - [ ] Ligar o assistente externo à Central (aguarda o proprietário configurar a chave no assistente; instruções disponíveis no painel)
+- [x] Central do Produtor no menu do topo da página principal
