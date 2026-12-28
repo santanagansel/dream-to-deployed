@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Check, ClipboardList, FileText, MessageCircle, Package } from "lucide-react";
 import { SiteShell } from "@/components/site-chrome";
+import { SiteGallery } from "@/components/site-gallery";
+import { SiteSchoolPortal } from "@/components/site-school-portal";
 import { DashboardPhone, InvoicesPhone } from "@/components/site-phones";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -105,7 +107,9 @@ function Home() {
         </div>
       </section>
 
-      <section className="overflow-x-clip border-y border-border/70 bg-background">
+      <SiteGallery />
+
+      <section className="overflow-x-clip bg-card">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-2">
           <div>
             <h2 className="text-3xl font-bold leading-tight tracking-tight text-heading sm:text-4xl">Fatura pronta, sem retrabalho</h2>
@@ -128,6 +132,8 @@ function Home() {
           <InvoicesPhone />
         </div>
       </section>
+
+      <SiteSchoolPortal />
 
       <section className="bg-card">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
