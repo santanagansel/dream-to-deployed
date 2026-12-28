@@ -55,6 +55,9 @@ export function SiteShell({ children, contactText }: { children: ReactNode; cont
             </Link>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
               <span className="font-semibold text-heading">www.hortanet.com.br</span>
+              <a href="mailto:suporte@hortanet.com.br" className="font-medium text-foreground hover:text-primary">
+                suporte@hortanet.com.br
+              </a>
               {whatsapp && (
                 <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground hover:text-primary">
                   WhatsApp (65) 99330-1170

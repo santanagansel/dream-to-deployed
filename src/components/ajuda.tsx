@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Search, MessageCircle, BookOpen, PlayCircle, Download, FileDown } from "lucide-react";
+import { Search, MessageCircle, Mail, BookOpen, PlayCircle, Download, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { buildManualPdf } from "@/lib/manual-pdf";
@@ -76,6 +76,9 @@ export function Ajuda() {
       </Tabs>
       <a href="https://wa.me/5565993301170" target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl bg-primary p-4 font-semibold text-primary-foreground">
         <MessageCircle className="size-5" /> Falar com o suporte HortaNet
+      </a>
+      <a href="mailto:suporte@hortanet.com.br" className="flex items-center justify-center gap-2 rounded-xl border bg-card p-3.5 text-sm font-medium text-foreground hover:bg-secondary">
+        <Mail className="size-4 text-primary" /> suporte@hortanet.com.br
       </a>
     </div>
   );
