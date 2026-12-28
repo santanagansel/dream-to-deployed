@@ -1,0 +1,2 @@
+# Central do Produtor
+- `central_items` holds information; `central_api_keys` stores hashes only. `/api/public/central/v1` verifies the bearer key and only creates/edits drafts; master publishes under RLS; public reads exclude expired items. Why: AI submissions never bypass owner approval.

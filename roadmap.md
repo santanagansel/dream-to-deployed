@@ -61,6 +61,8 @@
 - [ ] Atualizar VPS para disponibilizar a retenção (aguarda execução pelo proprietário)
 
 - [x] Central do Produtor: regras, banco e entrada da IA (só rascunhos)
-- [ ] Página pública /central-do-produtor, aba Central do Produtor (publicar, recusar, chave da IA) e link na página principal
-- [ ] Menu Administração (só master) com os seis submenus abrindo direto na área certa
-- [ ] Verificar a Central, a entrada da IA e o menu no computador e celular
+- [x] Página pública /central-do-produtor, aba Central do Produtor (publicar, recusar, chave da IA) e link na página principal
+- [x] Menu Administração (só master) com os seis submenus abrindo direto na área certa
+- [x] Verificar a Central, a entrada da IA e o menu no computador e celular
+- [ ] Disponibilizar a Central na VPS (migração 0026 e atualização do sistema; aguarda execução pelo proprietário)
+- [ ] Ligar o assistente externo à Central (aguarda o proprietário configurar a chave no assistente; instruções disponíveis no painel)
