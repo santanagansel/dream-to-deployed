@@ -1,14 +1,12 @@
-import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Search, Sprout, MessageCircle } from "lucide-react";
-import { Brand } from "@/components/brand";
+import { Search, Sprout } from "lucide-react";
+import { SiteShell } from "@/components/site-chrome";
 import { CentralCard } from "@/components/central-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/hooks/use-auth";
 import { CENTRAL_CATEGORIES } from "@/lib/central";
-import { waLink } from "@/lib/whatsapp";
 import { listCentralItems } from "@/lib/central.functions";
 
 type Search = { q?: string; categoria?: string; municipio?: string; page?: number };
@@ -33,39 +31,18 @@ export const Route = createFileRoute("/central-do-produtor")({
   ] }),
   component: Central,
   errorComponent: CentralError,
-  notFoundComponent: () => <Shell><p className="py-16 text-center text-muted-foreground">Página não encontrada.</p></Shell>,
+  notFoundComponent: () => <SiteShell><p className="py-16 text-center text-muted-foreground">Página não encontrada.</p></SiteShell>,
 });
-
-function Shell({ children }: { children: React.ReactNode }) {
-  const { session } = useAuth();
-  return (
-    <div className="hortanet-site min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-          <Link to="/" aria-label="HortaNet — início"><Brand /></Link>
-          <Button asChild variant="highlight" className="h-10 px-4"><Link to={session ? "/painel" : "/login"}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button>
-        </div>
-      </header>
-      <main>{children}</main>
-      <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-5 py-7 sm:flex-row sm:items-center sm:px-8">
-          <p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p>
-          <div className="flex flex-wrap gap-3"><Button asChild variant="link" className="justify-start px-0"><Link to="/">Conhecer o HortaNet<ArrowRight /></Link></Button><Button asChild variant="outline"><a href={waLink("65993301170", "Olá! Conheci a Central do Produtor e gostaria de saber mais sobre o HortaNet.") ?? "#"} target="_blank" rel="noopener noreferrer"><MessageCircle />WhatsApp comercial</a></Button></div>
-        </div>
-      </footer>
-    </div>
-  );
-}
 
 function CentralError({ reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
-    <Shell>
+    <SiteShell>
       <div role="alert" className="mx-auto max-w-xl px-5 py-16 text-center">
         <p className="text-lg font-semibold text-heading">Não foi possível carregar as informações.</p>
         <Button className="mt-4" variant="outline" onClick={() => { void router.invalidate(); reset(); }}>Tentar novamente</Button>
       </div>
-    </Shell>
+    </SiteShell>
   );
 }
 
@@ -90,7 +67,7 @@ function Central() {
   const chip = (active: boolean) => `rounded-full border px-4 py-2 text-sm font-medium ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-secondary"}`;
 
   return (
-    <Shell>
+    <SiteShell contactText="Olá! Conheci a Central do Produtor e gostaria de saber mais sobre o HortaNet.">
       <section className="border-b border-border bg-secondary">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
           <p className="flex items-center gap-2 text-sm font-semibold uppercase text-highlight"><Sprout className="size-4" />Agricultura Familiar · Mato Grosso</p>
@@ -145,6 +122,6 @@ function Central() {
         {((search.page ?? 1) > 1 || data.hasMore) && <div className="mt-6 flex items-center justify-between gap-3"><Button variant="outline" disabled={(search.page ?? 1) <= 1} onClick={() => go({ page: (search.page ?? 1) - 1 })}>Anterior</Button><span className="text-sm text-muted-foreground">Página {search.page ?? 1}</span><Button variant="outline" disabled={!data.hasMore} onClick={() => go({ page: (search.page ?? 1) + 1 })}>Próxima</Button></div>}
         <p className="mt-10 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">Os textos são resumos preparados pelo HortaNet. Antes de tomar qualquer decisão, confira as regras e os prazos no documento da fonte oficial. Informações com prazo encerrado saem da lista automaticamente.</p>
       </section>
-    </Shell>
+    </SiteShell>
   );
 }

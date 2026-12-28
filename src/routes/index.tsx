@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ClipboardList, Truck, FileText, Package, ChartNoAxesCombined, Smartphone, MessageCircle, Check, Leaf, Sprout } from "lucide-react";
-import { Brand } from "@/components/brand";
+import { ArrowRight, ArrowUpRight, Check, ClipboardList, FileText, MessageCircle, Package } from "lucide-react";
+import { SiteShell } from "@/components/site-chrome";
+import { DashboardPhone, InvoicesPhone } from "@/components/site-phones";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { waLink } from "@/lib/whatsapp";
-import { SiteGallery } from "@/components/site-gallery";
-import { SiteSchoolPortal } from "@/components/site-school-portal";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -19,108 +18,173 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const applications = [
-  { title: "Chamadas públicas do PNAE", text: "Acompanhe o contrato de cada escola municipal ou estadual e o saldo exato de cada produto para entregar no prazo, sem ultrapassar nem deixar cotas sobrando." },
-  { title: "Produtores da Agricultura Familiar", text: "Registre as entregas no celular direto na roça ou no caminhão, imprima o comprovante para assinatura e envie o resumo no WhatsApp oficial da escola." },
-  { title: "Cooperativas e associações", text: "Centralize produtos, preços por contrato escolar, equipe de entregadores, estoque e fechamento financeiro mensal em um único sistema." },
-  { title: "Prestação de contas sem papelada", text: "Gere faturas A4 consolidadas em PDF para secretarias e nutricionistas e libere o Portal da Escola para conferência de entregas e saldos." },
+const essentials = [
+  { icon: ClipboardList, title: "Contratos e cotas por escola", text: "Cada contrato organizado por escola, com o preço combinado, a cota e o saldo que falta entregar sempre à vista." },
+  { icon: Package, title: "Entregas e comprovantes", text: "Registre a entrega pelo celular, imprima o comprovante em térmica de 80 mm e envie o aviso no WhatsApp oficial da escola." },
+  { icon: FileText, title: "Faturas e Portal da Escola", text: "Fatura em PDF pronta para prestar contas e um portal exclusivo para a escola acompanhar entregas, notas e saldos." },
 ];
 
-const resources = [
-  { icon: ClipboardList, title: "Contratos por escola", text: "Produtos, preços e quantidades próprios para cada escola, com acompanhamento do saldo contratado." },
-  { icon: Truck, title: "Entregas e comprovantes", text: "Lance as entregas, corrija produtos e quantidades antes de faturar e imprima comprovantes em térmica de 80 mm." },
-  { icon: FileText, title: "Faturas profissionais", text: "Escolha os produtos que serão faturados e gere documentos A4 em PDF para enviar à escola." },
-  { icon: Package, title: "Estoque integrado", text: "Acompanhe suas mercadorias com baixa automática nas entregas e histórico de movimentações." },
-  { icon: ChartNoAxesCombined, title: "Financeiro e relatórios", text: "Organize recebimentos, caixa e despesas por categoria, com relatórios para acompanhar os resultados." },
-  { icon: Smartphone, title: "Sua gestão no celular", text: "Instale o HortaNet na tela inicial e leve sua operação para onde as entregas acontecem." },
+const steps = [
+  ["1", "Cadastre e organize", "Contratos, escolas, produtos e cotas cadastrados uma vez — depois é só acompanhar."],
+  ["2", "Entregue e registre", "Na entrega, registre pelo celular, imprima o comprovante e colha a assinatura na hora."],
+  ["3", "Fature e acompanhe", "Gere a fatura em PDF, lance a nota fiscal e veja o financeiro, as contas e o estoque em tempo real."],
 ];
 
 function Home() {
   const { session } = useAuth();
   const contact = waLink("65993301170", "Olá! Gostaria de conhecer o HortaNet e saber mais sobre o acesso ao sistema.");
   const destination = session ? "/painel" : "/login";
+
   return (
-    <div className="hortanet-site bg-background text-foreground">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-          <Link to="/" aria-label="HortaNet — início"><Brand /></Link>
-          <nav aria-label="Menu principal" className="flex shrink-0 items-center gap-1 sm:gap-3">
-            <Button asChild variant="ghost" className="h-10 px-2 font-semibold text-heading sm:px-4"><Link to="/central-do-produtor" aria-label="Central do Produtor"><Sprout className="hidden sm:block" /><span>Central<span className="hidden sm:inline"> do Produtor</span></span></Link></Button>
-            <Button asChild variant="highlight" className="h-10 px-3 sm:px-4"><Link to={destination} aria-label={session ? "Meu painel" : "Entrar no sistema"}>{session ? "Meu painel" : <span>Entrar<span className="hidden sm:inline"> no sistema</span></span>}<ArrowRight className="hidden sm:block" /></Link></Button>
-          </nav>
+    <SiteShell>
+      <section className="overflow-x-clip bg-card">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-12 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-heading">
+              <span className="size-2 rounded-full bg-highlight" aria-hidden="true" />
+              Agricultura Familiar · Entregas no PNAE
+            </p>
+            <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-heading sm:text-6xl">
+              Do plantio à entrega na escola,
+              <span className="block text-highlight">tudo sob controle.</span>
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Feito para produtores, cooperativas e associações que fornecem hortifrúti para a merenda escolar e as chamadas públicas do PNAE.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {contact && (
+                <Button asChild variant="highlight" className="h-12 rounded-full px-6 text-base shadow-md shadow-highlight/20">
+                  <a href={contact} target="_blank" rel="noopener noreferrer"><MessageCircle />Falar no WhatsApp</a>
+                </Button>
+              )}
+              <Button asChild variant="outline" className="h-12 rounded-full px-6 text-base text-heading">
+                <a href="#como-funciona">Ver como funciona</a>
+              </Button>
+            </div>
+            <p className="mt-5 text-sm text-muted-foreground">
+              Direto do celular, sem papelada. <strong className="font-semibold text-foreground">(65) 99330-1170</strong>
+            </p>
+          </div>
+          <DashboardPhone />
         </div>
-      </header>
-      <main>
-        <section className="site-hero relative isolate overflow-hidden">
-          <img src="/hortanet-hortifruti.jpg" alt="Hortifrúti fresco organizado para distribuição" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" />
-          <div className="site-hero-shade absolute inset-0 -z-10" />
-          <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 py-14 sm:px-8 sm:py-20">
-            <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-site-on-hero"><Leaf className="size-4" /> Agricultura Familiar · Entregas no PNAE</p>
-            <h1 className="text-5xl font-bold leading-tight text-site-on-hero sm:text-7xl">HortaNet</h1>
-            <p className="mt-5 max-w-xl text-2xl font-medium leading-snug text-site-on-hero sm:text-4xl">Do plantio à entrega na escola,<br className="hidden sm:block" /> tudo sob controle.</p>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-site-on-hero/90 sm:text-lg">Feito sob medida para produtores da Agricultura Familiar, cooperativas e associações que fornecem hortifrúti para a merenda escolar e chamadas públicas do PNAE.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild variant="highlight" className="h-12 px-6 text-base"><Link to={destination}>{session ? "Abrir meu painel" : "Acessar sistema"}<ArrowRight /></Link></Button>
-              {contact && <Button asChild variant="outline" className="h-12 border-site-on-hero/50 bg-transparent px-6 text-base text-site-on-hero hover:bg-site-on-hero/10 hover:text-site-on-hero"><a href={contact} target="_blank" rel="noopener noreferrer"><MessageCircle />Falar no WhatsApp</a></Button>}
-            </div>
+      </section>
+
+      <section className="border-y border-border/70 bg-background">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <h2 className="text-3xl font-bold tracking-tight text-heading sm:text-4xl">O essencial, sem complicação</h2>
+          <p className="mt-3 max-w-xl text-muted-foreground">Tudo o que a sua operação precisa para abastecer a merenda — num lugar só.</p>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {essentials.map(({ icon: Icon, title, text }) => (
+              <article key={title} className="rounded-2xl border border-border bg-card p-6 shadow-xs">
+                <span className="inline-flex size-11 items-center justify-center rounded-xl bg-secondary text-primary">
+                  <Icon className="size-5" />
+                </span>
+                <h3 className="mt-5 text-lg font-bold text-heading">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </article>
+            ))}
           </div>
-        </section>
-        <section className="border-b border-border bg-card">
-          <div className="mx-auto grid max-w-6xl gap-4 px-5 py-6 text-sm font-medium sm:grid-cols-3 sm:px-8">
-            {["Feito para Agricultura Familiar e PNAE", "Controle de cotas e contratos por escola", "Comprovantes, faturas e Portal da Escola"].map(item => <p key={item} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" />{item}</p>)}
+        </div>
+      </section>
+
+      <section id="como-funciona" className="scroll-mt-20 bg-card">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <h2 className="text-3xl font-bold tracking-tight text-heading sm:text-4xl">Como funciona</h2>
+          <p className="mt-3 text-muted-foreground">Três passos, do contrato ao pagamento.</p>
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            {steps.map(([number, title, text]) => (
+              <article key={number}>
+                <span className="inline-flex size-10 items-center justify-center rounded-full border-2 border-highlight text-sm font-bold text-highlight">
+                  {number}
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-heading">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </article>
+            ))}
           </div>
-        </section>
-        <section className="border-b border-border">
-          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-5 px-5 py-10 sm:flex-row sm:items-center sm:px-8">
-            <div className="min-w-0">
-              <p className="flex items-center gap-2 text-sm font-semibold uppercase text-highlight"><Sprout className="size-4" />Central do Produtor</p>
-              <h2 className="mt-2 text-2xl font-bold leading-tight text-heading sm:text-3xl">Editais, crédito e prazos da Agricultura Familiar.</h2>
-              <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">Chamadas públicas do PNAE, programas, cursos e datas importantes em Mato Grosso, reunidos em um só lugar e sempre com o link da fonte oficial. Acesso livre, sem cadastro.</p>
-            </div>
-            <Button asChild variant="outline" className="h-12 shrink-0 px-6 text-base"><Link to="/central-do-produtor">Ver informações<ArrowRight /></Link></Button>
-          </div>
-        </section>
-        <section className="bg-secondary">
-          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
-            <p className="text-sm font-semibold uppercase text-highlight">Para que serve e onde aplicar</p>
-            <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight text-heading sm:text-4xl">Pensado para quem abastece a merenda escolar pelo PNAE.</h2>
-            <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">O HortaNet organiza a rotina de quem produz e entrega alimentos na rede pública de ensino, reduzindo erros nas entregas e facilitando a prestação de contas.</p>
-            <div className="mt-9 grid gap-8 sm:grid-cols-2">
-              {applications.map(({ title, text }) => <article key={title} className="border-t border-border pt-5"><h3 className="text-lg font-semibold text-heading">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
-            </div>
-          </div>
-        </section>
-        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-          <p className="text-sm font-semibold uppercase text-highlight">Da entrega ao recebimento</p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight text-heading sm:text-4xl">Cada etapa da sua operação,<br className="hidden sm:block" /> no mesmo lugar.</h2>
-          <div className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            {resources.map(({ icon: Icon, title, text }) => <article key={title} className="border-t border-border pt-6"><Icon className="mb-4 size-7 text-primary" /><h3 className="text-lg font-semibold text-heading">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
-          </div>
-        </section>
-        <SiteGallery />
-        <SiteSchoolPortal />
-        <section className="bg-secondary">
-          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
-            <h2 className="text-3xl font-bold text-heading">Uma rotina mais organizada.</h2>
-            <div className="mt-9 grid gap-8 sm:grid-cols-3">
+        </div>
+      </section>
+
+      <section className="overflow-x-clip border-y border-border/70 bg-background">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-2">
+          <div>
+            <h2 className="text-3xl font-bold leading-tight tracking-tight text-heading sm:text-4xl">Fatura pronta, sem retrabalho</h2>
+            <p className="mt-4 max-w-lg leading-relaxed text-muted-foreground">
+              As entregas do período viram fatura num toque. Você vê o que já foi pago, o que está pendente e imprime ou envia o PDF direto do celular.
+            </p>
+            <ul className="mt-6 space-y-3 text-sm text-foreground">
               {[
-                ["01", "Cadastre e organize", "Prepare os produtos, as escolas e seus contratos com preços e quantidades definidos."],
-                ["02", "Entregue e registre", "Escolha a escola, lance os produtos e tenha o comprovante pronto para imprimir ou enviar pelo WhatsApp."],
-                ["03", "Fature e acompanhe", "Gere as faturas e acompanhe recebimentos, despesas e o resultado da sua operação."],
-              ].map(([number, title, text]) => <article key={number}><span className="text-3xl font-bold text-highlight">{number}</span><h3 className="mt-3 text-lg font-semibold text-heading">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
+                "Status de cada fatura: paga ou pendente",
+                "Recebimento com nota fiscal e retenção de imposto na hora",
+                "Caixa, contas bancárias, despesas e relatórios no mesmo lugar",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 size-4 shrink-0 text-highlight" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <InvoicesPhone />
+        </div>
+      </section>
+
+      <section className="bg-card">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <div className="grid items-center gap-8 rounded-3xl bg-heading p-6 text-primary-foreground sm:p-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+            <div>
+              <p className="text-xs font-bold tracking-wider text-highlight-foreground/80">NOVO · CENTRAL DO PRODUTOR</p>
+              <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Informação da agricultura, com fonte oficial</h2>
+              <p className="mt-4 leading-relaxed text-primary-foreground/85">
+                Chamadas públicas, crédito, preços, cursos e prazos — reunidos para quem produz, começando por Mato Grosso. Nada entra sem o link da fonte oficial.
+              </p>
+              <ul className="mt-6 space-y-2.5 text-sm text-primary-foreground/90">
+                {[
+                  "Editais do PNAE e compras públicas da sua região",
+                  "Prazos destacados, para não perder a data",
+                  "Sempre com botão para conferir na fonte oficial",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-highlight" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl bg-card p-6 text-foreground shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                <span className="rounded-full bg-secondary px-3 py-1 text-primary">CHAMADAS E EDITAIS</span>
+                <span className="rounded-full bg-highlight/15 px-3 py-1 text-highlight">Acesso livre</span>
+              </div>
+              <h3 className="mt-4 text-lg font-bold leading-snug text-heading">Chamadas Públicas do PNAE — Mato Grosso</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Compra de alimentos da Agricultura Familiar para a merenda escolar. Acompanhe prazos, documentos e editais conferidos.
+              </p>
+              <Button asChild className="mt-5 h-11 rounded-full px-5">
+                <Link to="/central-do-produtor">Abrir Central do Produtor<ArrowUpRight /></Link>
+              </Button>
+              <p className="mt-4 text-xs text-muted-foreground">Todas as publicações trazem o link direto da fonte oficial.</p>
             </div>
           </div>
-        </section>
-        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-            <div><p className="text-sm font-semibold text-highlight">Vamos conversar?</p><h2 className="mt-3 text-3xl font-bold text-heading">Conheça o HortaNet de perto.</h2><p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">Tire suas dúvidas sobre o sistema e saiba como solicitar seu acesso.</p><p className="mt-3 text-sm text-muted-foreground">WhatsApp: (65) 99330-1170</p></div>
-            {contact && <Button asChild variant="highlight" className="h-12 shrink-0 px-6 text-base"><a href={contact} target="_blank" rel="noopener noreferrer"><MessageCircle />Falar sobre o HortaNet</a></Button>}
+        </div>
+      </section>
+
+      <section className="bg-card">
+        <div className="mx-auto max-w-2xl px-5 pb-16 pt-4 text-center sm:px-8 sm:pb-24">
+          <h2 className="text-3xl font-bold tracking-tight text-heading sm:text-4xl">Quer ver o HortaNet funcionando?</h2>
+          <p className="mt-3 text-muted-foreground">Chame no WhatsApp e a gente mostra o sistema na prática, sem compromisso.</p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            {contact && (
+              <Button asChild variant="highlight" className="h-12 rounded-full px-7 text-base shadow-md shadow-highlight/20">
+                <a href={contact} target="_blank" rel="noopener noreferrer"><MessageCircle />Falar no WhatsApp</a>
+              </Button>
+            )}
+            <Button asChild variant="ghost" className="h-12 rounded-full px-5 text-heading">
+              <Link to={destination}>{session ? "Abrir meu painel" : "Já tenho acesso"}<ArrowRight /></Link>
+            </Button>
           </div>
-        </section>
-      </main>
-      <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-7 sm:flex-row sm:items-center sm:px-8"><Brand /><p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p><div className="flex flex-col items-start gap-1"><Button asChild variant="link" className="justify-start px-0"><Link to={destination}>{session ? "Meu painel" : "Entrar no sistema"}<ArrowRight /></Link></Button><Button asChild variant="link" className="justify-start px-0"><Link to="/central-do-produtor">Central do Produtor<ArrowRight /></Link></Button><Button asChild variant="link" className="h-auto justify-start px-0 text-xs"><a href="https://antigo.hortanet.com.br" target="_blank" rel="noopener noreferrer">Acessar sistema antigo<ArrowRight /></a></Button></div></div>
-      </footer>
-    </div>
+        </div>
+      </section>
+    </SiteShell>
   );
 }
