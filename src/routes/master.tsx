@@ -180,6 +180,8 @@ function Master() {
     catch { toast.error("Não foi possível gerar o PDF."); }
   }
 
+  if (loading || !session || !isMaster) return <div className="p-10 text-muted-foreground">Carregando…</div>;
+
   return (
     <div className="min-h-screen">
       <header className="flex items-center justify-between border-b bg-card px-4 py-3 sm:px-6">

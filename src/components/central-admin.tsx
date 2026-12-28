@@ -6,9 +6,10 @@ import { Archive, Bot, Check, Copy, ExternalLink, KeyRound, Pencil, Plus, Rotate
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import {
-  CENTRAL_CATEGORIES, aiInstructions, categoryLabel, deadlineDate, deadlineDay, deadlineLabel, isExpired, officialUrl,
+  CENTRAL_CATEGORIES, aiInstructions, categoryLabel, deadlineDate, deadlineDay, deadlineFromInput, deadlineLabel, isExpired, officialUrl,
   parseCentralInput, placeLabel, slugify, type CentralFields, type CentralStatus,
 } from "@/lib/central";
+import { CentralCard } from "@/components/central-card";
 import { createCentralKey } from "@/lib/central.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,10 +35,11 @@ const dateTime = (iso: string) => new Date(iso).toLocaleString("pt-BR", { dateSt
 
 /** Central do Produtor no painel do master: revisar o que a IA enviou, publicar, arquivar e gerar a chave da IA. */
 export function CentralAdmin() {
+  const [page, setPage] = useState(0);
   const items = useQuery({
-    queryKey: ["central-admin-items"], staleTime: 0,
+    queryKey: ["central-admin-items", page], staleTime: 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("central_items").select("*").order("created_at", { ascending: false }).order("id").limit(500);
+      const { data, error } = await supabase.from("central_items").select("*").order("created_at", { ascending: false }).order("id").range(page * 50, page * 50 + 50);
       if (error) throw error;
       return data;
     },
@@ -52,6 +54,8 @@ export function CentralAdmin() {
   });
   const createKey = useServerFn(createCentralKey);
   const [status, setStatus] = useState<CentralStatus>("rascunho");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("todas");
   const [form, setForm] = useState<Form | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [keyLabel, setKeyLabel] = useState<string | null>(null);
@@ -61,9 +65,9 @@ export function CentralAdmin() {
   useEffect(() => { setOrigin(window.location.origin); }, []);
 
   const now = new Date();
-  const all = items.data ?? [];
+  const all = (items.data ?? []).slice(0, 50);
   const count = (s: CentralStatus) => all.filter((i) => i.status === s).length;
-  const shown = all.filter((i) => i.status === status);
+  const shown = all.filter((i) => i.status === status && (category === "todas" || i.category === category) && `${i.title} ${i.summary} ${i.city}`.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR")));
 
   async function patch(item: Item, values: Partial<Pick<Item, "status" | "featured">>, done: string) {
     setBusy(true);
@@ -147,6 +151,10 @@ export function CentralAdmin() {
         ))}
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><Label htmlFor="ca-busca">Buscar informação</Label><Input id="ca-busca" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Título ou município" /></div>
+        <div><Label htmlFor="ca-categoria">Filtrar categoria</Label><Select value={category} onValueChange={setCategory}><SelectTrigger id="ca-categoria"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todas">Todas as categorias</SelectItem>{CENTRAL_CATEGORIES.map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></div>
+      </div>
       {items.isPending && <p>Carregando informações…</p>}
       {items.error && <div role="alert"><p className="text-destructive">Não foi possível carregar as informações.</p><Button variant="outline" onClick={() => void items.refetch()}>Tentar novamente</Button></div>}
       {!items.isPending && !items.error && shown.length === 0 && (
@@ -188,6 +196,7 @@ export function CentralAdmin() {
         );
       })}
 
+      {(page > 0 || (items.data?.length ?? 0) > 50) && <div className="flex items-center justify-between gap-3"><Button variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Anteriores</Button><span className="text-sm text-muted-foreground">Página {page + 1} · filtros aplicados aos itens desta página</span><Button variant="outline" disabled={(items.data?.length ?? 0) <= 50} onClick={() => setPage((p) => p + 1)}>Próximas</Button></div>}
       <section className="space-y-3 rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="flex items-center gap-2 font-semibold"><KeyRound className="size-4 text-primary" />Acesso da IA</h3>
@@ -205,7 +214,7 @@ export function CentralAdmin() {
           {keys.data?.map((k) => (
             <li key={k.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
               <div className="min-w-0">
-                <p className="truncate font-medium">{k.label} <Badge variant={k.revoked_at ? "secondary" : "default"}>{k.revoked_at ? "Desativada" : "Ativa"}</Badge></p>
+                <div className="flex flex-wrap items-center gap-2 font-medium"><span className="truncate">{k.label}</span><Badge variant={k.revoked_at ? "secondary" : "default"}>{k.revoked_at ? "Desativada" : "Ativa"}</Badge></div>
                 <p className="truncate text-xs text-muted-foreground">{k.key_prefix}… · criada em {dateTime(k.created_at)} · {k.last_used_at ? `último uso ${dateTime(k.last_used_at)}` : "nunca usada"}</p>
               </div>
               {!k.revoked_at && <Button size="sm" variant="outline" disabled={busy} onClick={() => setConfirm({ title: "Desativar chave?", text: `${k.label}. A IA deixa de conseguir enviar informações com esta chave na mesma hora.`, action: "Desativar chave", run: () => revoke(k) })}>Desativar</Button>}
@@ -242,6 +251,10 @@ export function CentralAdmin() {
               <div><Label htmlFor="ci-fonte">Nome da fonte oficial</Label><Input id="ci-fonte" maxLength={120} placeholder="Ex.: Prefeitura de Cuiabá" disabled={busy} value={form.fonte_nome} onChange={(e) => setForm({ ...form, fonte_nome: e.target.value })} required /></div>
               <div><Label htmlFor="ci-url">Link da fonte oficial</Label><Input id="ci-url" inputMode="url" maxLength={500} placeholder="https://…" disabled={busy} value={form.fonte_url} onChange={(e) => setForm({ ...form, fonte_url: e.target.value })} required /></div>
               <div className="flex items-center gap-3"><Switch id="ci-destaque" checked={form.destaque} disabled={busy} onCheckedChange={(v) => setForm({ ...form, destaque: v })} /><Label htmlFor="ci-destaque">Mostrar como destaque (aparece primeiro)</Label></div>
+              <details className="rounded-xl border p-3">
+                <summary className="cursor-pointer font-medium text-primary">Prévia do cartão</summary>
+                <div className="mt-3"><CentralCard item={{ id: form.id ?? "previa", title: form.titulo || "Título da informação", category: form.categoria, summary: form.resumo, city: form.municipio, state: form.uf || "MT", deadline: form.prazo_final ? deadlineFromInput(form.prazo_final) : null, source_name: form.fonte_nome || "Fonte oficial", source_url: officialUrl(form.fonte_url) ?? "https://www.hortanet.com.br", featured: form.destaque, published_at: null }} now={now} /></div>
+              </details>
               <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={() => setForm(null)}>Cancelar</Button><Button type="submit" disabled={busy}><Save />{busy ? "Salvando…" : "Salvar"}</Button></DialogFooter>
             </form>
           )}

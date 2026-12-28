@@ -6,11 +6,15 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isPublic, sortPublic, type CentralCardItem } from "@/lib/central";
 
 /** Itens publicados e dentro do prazo, lidos como visitante (a regra do banco repete o filtro). */
-export const listCentralItems = createServerFn({ method: "GET" }).handler(async (): Promise<{ items: CentralCardItem[]; now: string; error: boolean }> => {
+export const listCentralItems = createServerFn({ method: "GET" })
+  .inputValidator((d: { q?: string; categoria?: string; municipio?: string; page?: number }) => z.object({
+    q: z.string().max(80).optional(), categoria: z.string().max(80).optional(), municipio: z.string().max(80).optional(), page: z.number().optional(),
+  }).parse(d))
+  .handler(async ({ data }): Promise<{ items: CentralCardItem[]; now: string; error: boolean; hasMore: boolean }> => {
   const now = new Date();
   const url = process.env["SUPABASE_URL"] || import.meta.env["VITE_SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return { items: [], now: now.toISOString(), error: true };
+  if (!url || !key) return { items: [], now: now.toISOString(), error: true, hasMore: false };
   const client = createClient<Database>(url, key, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: { fetch: (input, init) => {
@@ -20,12 +24,23 @@ export const listCentralItems = createServerFn({ method: "GET" }).handler(async 
       return fetch(input, { ...init, headers: h });
     } },
   });
-  const { data, error } = await client.from("central_items")
+  const page = Math.max(1, Math.floor(data.page ?? 1));
+  let query = client.from("central_items")
     .select("id,title,category,summary,city,state,deadline,source_name,source_url,featured,published_at,status")
-    .eq("status", "publicado").order("published_at", { ascending: false }).order("id").limit(300);
-  if (error) { console.error("[central] leitura pública falhou:", error.message); return { items: [], now: now.toISOString(), error: true }; }
-  const items = sortPublic(data.filter((i) => isPublic(i, now))).map(({ status: _status, ...item }) => item);
-  return { items, now: now.toISOString(), error: false };
+    .eq("status", "publicado").or(`deadline.is.null,deadline.gte.${now.toISOString()}`)
+    .order("featured", { ascending: false }).order("deadline", { ascending: true, nullsFirst: false })
+    .order("published_at", { ascending: false }).order("id");
+  if (data.categoria) query = query.eq("category", data.categoria);
+  const clean = (s: string) => s.replace(/[%_,()."\\]/g, " ").trim();
+  if (data.municipio) query = query.ilike("city", `%${clean(data.municipio)}%`);
+  if (data.q && clean(data.q)) {
+    const q = clean(data.q);
+    query = query.or(`title.ilike.%${q}%,summary.ilike.%${q}%,city.ilike.%${q}%,source_name.ilike.%${q}%`);
+  }
+  const { data: rows, error } = await query.range((page - 1) * 30, page * 30);
+  if (error) { console.error("[central] leitura pública falhou:", error.message); return { items: [], now: now.toISOString(), error: true, hasMore: false }; }
+  const items = sortPublic(rows.slice(0, 30).filter((i) => isPublic(i, now))).map(({ status: _status, ...item }) => item);
+  return { items, now: now.toISOString(), error: false, hasMore: rows.length > 30 };
 });
 
 /** Master gera a chave da IA; o texto da chave só existe nesta resposta (o banco guarda apenas o resumo). */

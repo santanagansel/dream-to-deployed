@@ -1,26 +1,28 @@
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Search, Sprout } from "lucide-react";
+import { ArrowRight, Search, Sprout, MessageCircle } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { CentralCard } from "@/components/central-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/use-auth";
-import { CENTRAL_CATEGORIES, filterCentral } from "@/lib/central";
+import { CENTRAL_CATEGORIES } from "@/lib/central";
+import { waLink } from "@/lib/whatsapp";
 import { listCentralItems } from "@/lib/central.functions";
 
-type Search = { q?: string; categoria?: string; municipio?: string };
+type Search = { q?: string; categoria?: string; municipio?: string; page?: number };
 const text = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 80) : "");
-const ALL = "todos";
+
 
 export const Route = createFileRoute("/central-do-produtor")({
   validateSearch: (s: Record<string, unknown>): Search => {
     const q = text(s["q"]), categoria = text(s["categoria"]), municipio = text(s["municipio"]);
-    return { ...(q ? { q } : {}), ...(categoria ? { categoria } : {}), ...(municipio ? { municipio } : {}) };
+    const page = Math.max(1, Math.floor(Number(s["page"]) || 1));
+    return { ...(q ? { q } : {}), ...(categoria ? { categoria } : {}), ...(municipio ? { municipio } : {}), ...(page > 1 ? { page } : {}) };
   },
-  loader: () => listCentralItems(),
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps }) => listCentralItems({ data: deps }),
   head: () => ({ meta: [
     { title: "Central do Produtor — editais, crédito e prazos da Agricultura Familiar | HortaNet" },
     { name: "description", content: "Chamadas públicas do PNAE, editais, crédito, cursos e prazos para produtores da Agricultura Familiar em Mato Grosso, sempre com o link da fonte oficial." },
@@ -48,7 +50,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <footer className="border-t border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-5 py-7 sm:flex-row sm:items-center sm:px-8">
           <p className="text-xs text-muted-foreground">HortaNet · Do plantio à entrega, tudo sob controle.</p>
-          <Button asChild variant="link" className="justify-start px-0"><Link to="/">Conhecer o HortaNet<ArrowRight /></Link></Button>
+          <div className="flex flex-wrap gap-3"><Button asChild variant="link" className="justify-start px-0"><Link to="/">Conhecer o HortaNet<ArrowRight /></Link></Button><Button asChild variant="outline"><a href={waLink("65993301170", "Olá! Conheci a Central do Produtor e gostaria de saber mais sobre o HortaNet.") ?? "#"} target="_blank" rel="noopener noreferrer"><MessageCircle />WhatsApp comercial</a></Button></div>
         </div>
       </footer>
     </div>
@@ -76,14 +78,13 @@ function Central() {
   useEffect(() => { setQ(search.q ?? ""); }, [search.q]);
 
   const now = new Date(data.now);
-  const cities = [...new Set(data.items.map((i) => i.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const shown = filterCentral(data.items, search);
+  const shown = data.items;
   const filtered = !!(search.q || search.categoria || search.municipio);
   const go = (patch: Search) => void navigate({
     to: ".", replace: true, resetScroll: false,
     search: (prev) => {
       const next = { ...prev, ...patch };
-      return { ...(next.q ? { q: next.q } : {}), ...(next.categoria ? { categoria: next.categoria } : {}), ...(next.municipio ? { municipio: next.municipio } : {}) };
+      return { ...(next.q ? { q: next.q } : {}), ...(next.categoria ? { categoria: next.categoria } : {}), ...(next.municipio ? { municipio: next.municipio } : {}), ...(patch.page && patch.page > 1 ? { page: patch.page } : {}) };
     },
   });
   const chip = (active: boolean) => `rounded-full border px-4 py-2 text-sm font-medium ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-secondary"}`;
@@ -110,13 +111,9 @@ function Central() {
           </div>
           <div>
             <Label htmlFor="central-municipio">Município</Label>
-            <Select value={search.municipio || ALL} onValueChange={(v) => go({ municipio: v === ALL ? "" : v })}>
-              <SelectTrigger id="central-municipio"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>Todos os municípios</SelectItem>
-                {cities.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <Input id="central-municipio" placeholder="Todos os municípios" defaultValue={search.municipio ?? ""} key={search.municipio ?? ""}
+              onBlur={(e) => go({ municipio: e.target.value.trim() })}
+              onKeyDown={(e) => { if (e.key === "Enter") go({ municipio: e.currentTarget.value.trim() }); }} />
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Categorias">
@@ -145,6 +142,7 @@ function Central() {
             </div>
           </>
         )}
+        {((search.page ?? 1) > 1 || data.hasMore) && <div className="mt-6 flex items-center justify-between gap-3"><Button variant="outline" disabled={(search.page ?? 1) <= 1} onClick={() => go({ page: (search.page ?? 1) - 1 })}>Anterior</Button><span className="text-sm text-muted-foreground">Página {search.page ?? 1}</span><Button variant="outline" disabled={!data.hasMore} onClick={() => go({ page: (search.page ?? 1) + 1 })}>Próxima</Button></div>}
         <p className="mt-10 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">Os textos são resumos preparados pelo HortaNet. Antes de tomar qualquer decisão, confira as regras e os prazos no documento da fonte oficial. Informações com prazo encerrado saem da lista automaticamente.</p>
       </section>
     </Shell>
