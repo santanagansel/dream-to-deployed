@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "run_id": "01a2c2e9-b6c6-73b2-82a2-a04601d23870",
+  "refreshed_at": "2026-12-29T17:48:45.394924268Z",
+  "nudged_at": "2026-12-29T17:31:49.207Z",
+  "title": "Próximos passos: receber por todas as entregas",
+  "period": "22 a 29 de dezembro de 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 0
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "save-delivery-with-items",
+      "lane": "required",
+      "title": "Salvar a entrega e seus produtos juntos",
+      "status": "open",
+      "problem": "Uma entrega pode ficar salva sem produtos e nunca ser faturada",
+      "cause": "Em Nova Entrega, \"Salvar e imprimir\" grava a entrega antes dos produtos; se a segunda parte falhar, fica um pedido com valor e sem itens.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Entregas marcadas como pagas a cada semana",
+        "window_days": 28
+      },
+      "cta": "Salvar entrega por inteiro",
+      "change": "Faça \"Salvar e imprimir\" gravar entrega e produtos de uma vez, ou nada, para faturar tudo.",
+      "message": "Quero que \"Salvar e imprimir\" em Nova Entrega salve a entrega e seus produtos juntos: hoje a entrega é gravada antes dos produtos e, se os produtos falharem, fica um pedido numerado com valor e sem itens para faturar ou baixar do estoque, e tentar de novo cria outro pedido. Passo save-delivery-with-items de .lovable/north-star/next-steps.json.",
+      "context": "Achado de código frágil ZCFVQ4FOUOZNOGQI. Arquivos: drizzle/migrations/0008_equipe_estoque.sql, src/components/entrega.tsx. Correção: uma única operação no banco, restrita ao produtor, que grava o cabeçalho e os itens juntos e devolve o número do pedido só quando der certo. Confirmado no código: save() em src/components/entrega.tsx insere a entrega e depois os itens em duas chamadas. 0 visitas no app publicado em 22–29/12/2026; o dono disse que os lançamentos atuais são testes."
+    },
+    {
+      "id": "right-contract-price-per-school",
+      "lane": "required",
+      "title": "Mostrar só os preços do contrato da escola escolhida",
+      "status": "open",
+      "problem": "Produtores podem lançar produtos com o preço de outra escola",
+      "cause": "Ao trocar de escola em Nova Entrega, o contrato anterior pode continuar na tela, e uma falha ao carregar é tratada como escola sem contrato.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Entregas marcadas como pagas a cada semana",
+        "window_days": 28
+      },
+      "cta": "Corrigir preços por escola",
+      "change": "Libere produtos em Nova Entrega e Contratos só após carregar o contrato da escola escolhida.",
+      "message": "Quero que Nova Entrega, Editar entrega e Contratos só mostrem preços e liberem alterações depois de carregar o contrato da escola escolhida, sem confundir uma falha de carregamento com a falta de contrato: hoje, ao trocar de escola, podem aparecer os produtos ou preços do contrato anterior. Passo right-contract-price-per-school de .lovable/north-star/next-steps.json.",
+      "context": "Achado de código frágil XBBWQGO5P2FZRFZO. Arquivos: src/components/contratos.tsx, src/components/editar-entrega.tsx, src/components/entrega.tsx. Correção: um carregador por escola, compartilhado e que reconhece erros, para as telas do produtor, e cálculos de saldo reaproveitáveis em src/lib/contracts.ts, mantendo as leituras do Portal da Escola restritas à escola. Confirmado no código: o efeito de schoolId em entrega.tsx não descarta respostas antigas e usa data ?? [] quando a leitura falha."
+    },
+    {
+      "id": "invoice-print-matches-charge",
+      "lane": "polish",
+      "title": "Fazer a fatura impressa bater com o valor cobrado",
+      "status": "open",
+      "problem": "Escolas podem ver na fatura um total diferente do cobrado",
+      "cause": "A impressão e o PDF da fatura recalculam cada linha por quantidade vezes preço, e o total pode diferir em centavos do valor que a escola deve pagar.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Entregas marcadas como pagas a cada semana",
+        "window_days": 28
+      },
+      "cta": "Igualar fatura e cobrança",
+      "change": "Use na impressão, no PDF e no Portal da Escola a mesma soma dos produtos que define a fatura.",
+      "message": "Quero que a fatura impressa e em PDF, do produtor e do Portal da Escola, use a mesma soma dos produtos que define o valor cobrado: hoje ela pode mostrar alguns centavos a mais ou a menos. Passo invoice-print-matches-charge de .lovable/north-star/next-steps.json.",
+      "context": "Achado de código frágil M5N5H35VDDKFDEFW. Arquivos: drizzle/migrations/0012_edit_delivery_items.sql, src/components/financeiro.tsx, src/lib/invoice-pdf.ts, src/lib/school-portal.functions.ts. Correção: levar os subtotais salvos pelos dois carregadores de fatura e por consolidateItems em src/lib/financeiro.ts e usar as somas agrupadas nas linhas e totais dos dois geradores."
+    },
+    {
+      "id": "same-retention-preview-and-payment",
+      "lane": "polish",
+      "title": "Calcular a retenção igual na prévia e no recebimento",
+      "status": "open",
+      "problem": "Produtores podem receber um líquido diferente do que viram",
+      "cause": "Ao receber uma fatura com retenção, \"Líquido na conta\" é calculado à parte do recebimento, então a prévia pode aceitar um valor que a confirmação recusa.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Entregas marcadas como pagas a cada semana",
+        "window_days": 28
+      },
+      "cta": "Igualar prévia e recebimento",
+      "change": "Faça \"Líquido na conta\" usar o mesmo cálculo da confirmação, para o produtor ver o que entra.",
+      "message": "Quero que a prévia \"Líquido na conta\" ao receber uma fatura com retenção use o mesmo cálculo da confirmação do recebimento: hoje os dois são calculados separados e podem não bater. Passo same-retention-preview-and-payment de .lovable/north-star/next-steps.json.",
+      "context": "Achado de código frágil FIQVTSSICGHNQTXR. Arquivos: drizzle/migrations/0025_invoice_retention.sql, src/lib/invoice-retention.ts. Correção: expor uma prévia que use o mesmo cálculo do banco usado no pagamento, deixando no formulário só a leitura do valor digitado e a exibição."
+    },
+    {
+      "id": "check-app-for-bugs",
+      "lane": "launch",
+      "title": "Revisar o app em busca de erros",
+      "status": "open",
+      "problem": "O app ainda não passou por uma revisão de erros",
+      "cause": "Nenhuma revisão foi feita até hoje. Ela percorre o app e lista o que está quebrado, para você escolher o que corrigir.",
+      "kind": "change",
+      "source": "qa-review",
+      "cta": "Revisar o app",
+      "change": "Revise as telas de entrega, faturas e recebimentos, para saber o que corrigir antes de operar.",
+      "message": "Quero uma revisão do app em busca de erros, com a lista do que está quebrado para eu escolher o que corrigir. Passo check-app-for-bugs de .lovable/north-star/next-steps.json.",
+      "context": "Use a skill check-for-bugs. Estado: revisão de QA nunca rodou, está pendente; 338 arquivos no projeto; o app guarda dados no backend e tem login."
+    },
+    {
+      "id": "run-security-scan",
+      "lane": "launch",
+      "title": "Rodar uma verificação de segurança completa",
+      "status": "open",
+      "problem": "Ninguém conferiu se cada produtor e escola vê só os próprios dados",
+      "cause": "O app guarda entregas, faturas e recebimentos de vários produtores e tem o Portal da Escola, mas nunca passou por uma verificação de segurança completa.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Verificar a segurança",
+      "change": "Rode a verificação completa, para confirmar que cada produtor e escola só acessa o que é seu.",
+      "message": "Quero rodar uma verificação de segurança completa do app, para confirmar que cada produtor e cada escola só veem e alteram os próprios dados. Passo run-security-scan de .lovable/north-star/next-steps.json.",
+      "context": "Última verificação de segurança completa: nunca. O app tem login, dados separados por usuário e o Portal da Escola."
+    },
+    {
+      "id": "reach-school-produce-suppliers",
+      "lane": "reach",
+      "title": "Contatar fornecedores de hortifrúti de escolas da região",
+      "status": "open",
+      "why": "0 visitas ao app publicado de 22 a 29/12/2026, e 0 nos 7 dias anteriores.",
+      "problem": "Nenhum fornecedor abriu o app nos últimos 7 dias",
+      "cause": "Sem fornecedores usando o app, nenhuma entrega é lançada, faturada ou marcada como paga.",
+      "kind": "change",
+      "source": "growth",
+      "target": {
+        "metric": "Entregas marcadas como pagas a cada semana",
+        "window_days": 30
+      },
+      "cta": "Encontrar fornecedores",
+      "change": "Monte uma lista de fornecedores que entregam hortifrúti a escolas e convide-os a testar o app.",
+      "message": "Quero encontrar fornecedores de hortifrúti que entregam a escolas, para convidá-los a testar o app; me pergunte a região e quantos contatos quero. Passo reach-school-produce-suppliers de .lovable/north-star/next-steps.json.",
+      "context": "Use a skill find-outreach-contacts (ou marketing para escolher o canal). Visitas sem robôs: 0 em 22–29/12/2026 e 0 nos 7 dias anteriores. Não há pasta de marketing. O cadastro de produtor depende da aprovação do master."
+    },
+    {
+      "id": "connect-custom-domain",
+      "lane": "reach",
+      "title": "Dar ao app um endereço próprio",
+      "status": "open",
+      "problem": "O app ainda usa um endereço genérico da Lovable",
+      "cause": "Fornecedores e escolas recebem um endereço que não leva o nome do HortaNet, o que pesa na hora de confiar e lembrar.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Conectar um domínio",
+      "change": "Conecte um domínio com o nome do HortaNet, para fornecedores e escolas lembrarem do endereço.",
+      "message": "Quero conectar um domínio próprio ao app; me pergunte qual domínio usar. Passo connect-custom-domain de .lovable/north-star/next-steps.json.",
+      "context": "O plano inclui domínio próprio; nenhum conectado. Público: todos. Não move uma contagem, por isso vem por último."
+    }
+  ]
+}
