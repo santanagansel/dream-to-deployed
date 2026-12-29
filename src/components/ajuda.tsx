@@ -6,7 +6,7 @@ import { buildManualPdf } from "@/lib/manual-pdf";
 import { deliverFile } from "@/lib/invoice-pdf";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { MANUAL } from "@/data/manual";
+import { MANUAL, MANUAL_VERSION } from "@/data/manual";
 import { Aulas } from "@/components/aulas";
 import { AppDownloads } from "@/components/app-downloads";
 import { InstalarApp } from "@/components/instalar-app";
@@ -34,7 +34,7 @@ export function Ajuda() {
     <div className="mx-auto max-w-3xl space-y-5 p-4">
       <div>
         <h1 className="text-2xl font-bold text-primary">Ajuda & Manual</h1>
-        <p className="text-sm text-muted-foreground">Guia completo do HortaNet, passo a passo.</p>
+        <p className="text-sm text-muted-foreground">Guia ilustrado do HortaNet, passo a passo. Atualizado: {MANUAL_VERSION}.</p>
       </div>
       <InstalarApp />
       <Tabs defaultValue="manual">
@@ -47,6 +47,7 @@ export function Ajuda() {
       <Button variant="highlight" className="h-12 w-full rounded-xl text-base font-bold" disabled={busy} onClick={() => void baixarManual()}>
         <FileDown /> {busy ? "Gerando manual…" : "Baixar manual em PDF"}
       </Button>
+      <p className="text-sm text-muted-foreground">Para produtores, equipe e escolas. Todas as imagens usam dados fictícios; a área Administração não faz parte deste manual.</p>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
         <Input aria-label="Buscar no manual" className="h-12 pl-10" placeholder="Buscar: fatura, impressora, contrato…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -64,6 +65,12 @@ export function Ajuda() {
                     {t.passos.map((p) => <li key={p}>{p}</li>)}
                   </ol>
                   {t.dica && <p className="mt-3 rounded-lg bg-secondary p-3 text-sm"><b>Dica:</b> {t.dica}</p>}
+                  <figure className="mt-4 rounded-xl border bg-background p-3">
+                    <a href={`/manual/${t.tela}.jpg`} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar imagem: ${t.titulo}`}>
+                      <img src={`/manual/${t.tela}.jpg`} alt={`${t.titulo} — exemplo demonstrativo do HortaNet`} loading="lazy" width={430} height={1000} className="mx-auto h-auto max-h-[640px] w-full max-w-sm object-contain" />
+                    </a>
+                    <figcaption className="mt-2 text-center text-xs text-muted-foreground">{t.tela === "impressora-80mm" ? "Montagem ilustrativa da impressora de 80 mm — não é um teste físico." : "Tela do aplicativo com dados fictícios."} Toque na imagem para ampliar.</figcaption>
+                  </figure>
                 </AccordionContent>
               </AccordionItem>
             ))}

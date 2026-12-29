@@ -1,190 +1,74 @@
-/** `tela`: foto da tela em public/manual/<tela>.jpg, usada no manual em PDF. */
-export type Topico = { titulo: string; passos: string[]; dica?: string; tela?: string };
+/** Capturas reais do aplicativo com dados fictícios, servidas também pela VPS. */
+export type Topico = { titulo: string; passos: string[]; dica?: string; tela: string };
 export type Secao = { secao: string; topicos: Topico[] };
-
+export const MANUAL_VERSION = "Dezembro de 2026";
 export const MANUAL: Secao[] = [
-  { secao: "1. Primeiros passos", topicos: [
-    { titulo: "Acesso e aprovação da conta", tela: "login", passos: [
-      "Na tela de entrada, toque em Cadastrar e informe nome, e-mail e senha.",
-      "Sua conta fica aguardando aprovação do administrador HortaNet.",
-      "Após aprovada, entre com seu e-mail e senha. O painel mostra a data de vencimento da mensalidade.",
-    ], dica: "Se aparecer 'acesso bloqueado' ou 'vencido', fale com o suporte pelo botão no fim desta página." },
-    { titulo: "Painel (tela inicial)", tela: "painel", passos: [
-      "Os cartões mostram o valor a receber e o que já foi recebido no mês.",
-      "Entregas de hoje resume quantas entregas foram feitas no dia e o total.",
-      "Use Nova Entrega para lançar uma entrega e Lançar Despesa para registrar um gasto na hora.",
-      "Os atalhos levam direto a Faturas, Caixa e Histórico; abaixo ficam as últimas entregas.",
-    ] },
-    { titulo: "Menu lateral", tela: "menu", passos: [
-      "Toque nas três linhas no canto superior para abrir o menu.",
-      "Operacional: Nova Entrega, Histórico e Estoque.",
-      "Financeiro: Gerar Faturas, Faturas, Recebimentos, Controle de Caixa, Despesas e Relatórios.",
-      "Gestão: Cadastros (toque no + para abrir Grupos, Categorias, Produto, Escola e Contrato), Minha Marca, Minha Equipe, Vídeos e Ajuda.",
-      "O botão Sair, em vermelho, encerra o acesso e volta para a tela de entrada.",
-    ] },
-    { titulo: "Esqueci minha senha / alterar senha", passos: [
-      "Esqueceu a senha? Na tela de entrada, toque em 'Esqueci minha senha' e fale com o suporte pelo WhatsApp.",
-      "O suporte cria uma senha provisória para você.",
-      "Entre com a senha provisória e vá em Menu → Alterar senha.",
-      "Digite a senha atual (a provisória), a nova senha e a confirmação, e toque em Salvar nova senha.",
-    ] },
-    { titulo: "Minha Marca (dados e logo)", tela: "marca", passos: [
-      "Menu → Gestão → Minha Marca.",
-      "Preencha nome da empresa, CNPJ/CPF, telefone, endereço e cidade.",
-      "Toque em enviar logo e escolha a imagem (de preferência PNG com fundo branco ou transparente).",
-      "Ative o envio por WhatsApp se quiser mandar cópia das entregas para as escolas.",
-      "Toque em Salvar. Esses dados saem nos comprovantes, faturas, relatórios e fechamentos.",
-    ] },
-    { titulo: "Ordem recomendada dos cadastros", tela: "grupos", passos: [
-      "Grupos de escolas: crie os grupos Municipal, Estadual, Particular ou outros que usar.",
-      "Categorias de produtos: cadastre Frutas, Legumes, Verduras ou outras categorias.",
-      "Produto: cadastre cada produto com categoria, unidade (KG, UN, MAÇO…), preço de venda e custo.",
-      "Escola: cadastre as escolas com grupo escolar, nome e WhatsApp.",
-      "Contrato: defina os produtos de cada escola com preço e quantidade contratada.",
-    ] },
-    { titulo: "Cadastrar produtos", tela: "produtos", passos: [
-      "Menu → Cadastros → Produto.",
-      "Informe nome, categoria, unidade (KG, UN, CX, MAÇO), valor de custo e valor de venda.",
-      "Toque em Cadastrar. Use o lápis para corrigir e a lixeira para excluir.",
-    ], dica: "Preencha o valor de custo: é ele que alimenta os relatórios de lucro." },
-    { titulo: "Cadastrar escolas", tela: "escolas", passos: [
-      "Menu → Cadastros → Escola.",
-      "Informe nome, grupo, CNPJ, endereço, cidade e WhatsApp da escola.",
-      "Toque em Cadastrar. Os dados da escola saem no comprovante e na fatura.",
-    ] },
-    { titulo: "Contratos por escola", tela: "contratos", passos: [
-      "Menu → Cadastros → Contrato e escolha a escola.",
-      "Adicione cada produto do contrato com o preço acordado e a quantidade contratada.",
-      "O sistema calcula o saldo: contratado menos entregue.",
-      "Na Nova Entrega, aparecem só os produtos do contrato daquela escola, já no preço do contrato.",
-    ], dica: "Escola sem contrato mostra todos os produtos com o preço normal. Se passar da cota, o sistema avisa, mas não bloqueia." },
+  { secao: "1. Acesso e primeiros passos", topicos: [
+    { titulo: "Entrar e cadastrar sua conta", tela: "login", passos: ["Acesse www.hortanet.com.br e toque em Entrar. Produtores, funcionários e escolas usam a mesma tela de entrada.", "Para uma nova conta de produtor, toque em Cadastrar e informe os dados solicitados.", "Aguarde a aprovação do responsável pelo HortaNet. Depois, entre com seu e-mail e senha."], dica: "Acesso bloqueado ou vencido: fale com o suporte. Cadastro não significa aprovação imediata." },
+    { titulo: "Painel: acompanhar o dia", tela: "painel", passos: ["Confira A receber e Recebido (mês).", "Entregas de hoje mostra a quantidade e o valor total das entregas do dia.", "Use Nova Entrega e Lançar Despesa. Os atalhos Faturas, Caixa e Histórico levam às consultas.", "Nas últimas entregas, consulte o comprovante ou edite uma entrega ainda não faturada."] },
+    { titulo: "Navegar pelo menu", tela: "menu", passos: ["No celular, toque nas três linhas para abrir o menu. No computador, ele fica na lateral.", "Operacional reúne Nova Entrega, Histórico e Estoque; Financeiro reúne faturamento, recebimentos, caixa, despesas e relatórios.", "Em Gestão, use Cadastros, Minha Marca, Minha Equipe, Vídeos de Treinamento e Ajuda & Manual. Expanda Cadastros para acessar seus submenus.", "Contas fica na tela Financeiro, na aba Contas. Para encerrar a sessão, use Sair."], dica: "Este manual é destinado ao produtor, sua equipe e às escolas. Não inclui a área Administração." },
+    { titulo: "Esqueci a senha e alterar senha", tela: "alterar-senha", passos: ["Se esqueceu sua senha, use Esqueci minha senha na entrada para falar com o suporte. Não há envio automático de e-mail de recuperação.", "Após receber uma senha provisória, entre e abra Menu → Alterar senha.", "Digite a senha atual, a nova senha e a confirmação. Toque em Salvar nova senha."], dica: "Não compartilhe sua senha. Para funcionários, crie acessos pela Minha Equipe." },
+    { titulo: "Minha Marca: dados e logo", tela: "marca", passos: ["Abra Minha Marca e preencha os dados do produtor ou empresa, endereço e contatos.", "Envie sua logo. Ela identifica os comprovantes, faturas e relatórios.", "Ative o WhatsApp se quiser enviar avisos de entrega ao número cadastrado da escola.", "Salve os dados e confira a identificação nos documentos."] },
   ] },
-  { secao: "2. Entregas do dia a dia", topicos: [
-    { titulo: "Fazer uma nova entrega", tela: "entrega", passos: [
-      "No Painel toque em Nova Entrega (ou Menu → Nova Entrega).",
-      "Escolha o grupo escolar, se quiser filtrar, e a escola. Os grupos não limitam os produtos.",
-      "Informe a quantidade de cada produto e adicione ao carrinho.",
-      "Confira o total e toque em Salvar e imprimir.",
-      "O comprovante numerado abre na tela para imprimir ou enviar.",
-    ] },
-    { titulo: "Imprimir comprovante (impressora térmica 80 mm)", tela: "comprovante", passos: [
-      "No comprovante, toque em Imprimir.",
-      "No celular, escolha a impressora térmica (Bluetooth ou rede) na janela de impressão.",
-      "Ajuste o papel para 80 mm e margens 'nenhuma' na primeira vez.",
-    ], dica: "No Android, instale o aplicativo/serviço de impressão da sua impressora para que ela apareça na lista." },
-    { titulo: "Enviar cópia pelo WhatsApp", tela: "whatsapp", passos: [
-      "Ative o WhatsApp em Minha Marca e cadastre o número da escola.",
-      "No comprovante, toque em WhatsApp: o sistema abre direto a conversa oficial da escola cadastrada.",
-      "A mensagem já vai preenchida com os produtos entregues, o total e o link do Portal da Escola.",
-      "Confira e toque em enviar para a escola acompanhar o comprovante detalhado e o saldo do contrato.",
-    ] },
-    { titulo: "Histórico: consultar, reimprimir e excluir", tela: "historico", passos: [
-      "Menu → Histórico. Filtre por período e escola.",
-      "Toque em visualizar para ver e reimprimir o comprovante.",
-      "Excluir só é permitido para entregas ainda não faturadas; o estoque volta automaticamente.",
-    ] },
-    { titulo: "Editar uma entrega", passos: [
-      "No Histórico ou nas Últimas entregas do Painel, toque em Editar.",
-      "Altere as quantidades ou retire produtos e toque em Salvar.",
-      "Estoque e saldo do contrato são ajustados sozinhos. Reimprima o comprovante corrigido.",
-    ], dica: "Entregas já faturadas não podem ser alteradas, para proteger a fatura emitida." },
+  { secao: "2. Cadastros e contratos", topicos: [
+    { titulo: "Grupos de escolas", tela: "grupos", passos: ["Abra Cadastros → Grupos de escolas.", "Cadastre grupos como Municipal e Estadual; use os botões de edição para corrigir nomes.", "Associe o grupo ao cadastrar a escola. Na entrega, o grupo ajuda a localizar escolas."], dica: "Grupo de escola e categoria de produto são independentes. O grupo não esconde produtos." },
+    { titulo: "Categorias de produtos", tela: "categorias", passos: ["Abra Cadastros → Categorias de produtos.", "Crie categorias como Frutas, Legumes e Verduras.", "Vincule a categoria no cadastro de cada produto para organizar consultas e relatórios."] },
+    { titulo: "Cadastrar produtos", tela: "produtos", passos: ["Abra Cadastros → Produto.", "Informe nome, categoria, unidade (KG, UN, CX, MAÇO), valor de custo e valor de venda.", "Toque em Cadastrar. Use Editar para corrigir os dados."], dica: "Os relatórios de lucro usam o custo atual do cadastro. Alterar esse custo pode mudar o lucro de períodos anteriores." },
+    { titulo: "Cadastrar escolas", tela: "escolas", passos: ["Abra Cadastros → Escola.", "Informe nome, grupo, CNPJ, endereço, cidade e WhatsApp oficial da escola.", "Confira o WhatsApp antes de salvar: os avisos de entrega vão diretamente para esse número.", "O botão de acesso ao Portal da Escola permite criar o login do responsável."] },
+    { titulo: "Contratos por escola", tela: "contratos", passos: ["Abra Cadastros → Contrato e escolha a escola.", "Adicione os produtos, preços acordados e quantidades contratadas.", "O saldo é a quantidade contratada menos a quantidade já entregue.", "Na Nova Entrega, os produtos do contrato aparecem com o preço combinado."], dica: "Escola sem contrato mostra todos os produtos com preço de venda do cadastro. Ao exceder o saldo, o sistema pede confirmação." },
   ] },
-  { secao: "3. Estoque", topicos: [
-    { titulo: "Baixa automática", passos: [
-      "Cada entrega salva desconta os produtos do estoque.",
-      "Editar ou excluir a entrega ajusta o estoque de volta.",
-    ] },
-    { titulo: "Entradas e saídas manuais", tela: "estoque", passos: [
-      "Menu → Estoque → escolha o produto.",
-      "Selecione Entrada (ex.: colheita, compra) ou Saída (perda, avaria).",
-      "Informe quantidade e descrição e salve. Tudo fica no histórico de movimentações.",
-    ] },
+  { secao: "3. Entregas e comprovantes", topicos: [
+    { titulo: "Fazer uma nova entrega", tela: "entrega", passos: ["Abra Nova Entrega e confira a data. Escolha o grupo, se quiser, e a escola.", "Selecione o produto, confira preço e saldo do contrato, informe a quantidade e toque em Adicionar.", "Repita para os demais produtos. Revise o carrinho e o total.", "Toque em Salvar e imprimir. O comprovante numerado abre para conferência e impressão."] },
+    { titulo: "Comprovante de entrega", tela: "comprovante", passos: ["Confira identificação do produtor e escola, data, número do pedido, produtos, quantidades e total.", "Use Imprimir para abrir a janela de impressão. A assinatura do recebedor pode ser feita no papel.", "Para consultar novamente, abra Histórico e use o botão de reimpressão da entrega."], dica: "As imagens deste manual são exemplos fictícios. Os documentos emitidos pelo seu acesso usam seus cadastros." },
+    { titulo: "Impressora térmica de 80 mm", tela: "impressora-80mm", passos: ["Coloque a bobina térmica de 80 mm e ligue a impressora.", "Se usa Bluetooth, faça o pareamento pelo celular seguindo as instruções do fabricante.", "Instale e configure o aplicativo ou serviço de impressão compatível com seu modelo, se necessário.", "No comprovante do HortaNet, toque em Imprimir, escolha a impressora e configure papel de 80 mm, sem cabeçalhos e rodapés do navegador.", "Faça uma impressão de teste e ajuste margens e escala se o conteúdo ficar cortado."], dica: "Montagem ilustrativa da impressora informada pelo proprietário; não é uma impressão física testada. A compatibilidade depende do modelo e do serviço de impressão instalado." },
+    { titulo: "Avisar a escola pelo WhatsApp", tela: "whatsapp", passos: ["Ative WhatsApp em Minha Marca e confira o número oficial no cadastro da escola.", "No comprovante, toque em WhatsApp. O sistema abre a conversa com o número da escola cadastrada.", "A mensagem traz resumo da entrega e link do Portal. Confira e envie.", "A escola acessa o Portal para ver o comprovante detalhado."], dica: "O envio é uma mensagem de texto com link, não uma imagem anexada do comprovante." },
+    { titulo: "Histórico: consultar e reimprimir", tela: "historico", passos: ["Abra Histórico e filtre por período ou escola.", "Expanda uma entrega para conferir seus produtos. Use reimpressão para abrir o comprovante.", "Excluir só é permitido se nenhum produto da entrega estiver vinculado a uma fatura. A exclusão restaura o estoque."], dica: "Uma entrega parcialmente faturada também fica protegida contra edição e exclusão." },
+    { titulo: "Editar uma entrega", tela: "editar-entrega", passos: ["No Histórico ou nas últimas entregas do Painel, toque em Editar.", "Corrija as quantidades ou retire produtos e salve.", "O sistema ajusta estoque e saldo do contrato. Confira e reimprima o comprovante corrigido."], dica: "Entregas com produtos já faturados não podem ser editadas." },
   ] },
-  { secao: "4. Financeiro e faturamento", topicos: [
-    { titulo: "Gerar faturas", tela: "gerar", passos: [
-      "Menu → Financeiro → Gerar Faturas e escolha a escola.",
-      "Marque os itens entregues que entrarão na fatura (pode ser só parte, até o valor pedido).",
-      "Os itens não marcados ficam aguardando a próxima fatura.",
-      "Confirme para criar a fatura pendente.",
-    ] },
-    { titulo: "Faturas: editar, PDF e imprimir", tela: "faturas", passos: [
-      "Menu → Faturas. Faturas pendentes podem ser editadas (incluir ou retirar itens) ou excluídas.",
-      "Toque em Gerar PDF para criar o documento A4 com logo, tabela, total e assinatura.",
-      "Envie o PDF para a escola ou prefeitura.",
-    ], dica: "Faturas recebidas (pagas) não podem ser excluídas. Para corrigir, desfaça o recebimento primeiro." },
-    { titulo: "Recebimentos", tela: "recebimentos", passos: [
-      "Menu → Recebimentos e escolha a fatura pendente.",
-      "Informe a forma de pagamento (Pix, Dinheiro, Boleto…) e confirme.",
-      "O valor entra automaticamente no Controle de Caixa.",
-      "Se errar, use Desfazer para voltar a fatura para pendente.",
-    ] },
-    { titulo: "Controle de Caixa mensal", tela: "caixa", passos: [
-      "Menu → Controle de Caixa. Abre no mês atual; use as setas para trocar de mês.",
-      "Saldo anterior: tudo que sobrou dos meses passados.",
-      "Saldo em caixa = saldo anterior + entradas − saídas do mês.",
-      "Lance entradas e saídas avulsas pelo botão de novo lançamento.",
-    ], dica: "Se corrigir um mês antigo, os saldos dos meses seguintes se atualizam sozinhos." },
-    { titulo: "Fechamento do mês", passos: [
-      "No Controle de Caixa, toque em Fechamento do mês.",
-      "Confira entradas por forma de pagamento e despesas por categoria.",
-      "Toque em Gerar PDF (A4) para arquivar ou Imprimir 80 mm para cupom térmico.",
-    ] },
-    { titulo: "Lançar despesa pelo Painel", tela: "lancar-despesa", passos: [
-      "No Painel, toque em Lançar Despesa.",
-      "Informe o valor, a categoria (combustível, pedágio, manutenção…) e a forma de pagamento.",
-      "Se quiser, escreva uma descrição e ajuste a data.",
-      "Toque em Salvar despesa: ela entra como saída no Controle de Caixa.",
-    ], dica: "Lance as despesas durante a rota, na hora em que acontecem, para o caixa fechar certo." },
-    { titulo: "Despesas e categorias", tela: "despesas", passos: [
-      "Menu → Despesas. Crie categorias (ex.: Combustível, Sementes, Mão de obra).",
-      "Lance cada despesa com valor, data e categoria; ela sai do caixa automaticamente.",
-    ] },
-    { titulo: "Relatórios", tela: "relatorios", passos: [
-      "Menu → Relatórios e escolha o tipo (entregas por escola, produtos, saldo de contrato, fechamento etc.).",
-      "Em Escolas Cadastradas escolha o grupo (municipal, estadual…) e em Produtos Cadastrados escolha a categoria.",
-      "Para trocar de relatório, toque em Voltar aos relatórios.",
-      "Use os atalhos Hoje, Semana, Mês ou Mês anterior, ou escolha as datas.",
-      "Em Despesas, escolha Sintético (total por categoria) ou Analítico (todos os lançamentos, um por linha, com filtro de categoria).",
-      "Lucro por Produto e Lucro por Escola mostram venda, custo dos produtos, lucro e margem do período; o custo vem do valor de custo do cadastro do produto.",
-      "Toque em Gerar PDF ou Imprimir para o documento A4 com sua logo, ou em Excel para baixar a planilha.",
-    ] },
-    { titulo: "Relatórios de lucro", tela: "relatorio-lucro", passos: [
-      "Em Relatórios, escolha Lucro por Produto ou Lucro por Escola.",
-      "Defina o período e, se quiser, a escola.",
-      "O relatório mostra total vendido, custo dos produtos, lucro e margem.",
-      "Imprima, gere o PDF ou exporte para Excel.",
-    ] },
+  { secao: "4. Estoque", topicos: [
+    { titulo: "Consultar estoque e baixa automática", tela: "estoque", passos: ["Abra Estoque para ver a quantidade de cada produto.", "Cada entrega salva desconta automaticamente a quantidade entregue.", "Editar ou excluir entregas permitidas ajusta o estoque pela diferença. Consulte as últimas movimentações."], dica: "Não lance uma segunda saída manual para uma entrega já registrada, pois a baixa é automática." },
+    { titulo: "Registrar colheita, compra ou perda", tela: "estoque-entrada", passos: ["Em Estoque, escolha Entrada para colheita ou compra; use Saída para perda ou avaria.", "Informe a quantidade e descreva o motivo.", "Salve e confira o novo saldo e o histórico de movimentações."] },
   ] },
-  { secao: "5. Minha Equipe e Portal da Escola", topicos: [
-    { titulo: "Cadastrar funcionários", tela: "equipe", passos: [
-      "Menu → Gestão → Minha Equipe.",
-      "Informe nome, e-mail e senha do funcionário e salve.",
-      "O funcionário entra com esse e-mail e vê os mesmos dados da sua conta.",
-      "Para tirar o acesso, remova o funcionário da lista.",
-    ] },
-    { titulo: "Portal da Escola", tela: "portal", passos: [
-      "Menu → Cadastros → Escola e toque no ícone Acesso ao Portal da Escola, na linha da escola.",
-      "Informe o e-mail e uma senha (mínimo 6 caracteres) e toque em Criar acesso ao portal.",
-      "Passe o e-mail e a senha ao responsável: ele entra pela mesma tela de entrada do sistema.",
-      "A escola vê só os próprios dados: entregas com comprovante, faturas em aberto e pagas e o saldo do contrato.",
-      "No portal, a escola escolhe o mês e pode imprimir ou gerar PDF dos documentos.",
-    ], dica: "No mesmo lugar você troca a senha ou remove o acesso da escola." },
+  { secao: "5. Faturas, recebimentos e despesas", topicos: [
+    { titulo: "Gerar a fatura da escola", tela: "gerar", passos: ["Abra Financeiro → Gerar, escolha a escola e, se necessário, o período.", "Marque os produtos entregues que entrarão na fatura. É possível faturar só parte dos itens.", "Confira o valor selecionado e confirme a geração.", "Os produtos não selecionados continuam disponíveis para uma próxima fatura."] },
+    { titulo: "Consultar e imprimir faturas", tela: "faturas", passos: ["Abra Financeiro → Faturas e filtre por situação.", "Use Imprimir para abrir o documento e suas opções de impressão e PDF.", "Faturas pendentes podem ser editadas para incluir ou retirar itens; também podem ser excluídas.", "Faturas recebidas não podem ser excluídas sem desfazer o recebimento primeiro."] },
+    { titulo: "Documento da fatura em A4", tela: "fatura-documento", passos: ["Na fatura, toque em Imprimir para abrir o documento.", "Confira produtor, escola, período de fornecimento, produtos, quantidades e valor total.", "Use Imprimir para papel A4 ou Gerar PDF para salvar e compartilhar.", "A nota fiscal informada no recebimento acompanha o documento da fatura."], dica: "A fatura de cobrança não substitui a nota fiscal emitida pela associação." },
+    { titulo: "Receber fatura e informar a nota fiscal", tela: "receber-fatura", passos: ["Em Faturas, toque em Receber na fatura pendente.", "Informe a data do pagamento, o número da Nota Fiscal, a forma de pagamento e a conta que recebeu o dinheiro.", "Se houve retenção, preencha o imposto. Confira o líquido na conta.", "Toque em Confirmar recebimento. A fatura passa para recebida, e os lançamentos são registrados no caixa e na conta."], dica: "O número da Nota Fiscal é opcional, mas permite cruzar a cobrança com a nota e aparece para a escola." },
+    { titulo: "Retenção: percentual ou valor", tela: "retencao-valor", passos: ["Na janela Receber, escolha Percentual (%) ou Valor (R$) em Informar em.", "Exemplo: fatura de R$ 100,00 com retenção de 10% ou R$ 10,00 resulta em R$ 90,00 líquidos.", "A categoria é fixa: Impostos. O sistema registra entrada de R$ 100,00 e saída de R$ 10,00 na mesma conta e data.", "Confira a prévia antes de confirmar. Se não houve retenção, deixe o campo vazio."], dica: "Não lance o mesmo imposto novamente em Despesas. O sistema já registra a saída ao receber a fatura." },
+    { titulo: "Consultar recebidos e desfazer", tela: "recebimentos", passos: ["Abra Financeiro → Recebidos para consultar faturas pagas, data, forma de pagamento e nota fiscal.", "Quando houver retenção, confira o imposto e o valor líquido.", "Se precisar corrigir, toque em Desfazer e leia a confirmação.", "Após o estorno, a fatura volta a pendente e pode ser recebida novamente com os dados corretos."] },
+    { titulo: "Estorno pelo Caixa ou pelas Despesas", tela: "estorno", passos: ["Desfazer em Recebidos e excluir um lançamento vinculado em Caixa ou Despesas seguem a mesma regra.", "O recebimento e o imposto retido são removidos juntos; a fatura volta a pendente e a movimentação da conta é ajustada.", "Um lançamento avulso, sem vínculo com fatura, é excluído sozinho."], dica: "Excluir o imposto de uma fatura também desfaz o recebimento inteiro. Leia a confirmação antes de continuar." },
+    { titulo: "Controle de Caixa mensal", tela: "caixa", passos: ["Abra Financeiro → Caixa. Use as setas para trocar o mês e o filtro para selecionar uma conta.", "Confira saldo anterior, entradas, saídas e saldo de lançamentos.", "Lance entradas ou saídas avulsas informando conta, data, valor, categoria e forma de pagamento.", "Confira cada lançamento antes de excluir."], dica: "Caixa considera lançamentos. Para o saldo bancário com saldo inicial e transferências, consulte Contas ou os relatórios de contas." },
+    { titulo: "Fechamento do mês", tela: "fechamento", passos: ["No Caixa, toque em Fechamento do mês.", "Confira entradas e saídas por forma de pagamento e despesas por categoria.", "Use Gerar PDF (A4) ou Imprimir 80 mm para guardar o fechamento."], dica: "Este fechamento não inclui saldo inicial das contas nem transferências. Alterações em meses anteriores refletem nos meses seguintes." },
+    { titulo: "Lançar despesa durante a rota", tela: "lancar-despesa", passos: ["No Painel, toque em Lançar Despesa.", "Informe valor, categoria, forma de pagamento e a conta de onde saiu o dinheiro.", "Acrescente a descrição, confira a data e toque em Salvar despesa.", "O gasto entra como saída no Caixa e na conta selecionada."] },
+    { titulo: "Despesas e categorias", tela: "despesas", passos: ["Abra Financeiro → Despesas. Use os filtros de período e categoria.", "Use Categorias para organizar gastos como Combustível, Sementes e Mão de obra.", "Em Nova despesa, informe os dados e a conta.", "A retenção de fatura aparece automaticamente em Impostos. Não a duplique."], dica: "Excluir uma despesa vinculada a fatura desfaz todo o recebimento, incluindo o imposto." },
   ] },
-  { secao: "6. Dicas e celular", topicos: [
-    { titulo: "Instalar o HortaNet na tela do celular", tela: "ajuda", passos: [
-      "Abra o HortaNet no Chrome.",
-      "Toque nos três pontinhos → Adicionar à tela inicial (ou Instalar app).",
-      "O ícone do HortaNet aparece junto com seus aplicativos.",
-    ] },
-    { titulo: "Vídeos de treinamento e downloads", passos: [
-      "Menu → Vídeos de Treinamento mostra as aulas em vídeo, separadas por assunto.",
-      "Em Ajuda & Manual, a aba Downloads traz os aplicativos de apoio, como o da impressora.",
-      "Toque em baixar, abra o arquivo e siga as instruções de instalação.",
-    ] },
-    { titulo: "A tela travou ou não atualizou", passos: [
-      "Puxe a tela para baixo ou toque em Recarregar no navegador.",
-      "Confira se a internet está ligada.",
-      "Se continuar, fale com o suporte pelo botão abaixo.",
-    ] },
+  { secao: "6. Contas e transferências", topicos: [
+    { titulo: "Cadastrar dinheiro em mãos e bancos", tela: "conta-cadastro", passos: ["Abra Financeiro → Contas → Nova conta.", "Informe nome e tipo: Dinheiro em mãos ou Conta bancária. Para banco, preencha a identificação se desejar.", "Informe o saldo real e a data em que o controle começa. Marque Conta padrão se quiser sugeri-la nos lançamentos.", "Toque em Salvar conta."], dica: "Depois de movimentar a conta, o saldo inicial não pode ser alterado. Use a data e o valor corretos no primeiro cadastro." },
+    { titulo: "Consultar saldos das contas", tela: "contas", passos: ["Em Contas, confira o saldo de cada banco e do dinheiro em mãos.", "Total nas contas soma os saldos atuais.", "Use Editar para ajustar a identificação e Extrato para consultar as movimentações."], dica: "Lançamentos antigos sem conta vinculada não entram nos saldos das contas." },
+    { titulo: "Transferir entre contas", tela: "transferencia", passos: ["Cadastre pelo menos duas contas e toque em Transferir.", "Escolha origem, destino, valor, data e observação.", "Confira e confirme a transferência. O dinheiro sai da origem e entra no destino.", "Para desfazer, abra o extrato e use Excluir transferência. Os dois lados são desfeitos juntos."], dica: "Transferência não é receita nem despesa e não muda o total geral das contas. Não use lançamentos avulsos para duplicar a transferência." },
+    { titulo: "Extrato de uma conta", tela: "extrato", passos: ["Em Contas, toque em Extrato na conta desejada.", "Escolha a conta e o mês. Confira saldo anterior, entradas, saídas, transferências e saldo final.", "Consulte os lançamentos e use Anterior ou Próxima quando houver mais páginas.", "Para imprimir ou exportar, abra Relatórios → Financeiro → Movimentação de Contas."] },
+  ] },
+  { secao: "7. Relatórios", topicos: [
+    { titulo: "Escolher relatório e exportar", tela: "relatorios", passos: ["Abra Relatórios. Os tipos estão organizados em Financeiro, Entregas, Resultados e Cadastros.", "Escolha o relatório e use os filtros de período, escola, conta ou categoria disponíveis.", "Confira o documento na tela e use Imprimir, Gerar PDF ou Excel.", "Use Voltar aos relatórios para escolher outro tipo."] },
+    { titulo: "Movimentação de Contas", tela: "relatorio-contas", passos: ["Em Relatórios → Financeiro, escolha Movimentação de Contas.", "Defina o período e escolha uma conta ou todas.", "Confira entradas, saídas e transferências identificadas separadamente.", "Imprima, gere PDF ou exporte para Excel."], dica: "O total movimentado inclui transferências; elas não representam faturamento ou despesa." },
+    { titulo: "Resumo de Saldos por Conta", tela: "relatorio-saldos", passos: ["Em Relatórios → Financeiro, escolha Resumo de Saldos por Conta.", "Defina período e conta. Confira saldo anterior ou inicial, entradas, saídas, transferências e saldo final.", "Compare o total geral com os saldos das contas na mesma data.", "Use impressão, PDF ou Excel para arquivar."] },
+    { titulo: "Entregas, consumo, contrato e estoque", tela: "relatorios-entregas", passos: ["Na aba Entregas, escolha Entregas por Escola, Consumo de Produtos, Saldo de Contrato ou Movimentação de Estoque.", "Ajuste os filtros disponíveis e confira quantidades e valores.", "Em Entregas por Escola, uma entrega pode estar parcialmente faturada.", "Exporte o relatório necessário para acompanhar entregas e cotas."] },
+    { titulo: "Resultados e lucro", tela: "relatorios-resultados", passos: ["Na aba Resultados, escolha Lucro por Produto, Lucro por Escola ou Fechamento (Lucro Real).", "Defina o período e a escola quando o filtro estiver disponível.", "Confira vendas, custo dos produtos, lucro e margem; no fechamento, confira também as despesas.", "Imprima, gere PDF ou exporte para Excel."], dica: "O custo usado é o atual do produto cadastrado, não um custo histórico congelado na entrega." },
+    { titulo: "Cadastros e relatório de despesas", tela: "relatorios-cadastros", passos: ["Na aba Cadastros, consulte Produtos Cadastrados ou Escolas Cadastradas, filtrando por categoria ou grupo.", "Para gastos, vá à aba Financeiro e escolha Despesas.", "Sintético mostra totais por categoria; Analítico mostra cada lançamento.", "Use os mesmos filtros para conferir na tela e exportar."] },
+  ] },
+  { secao: "8. Equipe e Portal da Escola", topicos: [
+    { titulo: "Minha Equipe", tela: "equipe", passos: ["Abra Minha Equipe e informe nome, e-mail e senha do funcionário.", "O funcionário entra com seu próprio acesso e trabalha com os dados do produtor.", "Para encerrar o acesso, remova o membro da equipe."], dica: "Não dê sua senha ao entregador; use um acesso individual para cada pessoa." },
+    { titulo: "Criar acesso para a escola", tela: "escolas", passos: ["Em Cadastros → Escola, toque no botão Acesso ao Portal da Escola da escola desejada.", "Informe o e-mail e uma senha de pelo menos seis caracteres e crie o acesso.", "Entregue os dados ao responsável. Ele entra em www.hortanet.com.br pelo mesmo botão Entrar.", "No mesmo local, você pode trocar a senha ou remover esse acesso."] },
+    { titulo: "Portal: entregas e comprovantes", tela: "portal", passos: ["Após entrar com o acesso da escola, confira os totais no Portal.", "Na aba Entregas, escolha o mês ou Todos.", "Toque em um pedido para abrir o comprovante. A escola vê somente os próprios dados, sem custos do produtor."] },
+    { titulo: "Portal: faturas, nota e comprovantes", tela: "portal-faturas", passos: ["Na aba Faturas, filtre Todas, Em aberto ou Pagas e escolha o mês.", "Toque na fatura para abrir seu documento.", "Em uma fatura recebida, o número da Nota Fiscal informado pelo produtor aparece na consulta.", "Expanda Comprovantes vinculados e toque no pedido para consultar a entrega."], dica: "O comprovante mostra a entrega completa, mesmo quando seus produtos estão divididos entre faturas." },
+    { titulo: "Portal: saldo do contrato", tela: "portal-contrato", passos: ["Na aba Contrato, confira produtos, quantidades contratadas, entregues e saldo.", "Use Imprimir / PDF para abrir a visualização do relatório.", "Confira na tela antes de imprimir ou baixar."] },
+    { titulo: "Portal: visualizar relatório antes de compartilhar", tela: "portal-relatorio", passos: ["Em Entregas, toque em Relatório (PDF); em Contrato, use Imprimir / PDF.", "O relatório abre primeiro na própria tela para conferência.", "Depois, escolha Imprimir ou Baixar / Compartilhar PDF.", "Feche a visualização para voltar ao Portal."], dica: "Compartilhamento ou download só começa após sua escolha, não ao abrir o relatório." },
+  ] },
+  { secao: "9. Ajuda, celular e Central do Produtor", topicos: [
+    { titulo: "Instalar no celular", tela: "ajuda", passos: ["Abra www.hortanet.com.br em um navegador compatível e entre em Ajuda & Manual.", "Quando disponível, toque em Instalar HortaNet agora. Caso contrário, siga as instruções mostradas para seu aparelho.", "No Android, procure Instalar aplicativo ou Adicionar à tela inicial no menu do navegador; no iPhone, use Safari → Compartilhar → Adicionar à Tela de Início.", "Se a opção não existir no aparelho, continue usando pelo navegador e salve o endereço nos favoritos."], dica: "O botão depende do navegador e do aparelho. Sua ausência, por si só, não identifica um defeito no celular." },
+    { titulo: "Vídeos de treinamento", tela: "videos", passos: ["Abra Vídeos de Treinamento no menu ou a aba Vídeos em Ajuda & Manual.", "Escolha uma aula por assunto e toque para assistir.", "As aulas podem aparecer em formato horizontal ou vertical, conforme o vídeo disponibilizado.", "Feche a aula para voltar à lista."], dica: "Se não houver aulas, a tela informa que os vídeos estão sendo preparados." },
+    { titulo: "Aplicativos de apoio e manual em PDF", tela: "ajuda", passos: ["Em Ajuda & Manual → Downloads, consulte os aplicativos disponibilizados.", "Baixar aplicativo abre o link externo cadastrado; siga as instruções do serviço de hospedagem.", "Na aba Manual, use a busca para encontrar um assunto e abra seu passo a passo ilustrado.", "Toque em Baixar manual em PDF para gerar a versão completa."] },
+    { titulo: "Central do Produtor", tela: "central", passos: ["Na página principal, toque em Central do Produtor. Essa consulta é pública.", "Use a busca e os filtros para localizar informações por assunto e município.", "Confira o prazo e abra a fonte indicada para ler as condições oficiais.", "Use Início no menu para voltar à página principal."], dica: "As informações ajudam a localizar oportunidades; confira sempre o documento original antes de participar." },
+    { titulo: "Atualização da tela e contato com suporte", tela: "ajuda", passos: ["Se a tela não atualizar, recarregue o navegador e confira sua conexão.", "Se continuar, anote a tela e a ação que estava fazendo.", "Fale com o suporte pelo botão da Ajuda ou pelo e-mail suporte@hortanet.com.br.", "Nunca envie sua senha ao pedir ajuda."] },
   ] },
 ];

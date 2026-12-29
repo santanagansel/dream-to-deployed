@@ -67,3 +67,6 @@
 - [ ] Disponibilizar a Central na VPS (migração 0026 e atualização do sistema; aguarda execução pelo proprietário)
 - [ ] Ligar o assistente externo à Central (aguarda o proprietário configurar a chave no assistente; instruções disponíveis no painel)
 - [x] Central do Produtor no menu do topo da página principal
+
+- [x] Refazer manual na Ajuda e em PDF com todas as áreas de uso, imagens fictícias e sem Administração
+- [x] Incluir ilustração da impressora 80 mm e verificar imagens, leitura e PDF
